@@ -4,7 +4,8 @@ public enum TableType { //enum represents a set of defined constants
     POKER("Mesa de Poker"),
     ROULETTE("Mesa de Ruleta") ,
     BLACKJACK("Mesa de BlackJack") ,
-    SLOT("Mesa de tragaperras");
+    SLOT("Mesa de tragaperras"),
+    ORACLE("El Oráculo") ;
 
     private final String displayName;      //Gives the name of the table depends of the choice
 
@@ -12,7 +13,7 @@ public enum TableType { //enum represents a set of defined constants
         this.displayName = displayName;
     }
 
-    public String displayName() {
+    public String getDisplayName() {
         return displayName;
     }
 }
