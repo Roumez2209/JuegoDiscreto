@@ -7,7 +7,7 @@ class TableTypeTest {
     @Test
     void everyTypeHasDisplayName() {
         for (TableType t : TableType.values()) {
-            assertFalse(t.displayName().isBlank(), t.name());
+            assertFalse(t.getDisplayName().isBlank(), t.name());
         }
     }
 }
