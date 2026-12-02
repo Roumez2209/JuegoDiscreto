@@ -28,7 +28,6 @@ public class Graph {
      *  0 = An edge exists with zero cost.
      * >0 = An edge exists with the specified cost.
      *
-     * A weight of 0 represents a valid edge with no cost.
      */
     private final int[][] graphMap = {
             {-1, 15, -1, -1, -1, -1},
