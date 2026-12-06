@@ -114,3 +114,7 @@ Las pantallas (dibujo, redimensionado, navegación con ratón) requieren verific
 ## Uso de inteligencia artificial
 
 La arquitectura y el código de este frontend (`core`, el ajuste de ventana en `lwjgl3`, las pruebas de `core` y este documento) fueron escritos con **Claude Code (Anthropic)**, siguiendo un plan aprobado por el equipo y el contrato S1-06 redactado por el equipo. La IA no modificó `domain`. Los integrantes deben revisar, comprender y validar el código antes de fusionarlo, como exigen las reglas del proyecto ([CONTRIBUTING.md](../CONTRIBUTING.md)).
+
+**Papel de la IA:** Claude Code actuó como **ejecutor**. Inspeccionó el repositorio, propuso el plan, escribió el código y las pruebas, ejecutó las compilaciones, creó los commits con la identidad de git del integrante que dirigió la sesión y publicó la rama. Las decisiones (aprobar el plan, la base de la rama, el destino del PR, las restricciones y la revisión final) corresponden al equipo.
+
+**Atribución en el historial:** los cuatro primeros commits de `feature/front-architecture` (`94d6fa2`, `8070643`, `08eee53`, `548e1e5`) incluyen la línea `Co-Authored-By: Claude`. Después, el equipo desactivó esa atribución automática en la configuración de Claude Code (`attribution.commit = ""`). Los commits ya publicados no se reescribieron. Por eso los commits posteriores no llevan esa línea, y la participación de la IA queda documentada en esta sección y en la descripción del Pull Request.
