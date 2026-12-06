@@ -3,7 +3,7 @@ package com.graphsyndicate.domain.demo;
 import com.graphsyndicate.domain.table.ActionOption;
 import com.graphsyndicate.domain.table.InspectableTable;
 import com.graphsyndicate.domain.table.PlayerAction;
-import com.graphsyndicate.domain.PokerAction;
+import com.graphsyndicate.domain.games.poker.PokerAction;
 import com.graphsyndicate.domain.table.RoundOutcome;
 import com.graphsyndicate.domain.table.RoundView;
 import com.graphsyndicate.domain.table.TableType;

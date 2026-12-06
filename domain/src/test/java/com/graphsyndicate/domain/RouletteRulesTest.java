@@ -1,5 +1,9 @@
 package com.graphsyndicate.domain;
 
+import com.graphsyndicate.domain.games.roulette.RouletteBet;
+import com.graphsyndicate.domain.games.roulette.RouletteBetType;
+import com.graphsyndicate.domain.games.roulette.RouletteRules;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;

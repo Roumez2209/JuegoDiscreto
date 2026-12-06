@@ -1,4 +1,4 @@
-package com.graphsyndicate.domain;
+package com.graphsyndicate.domain.games.roulette;
 
 import java.util.Set;
 
