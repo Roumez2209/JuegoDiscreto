@@ -1,4 +1,4 @@
-package com.graphsyndicate.domain;
+package com.graphsyndicate.domain.map;
 
 /*This class works as a form to represent in constants all the elements contained inside V
 * Wich represents all the vortex of the map */

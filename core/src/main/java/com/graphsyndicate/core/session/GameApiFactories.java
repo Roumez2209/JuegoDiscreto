@@ -2,7 +2,7 @@ package com.graphsyndicate.core.session;
 
 import com.graphsyndicate.domain.GameApi;
 import com.graphsyndicate.domain.GameSession;
-import com.graphsyndicate.domain.Graph;
+import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.demo.DemoTableFactory;
 
 import java.util.function.Supplier;

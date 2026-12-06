@@ -1,6 +1,6 @@
 package com.graphsyndicate.core.screens.table;
 
-import com.graphsyndicate.domain.TableType;
+import com.graphsyndicate.domain.table.TableType;
 
 import java.util.EnumMap;
 import java.util.Map;

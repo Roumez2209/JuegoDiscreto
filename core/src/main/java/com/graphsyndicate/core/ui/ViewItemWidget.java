@@ -7,7 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.graphsyndicate.core.ui.theme.Styles;
 import com.graphsyndicate.core.ui.theme.Theme;
-import com.graphsyndicate.domain.ViewItem;
+import com.graphsyndicate.domain.table.ViewItem;
 
 /** Draws one {@link ViewItem} according to its {@code kind()}, with its label as caption. */
 public final class ViewItemWidget {

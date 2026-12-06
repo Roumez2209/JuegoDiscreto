@@ -1,19 +1,19 @@
 package com.graphsyndicate.core.session;
 
-import com.graphsyndicate.domain.ActionOption;
+import com.graphsyndicate.domain.table.ActionOption;
 import com.graphsyndicate.domain.ActionResult;
 import com.graphsyndicate.domain.ActionStatus;
 import com.graphsyndicate.domain.MoveOption;
 import com.graphsyndicate.domain.MoveResult;
 import com.graphsyndicate.domain.MoveStatus;
-import com.graphsyndicate.domain.PlayerAction;
-import com.graphsyndicate.domain.RoundOutcome;
+import com.graphsyndicate.domain.table.PlayerAction;
+import com.graphsyndicate.domain.table.RoundOutcome;
 import com.graphsyndicate.domain.RoundPhase;
-import com.graphsyndicate.domain.RoundView;
+import com.graphsyndicate.domain.table.RoundView;
 import com.graphsyndicate.domain.StartResult;
 import com.graphsyndicate.domain.StartStatus;
-import com.graphsyndicate.domain.TableType;
-import com.graphsyndicate.domain.Vertex;
+import com.graphsyndicate.domain.table.TableType;
+import com.graphsyndicate.domain.map.Vertex;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

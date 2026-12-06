@@ -1,4 +1,4 @@
-package com.graphsyndicate.domain;
+package com.graphsyndicate.domain.table;
 
 import java.util.List;
 import java.util.Objects;

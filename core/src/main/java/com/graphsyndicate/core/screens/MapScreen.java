@@ -36,7 +36,7 @@ import com.graphsyndicate.domain.GameStatus;
 import com.graphsyndicate.domain.MoveOption;
 import com.graphsyndicate.domain.MoveStatus;
 import com.graphsyndicate.domain.RoundPhase;
-import com.graphsyndicate.domain.Vertex;
+import com.graphsyndicate.domain.map.Vertex;
 
 import java.util.EnumMap;
 import java.util.List;

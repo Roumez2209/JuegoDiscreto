@@ -24,10 +24,10 @@ import com.graphsyndicate.core.ui.NavigationBar;
 import com.graphsyndicate.core.ui.Panel;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.core.ui.theme.Theme;
-import com.graphsyndicate.domain.ActionOption;
-import com.graphsyndicate.domain.RoundView;
-import com.graphsyndicate.domain.RoundOutcome;
-import com.graphsyndicate.domain.TableType;
+import com.graphsyndicate.domain.table.ActionOption;
+import com.graphsyndicate.domain.table.RoundView;
+import com.graphsyndicate.domain.table.RoundOutcome;
+import com.graphsyndicate.domain.table.TableType;
 
 import java.util.Locale;
 

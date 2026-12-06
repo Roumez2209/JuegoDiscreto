@@ -1,5 +1,13 @@
 package com.graphsyndicate.domain;
 
+import com.graphsyndicate.domain.table.ActionOption;
+import com.graphsyndicate.domain.table.InspectableTable;
+import com.graphsyndicate.domain.table.PlayerAction;
+import com.graphsyndicate.domain.table.RoundOutcome;
+import com.graphsyndicate.domain.table.RoundView;
+import com.graphsyndicate.domain.table.TableType;
+import com.graphsyndicate.domain.table.TurnResult;
+
 import java.util.List;
 
 /** A deterministic table for testing the session with controlled turns and payouts. */

@@ -24,7 +24,7 @@ import com.graphsyndicate.core.ui.DisplayText;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.core.ui.theme.Theme;
 import com.graphsyndicate.core.ui.theme.Styles;
-import com.graphsyndicate.domain.Vertex;
+import com.graphsyndicate.domain.map.Vertex;
 
 import java.util.Locale;
 

@@ -6,11 +6,11 @@ import com.graphsyndicate.domain.GameState;
 import com.graphsyndicate.domain.GameStatus;
 import com.graphsyndicate.domain.MoveOption;
 import com.graphsyndicate.domain.MoveResult;
-import com.graphsyndicate.domain.PlayerAction;
+import com.graphsyndicate.domain.table.PlayerAction;
 import com.graphsyndicate.domain.RoundPhase;
-import com.graphsyndicate.domain.RoundView;
+import com.graphsyndicate.domain.table.RoundView;
 import com.graphsyndicate.domain.StartResult;
-import com.graphsyndicate.domain.Vertex;
+import com.graphsyndicate.domain.map.Vertex;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -8,9 +8,9 @@ import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.core.ui.ViewItemWidget;
 import com.graphsyndicate.core.ui.theme.Theme;
-import com.graphsyndicate.domain.ActionOption;
-import com.graphsyndicate.domain.RoundView;
-import com.graphsyndicate.domain.ViewItem;
+import com.graphsyndicate.domain.table.ActionOption;
+import com.graphsyndicate.domain.table.RoundView;
+import com.graphsyndicate.domain.table.ViewItem;
 
 import java.util.function.Consumer;
 
