@@ -1,7 +1,7 @@
 package com.graphsyndicate.core.screens;
 
 import com.badlogic.gdx.math.Vector2;
-import com.graphsyndicate.domain.Vertex;
+import com.graphsyndicate.domain.map.Vertex;
 
 import java.util.EnumMap;
 import java.util.Map;

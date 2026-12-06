@@ -1,6 +1,8 @@
 package com.graphsyndicate.domain;
 
-import com.graphsyndicate.domain.Vertex;
+import com.graphsyndicate.domain.map.Vertex;
+
+import com.graphsyndicate.domain.map.Vertex;
 
 import java.util.Set;
 

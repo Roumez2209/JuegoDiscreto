@@ -25,7 +25,7 @@ import com.graphsyndicate.domain.ActionStatus;
 import com.graphsyndicate.domain.GameApi;
 import com.graphsyndicate.domain.GameSession;
 import com.graphsyndicate.domain.GameState;
-import com.graphsyndicate.domain.Graph;
+import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.MoveOption;
 import com.graphsyndicate.domain.MoveResult;
 import com.graphsyndicate.domain.RoundPhase;

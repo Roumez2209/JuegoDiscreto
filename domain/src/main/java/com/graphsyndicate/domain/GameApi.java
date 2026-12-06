@@ -1,5 +1,7 @@
 package com.graphsyndicate.domain;
 
+import com.graphsyndicate.domain.map.Vertex;
+
 import java.util.List;
 
 /** Session operations available to the frontend. */

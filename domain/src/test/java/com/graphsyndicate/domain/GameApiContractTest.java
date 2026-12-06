@@ -1,5 +1,8 @@
 package com.graphsyndicate.domain;
 
+import com.graphsyndicate.domain.map.Graph;
+import com.graphsyndicate.domain.map.Vertex;
+
 import com.graphsyndicate.domain.demo.DemoAction;
 import com.graphsyndicate.domain.demo.DemoTableFactory;
 import org.junit.jupiter.api.Test;

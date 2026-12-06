@@ -1,5 +1,8 @@
 package com.graphsyndicate.domain;
 
+import com.graphsyndicate.domain.map.Graph;
+import com.graphsyndicate.domain.map.Vertex;
+
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;

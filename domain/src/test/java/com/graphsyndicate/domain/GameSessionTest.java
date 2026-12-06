@@ -1,6 +1,9 @@
 
 package com.graphsyndicate.domain;
 
+import com.graphsyndicate.domain.map.Graph;
+import com.graphsyndicate.domain.map.Vertex;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

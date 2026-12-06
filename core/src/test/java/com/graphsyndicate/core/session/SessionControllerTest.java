@@ -13,7 +13,7 @@ import com.graphsyndicate.domain.RoundView;
 import com.graphsyndicate.domain.StartResult;
 import com.graphsyndicate.domain.StartStatus;
 import com.graphsyndicate.domain.TableType;
-import com.graphsyndicate.domain.Vertex;
+import com.graphsyndicate.domain.map.Vertex;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
