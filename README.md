@@ -50,7 +50,7 @@ flowchart TD
     L -- No --> I
 ```
 
-> El diagrama describe el **comportamiento objetivo**, no funciones que ya estén implementadas por completo. La activación del bonus y las rondas activas se integrarán en las siguientes etapas.
+> El diagrama incluye el comportamiento objetivo de fin de partida. S1-06 incorpora las rondas activas y el desbloqueo de Oráculo. La activación del bonus y el cierre de partida quedan para tareas posteriores.
 
 ## Mapa y modelo matemático
 
@@ -166,9 +166,9 @@ $$D=\begin{cases} 36\cdot15/f, & \text{si el resultado pertenece a }F,\\ 0, & \t
 | Color, paridad o mitad | 18 | 30 | +15 |
 | Docena o columna | 12 | 45 | +30 |
 
-La probabilidad de acierto de una apuesta con `f` resultados favorables es `f/37`. Su valor esperado **neto** es `−15/37` tokens por apuesta, con estas reglas. En la implementación se probarán las 49 opciones y los resultados reproducibles mediante semilla.
+La probabilidad de acierto de una apuesta con `f` resultados favorables es `f/37`. Su valor esperado **neto** es `−15/37` tokens por apuesta, con estas reglas. Las pruebas de `RouletteRules` verifican el catálogo de 49 apuestas y la reproducción de secuencias con la misma semilla.
 
-**Estado:** reglas principales documentadas; implementación de `RouletteTable` y validaciones aún por completar.
+**Estado:** `RouletteRules` implementa las reglas, la generación de resultados, el catálogo de 49 apuestas y el cálculo de la devolución. Su integración en una `RouletteTable` real sigue pendiente.
 
 ### 2. Póker de tres cartas
 
@@ -257,7 +257,7 @@ $$C_{\text{después}}=C_{\text{antes}}-s+D$$
 
 Las transiciones deben conservar el invariante **`C ≥ 0`**. El conjunto `M` se actualiza **cuando termina una ronda**, no cuando el jugador se desplaza a una mesa. La racha también se calcula después de conocer el resultado, no al entrar.
 
-> **Importante:** el `GameSession` básico actual **todavía no aplica** todas estas reglas. Por ahora valida conexiones, saldo y movimientos normales; los premios, el desbloqueo del Oráculo, el estado de ronda, la racha y los finales siguen pendientes.
+En S1-06, `GameSession` aplica las transiciones de ronda, el cobro de entrada, la liquidación del premio bruto, el desbloqueo de Oráculo y la actualización de la racha. Las fábricas de mesas reales aportarán las reglas de cada juego.
 
 ## Arquitectura
 
@@ -284,10 +284,13 @@ JuegoDiscreto/
 | `Vertex` | Define los seis lugares del mapa mediante un `enum`. |
 | `Graph` | Conserva la matriz `W`; consulta existencia y costo de aristas. |
 | `Player` | Protege nombre y saldo; valida, descuenta y acredita tokens. |
-| `GameSession` | Coordina partida, movimientos, reglas, pagos y transiciones. |
+| `GameApi` | Contrato que consumen las pantallas para consultar el estado, moverse e interactuar con una ronda. |
+| `GameSession` | Implementa `GameApi`. Coordina movimientos, fases, cobros, devoluciones y recuperación ante fallos. |
 | `GameState` | `record` que publica una fotografía del estado con `playedTables` protegido por `Set.copyOf()`. |
 | `TableType` | Enumera los tipos de mesa. |
-| `Table` | Interfaz que deben implementar los minijuegos. |
+| `TableFactory` | Crea una mesa nueva del tipo solicitado por la sesión. |
+| `Table` | Contrato para iniciar un minijuego, validar y ejecutar acciones, y obtener el premio bruto. |
+| `InspectableTable` | Añade a `Table` una vista pública, `RoundView`, para presentar la ronda. |
 | `PlayerAction` y acciones concretas | Modelan las decisiones del jugador. |
 | `TurnResult` | Resume la respuesta de una acción: aceptación, finalización y mensaje. |
 
@@ -303,9 +306,13 @@ public interface Table {
 }
 ```
 
-`payout()` devuelve la cantidad **bruta** de fichas otorgada al terminar la ronda. La sesión será responsable de aplicarla una sola vez.
+`payout()` devuelve la cantidad **bruta** de fichas otorgada al terminar la ronda. La sesión la acredita una sola vez.
 
-La interfaz visual consultará los datos a través de una **API pública Java** de `GameSession` (no hace falta crear un servidor REST). El frontend **presenta** el juego y solicita acciones; **no modifica** directamente fichas, conexiones ni resultados. La definición completa de esa API —incluidos resultados descriptivos de movimientos rechazados y rondas activas— corresponde a una tarea posterior.
+Gradle conecta `core` con `domain` mediante `implementation project(':domain')`. `lwjgl3` inicia la aplicación y dispone de ambos módulos en ejecución.
+
+El frontend usa `GameApi` para consultar rutas y enviar movimientos. La sesión comprueba en `moveTo()` si puede crear la mesa. Tras entrar, la pantalla llama a `startRound()` una vez y usa `RoundView` para dibujar y `ActionOption.action()` para enviar acciones. El dominio calcula los resultados y administra las fichas.
+
+`TABLE_UNAVAILABLE` indica en `moveTo()` que falta la mesa. `TABLE_ERROR` identifica un fallo técnico. Si ocurre después de pagar, la sesión devuelve la entrada y restaura el vértice, la fase y la vista anteriores. Consulta las firmas y los estados en el [contrato de sesión](docs/SESSION_API_CONTRACT.md) y el ejemplo de LibGDX en la [guía para Claude](docs/CLAUDE_FRONTEND_HANDOFF.md).
 
 ## Instalación y ejecución
 
@@ -392,21 +399,22 @@ Las convenciones detalladas se encuentran en [`CONTRIBUTING.md`](CONTRIBUTING.md
 
 ## Estado de desarrollo y decisiones pendientes
 
-**Referencia de estado: 3 de diciembre de 2026.**
+**Estado al cierre de la Etapa 4 de S1-06.**
 
 | Componente | Situación |
 |---|---|
 | Configuración Gradle + LibGDX + módulos | Integrada en `main` ([PR #1](https://github.com/cepeda2209/JuegoDiscreto/pull/1), [PR #2](https://github.com/cepeda2209/JuegoDiscreto/pull/2)) |
 | Contratos `Table`, `PlayerAction`, `TurnResult` | Integrados en `main` ([PR #3](https://github.com/cepeda2209/JuegoDiscreto/pull/3)) |
 | `Vertex`, `Graph`, matriz W y pruebas | Integrados en `main` ([PR #4](https://github.com/cepeda2209/JuegoDiscreto/pull/4)) |
-| `Player`, `GameSession` básico, `GameState` y pruebas | **En revisión**, [PR #5](https://github.com/cepeda2209/JuegoDiscreto/pull/5) abierto al redactar esta versión |
-| API Java definitiva entre `GameSession` y las pantallas | Pendiente de diseñar |
-| Ruleta, Póker, Blackjack, SLOT y Oráculo completos | Pendientes de implementar e integrar |
-| Pagos, rondas activas, desbloqueos, bonus, racha y finales | Pendientes de implementar y probar |
+| `Player`, `GameSession` básico, `GameState` y pruebas | Base integrada mediante el [PR #5](https://github.com/cepeda2209/JuegoDiscreto/pull/5) |
+| API Java entre `GameSession` y las pantallas | Implementada en S1-06, con demos temporales de las cinco mesas |
+| Reglas de Ruleta y catálogo de 49 apuestas | Implementados en el dominio. Queda pendiente integrarlos mediante una `RouletteTable` real. |
+| Mesas reales de Póker, Blackjack, SLOT y Oráculo | Pendientes de implementar e integrar |
+| Activación y retorno del bonus, fin de partida | Pendientes de implementar y probar |
 | Dijkstra y pruebas de recorridos | Pendiente |
 | Frontend y empaquetado final | En desarrollo |
 
-**Decisiones que aún debemos cerrar:** reglas de la casa y pagos de Blackjack; símbolos, premios y activación de SLOT; desafíos y recompensas del Oráculo; manejo de rondas activas y estados finales; y contrato de respuestas de la API Java. Estas decisiones no deben presentarse como implementadas mientras falten pruebas y aprobación del equipo.
+**Decisiones que aún debemos cerrar:** reglas de la casa y pagos de Blackjack, símbolos y activación de SLOT, desafíos y recompensas del Oráculo, y condiciones de fin de partida. El contrato de la API de sesión queda listo para revisión del equipo.
 
 ## Documentación y uso de IA
 
