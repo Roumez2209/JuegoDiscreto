@@ -1,0 +1,138 @@
+taquilla.png
+size: 1024, 1024
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+owner
+  rotate: false
+  xy: 2, 2
+  size: 128, 104
+  orig: 128, 104
+  offset: 0, 0
+  index: -1
+dealer-roulette
+  rotate: false
+  xy: 134, 2
+  size: 128, 104
+  orig: 128, 104
+  offset: 0, 0
+  index: -1
+dealer-poker
+  rotate: false
+  xy: 266, 2
+  size: 128, 104
+  orig: 128, 104
+  offset: 0, 0
+  index: -1
+dealer-blackjack
+  rotate: false
+  xy: 398, 2
+  size: 128, 104
+  orig: 128, 104
+  offset: 0, 0
+  index: -1
+dealer-oracle
+  rotate: false
+  xy: 530, 2
+  size: 128, 104
+  orig: 128, 104
+  offset: 0, 0
+  index: -1
+dealer-slot
+  rotate: false
+  xy: 662, 2
+  size: 128, 104
+  orig: 128, 104
+  offset: 0, 0
+  index: -1
+door-leaf
+  rotate: false
+  xy: 794, 2
+  size: 72, 128
+  orig: 72, 128
+  offset: 0, 0
+  index: -1
+counter
+  rotate: false
+  xy: 2, 134
+  size: 216, 48
+  orig: 216, 48
+  offset: 0, 0
+  index: -1
+chip-red
+  rotate: false
+  xy: 222, 134
+  size: 32, 28
+  orig: 32, 28
+  offset: 0, 0
+  index: -1
+chip-blue
+  rotate: false
+  xy: 258, 134
+  size: 32, 28
+  orig: 32, 28
+  offset: 0, 0
+  index: -1
+chip-green
+  rotate: false
+  xy: 294, 134
+  size: 32, 28
+  orig: 32, 28
+  offset: 0, 0
+  index: -1
+hand
+  rotate: false
+  xy: 330, 134
+  size: 56, 44
+  orig: 56, 44
+  offset: 0, 0
+  index: -1
+gold-spark
+  rotate: false
+  xy: 390, 134
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+sign
+  rotate: false
+  xy: 442, 134
+  size: 128, 48
+  orig: 128, 48
+  offset: 0, 0
+  index: -1
+glass
+  rotate: false
+  xy: 574, 134
+  size: 128, 64
+  orig: 128, 64
+  offset: 0, 0
+  index: -1
+lamp
+  rotate: false
+  xy: 706, 134
+  size: 36, 48
+  orig: 36, 48
+  offset: 0, 0
+  index: -1
+owner-show
+  rotate: false
+  xy: 746, 134
+  size: 128, 104
+  orig: 128, 104
+  offset: 0, 0
+  index: -1
+owner-deal
+  rotate: false
+  xy: 878, 134
+  size: 128, 104
+  orig: 128, 104
+  offset: 0, 0
+  index: -1
+booth
+  rotate: false
+  xy: 2, 242
+  size: 600, 330
+  orig: 600, 330
+  offset: 0, 0
+  index: -1

@@ -1,32 +1,257 @@
 package com.graphsyndicate.core;
 
-import com.badlogic.gdx.ApplicationAdapter;
-import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.Game;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.graphsyndicate.core.audio.AudioManager;
+import com.graphsyndicate.core.audio.AudioManager.Cue;
+import com.graphsyndicate.core.audio.AvSettings;
+import com.graphsyndicate.core.audio.AvSettings.Level;
+import com.graphsyndicate.core.audio.AvSettings.Option;
+import com.graphsyndicate.core.navigation.ScreenId;
+import com.graphsyndicate.core.navigation.ScreenNavigator;
+import com.graphsyndicate.core.screens.BaseScreen;
+import com.graphsyndicate.core.screens.MainMenuScreen;
+import com.graphsyndicate.core.screens.MapScreen;
+import com.graphsyndicate.core.screens.ResultScreen;
+import com.graphsyndicate.core.screens.TicketScreen;
+import com.graphsyndicate.core.screens.table.GenericRoundRenderer;
+import com.graphsyndicate.core.screens.table.RoundRenderers;
+import com.graphsyndicate.core.screens.table.TableScreen;
+import com.graphsyndicate.core.session.GameApiFactories;
+import com.graphsyndicate.core.session.SessionController;
+import com.graphsyndicate.core.ui.ScreenTransition;
+import com.graphsyndicate.core.ui.CasinoButton;
+import com.graphsyndicate.core.ui.AmbientShader;
+import com.graphsyndicate.core.ui.theme.SkinFactory;
+import com.graphsyndicate.domain.GameApi;
 
-/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
-public class GraphSyndicateGame extends ApplicationAdapter {
+import java.util.Objects;
+import java.util.function.Supplier;
+
+/**
+ * Application entry point shared by all platforms.
+ *
+ * <p>Owns the resources shared by every screen (the {@link SpriteBatch} and the {@link Skin}), the
+ * {@link ScreenNavigator} and the current game's {@link SessionController}. Screens borrow the shared
+ * resources and must not dispose them; they are released once in {@link #dispose()}.</p>
+ */
+public class GraphSyndicateGame extends Game {
+
+    private final Supplier<GameApi> sessionFactory;
+    private final RoundRenderers roundRenderers;
+
     private SpriteBatch batch;
-    private Texture image;
+    private Skin skin;
+    private ScreenNavigator navigator;
+    private SessionController session;
+    private String pendingNotice;
+    private AvSettings settings;
+    private AudioManager audio;
+    private AmbientShader effects;
+    private TicketScreen.Admission admission;
+    private float coverRemaining;
+    private boolean exiting;
+
+    /** Uses the S1-06 demo tables. */
+    public GraphSyndicateGame() {
+        this(GameApiFactories.demo());
+    }
+
+    /** @param sessionFactory creates one new {@link GameApi} for each game started from the menu */
+    public GraphSyndicateGame(Supplier<GameApi> sessionFactory) {
+        this.sessionFactory = Objects.requireNonNull(sessionFactory, "sessionFactory");
+        this.roundRenderers = new RoundRenderers(new GenericRoundRenderer());
+    }
 
     @Override
     public void create() {
+        settings = new AvSettings(Gdx.app.getPreferences("graph-syndicate"));
+        audio = new AudioManager();
+        applyAudioLevels();
+        effects = new AmbientShader();
         batch = new SpriteBatch();
-        image = new Texture("libgdx.png");
+        skin = SkinFactory.create();
+        skin.add("button-audio", (CasinoButton.Feedback) audio::play, CasinoButton.Feedback.class);
+        navigator = new ScreenNavigator(this)
+                .register(ScreenId.MAIN_MENU, () -> new MainMenuScreen(this))
+                .register(ScreenId.TICKET, () -> new TicketScreen(this, null))
+                .register(ScreenId.DEALER, () -> new TicketScreen(this, admission))
+                .register(ScreenId.MAP, () -> new MapScreen(this))
+                .register(ScreenId.TABLE, () -> new TableScreen(this))
+                .register(ScreenId.RESULT, () -> new ResultScreen(this));
+        navigator.goTo(ScreenId.MAIN_MENU);
+        navigator.applyPending();
     }
 
     @Override
     public void render() {
-        ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
-        batch.begin();
-        batch.draw(image, 140, 210);
-        batch.end();
+        updateMusicTheme();
+        audio.update(Gdx.graphics.getDeltaTime());
+        if (exiting && audio.isSilent()) {
+            Gdx.app.exit();
+            return;
+        }
+        if (navigator.hasPending() && ambientMotion() && getScreen() instanceof BaseScreen previous) {
+            if (coverRemaining == 0f) {
+                coverRemaining = ScreenTransition.COVER_SECONDS;
+                previous.coverForNavigation();
+                audio.play(Cue.TRANSITION);
+            }
+            super.render();
+            coverRemaining = Math.max(0f, coverRemaining - Math.min(Gdx.graphics.getDeltaTime(), 1f / 30f));
+            if (coverRemaining == 0f) {
+                navigator.applyPending();
+            }
+            return;
+        }
+        navigator.applyPending();
+        super.render();
+    }
+
+    private void updateMusicTheme() {
+        if (navigator.current() == null) {
+            return;
+        }
+        AudioManager.Theme theme = switch (navigator.current()) {
+            case MAIN_MENU, TICKET -> AudioManager.Theme.MAIN;
+            case MAP, RESULT -> AudioManager.Theme.SHOP;
+            case TABLE, DEALER -> session == null ? AudioManager.Theme.MAIN
+                    : switch (session.state().currentVertex()) {
+                        case ORACLE -> AudioManager.Theme.BOSS;
+                        case SLOT -> AudioManager.Theme.CELESTIAL;
+                        case ROULETTE, POKER, BLACKJACK -> AudioManager.Theme.ARCANA;
+                        case START -> AudioManager.Theme.MAIN;
+                    };
+        };
+        audio.selectTheme(theme);
+    }
+
+    public void exitWithMusicFade() {
+        exiting = true;
+        audio.fadeOut();
+    }
+
+    @Override
+    public void pause() {
+        audio.pause();
+        super.pause();
+    }
+
+    @Override
+    public void resume() {
+        super.resume();
+        audio.resume();
     }
 
     @Override
     public void dispose() {
-        batch.dispose();
-        image.dispose();
+        if (navigator != null) {
+            navigator.disposeCurrent();
+        }
+        if (audio != null) {
+            audio.dispose();
+        }
+        if (effects != null) {
+            effects.dispose();
+        }
+        if (skin != null) {
+            skin.dispose();
+        }
+        if (batch != null) {
+            batch.dispose();
+        }
+    }
+
+    // Game lifecycle.
+
+    /** Discards any current game, creates a new session and shows the entrance. */
+    public void startNewGame() {
+        session = new SessionController(sessionFactory.get());
+        pendingNotice = null;
+        admission = null;
+        navigator.goTo(settings.get(Option.SKIP) ? ScreenId.MAP : ScreenId.TICKET);
+    }
+
+    public void openAcceptedTable(TicketScreen.Admission confirmed) {
+        admission = confirmed;
+        if (settings.get(Option.SKIP)) {
+            audio.play(Cue.PAYMENT);
+            navigator.goTo(ScreenId.TABLE);
+        } else {
+            navigator.goTo(ScreenId.DEALER);
+        }
+    }
+
+    /**
+     * Discards the current session and returns to the main menu. It does not report a defeat to the
+     * domain: S1-06 has no such operation, and abandoning is a UI decision.
+     */
+    public void abandonSession() {
+        session = null;
+        admission = null;
+        pendingNotice = null;
+        navigator.goTo(ScreenId.MAIN_MENU);
+    }
+
+    public boolean hasSession() {
+        return session != null;
+    }
+
+    public boolean ambientMotion() {
+        return !settings.get(Option.REDUCED);
+    }
+
+    public AvSettings settings() {
+        return settings;
+    }
+
+    public AudioManager audio() {
+        return audio;
+    }
+
+    public AmbientShader effects() {
+        return effects;
+    }
+
+    public void applyAudioLevels() {
+        audio.levels(settings.get(Level.MASTER), settings.get(Level.MUSIC), settings.get(Level.EFFECTS),
+                settings.get(Option.MUTE_MUSIC), settings.get(Option.MUTE_EFFECTS));
+    }
+
+    // Shared services for screens.
+
+    /** The current game's controller, or null when no game is running. */
+    public SessionController session() {
+        return session;
+    }
+
+    public SpriteBatch batch() {
+        return batch;
+    }
+
+    public Skin skin() {
+        return skin;
+    }
+
+    public ScreenNavigator navigator() {
+        return navigator;
+    }
+
+    public RoundRenderers roundRenderers() {
+        return roundRenderers;
+    }
+
+    /** Leaves a message for the next screen (for example, a table error shown on the map). */
+    public void postNotice(String message) {
+        pendingNotice = message;
+    }
+
+    /** Returns and clears the pending message, or null. */
+    public String consumeNotice() {
+        String notice = pendingNotice;
+        pendingNotice = null;
+        return notice;
     }
 }

@@ -1,0 +1,142 @@
+package com.graphsyndicate.core.session;
+
+import com.graphsyndicate.domain.ActionOption;
+import com.graphsyndicate.domain.ActionResult;
+import com.graphsyndicate.domain.GameApi;
+import com.graphsyndicate.domain.GameState;
+import com.graphsyndicate.domain.GameStatus;
+import com.graphsyndicate.domain.MoveOption;
+import com.graphsyndicate.domain.MoveResult;
+import com.graphsyndicate.domain.MoveStatus;
+import com.graphsyndicate.domain.StartStatus;
+import com.graphsyndicate.domain.RoundPhase;
+import com.graphsyndicate.domain.RoundView;
+import com.graphsyndicate.domain.StartResult;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Coordinates one game through {@link GameApi} and translates its typed results into
+ * {@link UiStep}s, following docs/CLAUDE_FRONTEND_HANDOFF.md. It has no LibGDX dependency, so it can
+ * be tested without a window.
+ *
+ * <p>It never computes balances, costs or outcomes: every value comes from the session. Decisions
+ * are taken on the status enums; messages are only displayed.</p>
+ */
+public final class SessionController {
+
+    private final GameApi api;
+    private MoveStatus lastMoveStatus;
+    private int acceptedEntryCost;
+    private int lastPaidOut = UiStep.UNKNOWN_PAYOUT;
+
+    public SessionController(GameApi api) {
+        this.api = Objects.requireNonNull(api, "api");
+    }
+
+    // Read-only queries, delegated as they are.
+
+    public GameState state() {
+        return api.getState();
+    }
+
+    public GameStatus gameStatus() {
+        return api.getGameStatus();
+    }
+
+    public List<MoveOption> availableMoves() {
+        return api.getAvailableMoves();
+    }
+
+    public RoundPhase roundPhase() {
+        return api.getRoundPhase();
+    }
+
+    public RoundView roundView() {
+        return api.getRoundView();
+    }
+
+    /** True while a paid round is waiting to start or is being played. */
+    public boolean hasPendingRound() {
+        RoundPhase phase = api.getRoundPhase();
+        return phase == RoundPhase.READY || phase == RoundPhase.ACTIVE;
+    }
+
+    public MoveStatus lastMoveStatus() {
+        return lastMoveStatus;
+    }
+
+    public int acceptedEntryCost() {
+        return acceptedEntryCost;
+    }
+
+    // Commands.
+
+    /** Map route clicked: asks the session to move to the option's destination. */
+    public UiStep move(MoveOption option) {
+        Objects.requireNonNull(option, "option");
+        MoveResult result = api.moveTo(option.destination());
+        lastMoveStatus = result.status();
+        if (result.success()) {
+            acceptedEntryCost = option.cost();
+            lastPaidOut = UiStep.UNKNOWN_PAYOUT;
+            return UiStep.openTable(result.message());
+        }
+        return UiStep.stay(result.message(), null);
+    }
+
+    /**
+     * Table screen shown. Starts the round only in {@code READY} (once per entry); otherwise it
+     * returns the existing view so the screen can be re-entered from the map.
+     */
+    public UiStep enterRound() {
+        return switch (api.getRoundPhase()) {
+            case READY -> startRound();
+            case ACTIVE -> currentViewOrMap(false);
+            case FINISHED -> currentViewOrMap(true);
+            case NONE -> UiStep.returnToMap(null);
+        };
+    }
+
+    private UiStep startRound() {
+        StartResult start = api.startRound();
+        if (start.success()) {
+            return UiStep.showRound(start.round(), null);
+        }
+        if (start.status() == StartStatus.TABLE_ERROR || start.status() == StartStatus.TABLE_UNAVAILABLE) {
+            return UiStep.returnToMap(start.message());
+        }
+        RoundView current = api.getRoundView();
+        if (current == null || current.finished()) {
+            // There is no active round view to draw after the rejected start.
+            return UiStep.returnToMap(start.message());
+        }
+        return UiStep.showRound(current, start.message());
+    }
+
+    private UiStep currentViewOrMap(boolean finished) {
+        RoundView view = api.getRoundView();
+        if (view == null) {
+            return UiStep.returnToMap(null);
+        }
+        return finished ? UiStep.finished(view, null, lastPaidOut) : UiStep.showRound(view, null);
+    }
+
+    /** Action button clicked: sends exactly the action object stored in the option. */
+    public UiStep act(ActionOption option) {
+        Objects.requireNonNull(option, "option");
+        ActionResult result = api.playAction(option.action());
+        return switch (result.status()) {
+            case ACCEPTED -> {
+                if (result.finished()) {
+                    lastPaidOut = result.paidOut();
+                    yield UiStep.finished(result.round(), result.message(), result.paidOut());
+                }
+                yield UiStep.showRound(result.round(), result.message());
+            }
+            case REJECTED_BY_TABLE, INVALID_ACTION -> UiStep.stay(result.message(), result.round());
+            case TABLE_ERROR, NO_ACTIVE_ROUND -> UiStep.returnToMap(result.message());
+        };
+    }
+}

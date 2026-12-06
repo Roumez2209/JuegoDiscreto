@@ -17,3 +17,12 @@
 assets/assets.txt
 *.iml
 hs_err_pid*.log
+
+# Pista ambiental local, fuera del control de versiones.
+/assets/audio/music/background.ogg
+/assets/casino/audio/Balatro - Complete Original Soundtrack (Official).mp3
+/assets/audio/music/main.ogg
+/assets/audio/music/shop.ogg
+/assets/audio/music/arcana.ogg
+/assets/audio/music/celestial.ogg
+/assets/audio/music/boss.ogg

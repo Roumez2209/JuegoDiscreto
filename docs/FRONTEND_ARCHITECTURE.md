@@ -1,0 +1,135 @@
+# Arquitectura visual del frontend (LibGDX)
+
+Este documento describe la arquitectura de `core` construida sobre el contrato de sesión S1-06 ([contrato](SESSION_API_CONTRACT.md), [guía de integración](CLAUDE_FRONTEND_HANDOFF.md)). El módulo `domain` no se modificó.
+
+## Principios
+
+- **Las pantallas solo conocen `GameApi`.** La única clase de `core` que nombra `GameSession` es `session/GameApiFactories`, y la sesión se inyecta como `Supplier<GameApi>` en `GraphSyndicateGame`.
+- **El frontend no calcula reglas.** Saldo, costos, rutas habilitadas, resultados y devoluciones se leen de la sesión. Las decisiones de la interfaz se toman con los enums de estado (`MoveStatus`, `StartStatus`, `ActionStatus`, `RoundPhase`). Los `message()` solo se muestran.
+- **Las acciones se envían tal cual.** Cada botón de acción envía el mismo objeto `option.action()` que publicó la mesa.
+- **Propiedad explícita de recursos.** El juego posee el `SpriteBatch` y el `Skin` compartidos; cada pantalla posee únicamente su `Stage`.
+
+## Módulos y dependencias
+
+```text
+lwjgl3 ──> core ──> domain
+           (implementation project(':domain'), ya presente desde S1-06)
+```
+
+`core` añade JUnit 5 (misma versión que `domain`) solo como dependencia de pruebas. No se incorporaron dependencias de ejecución.
+
+## Paquetes de `core`
+
+```text
+com.graphsyndicate.core
+├── GraphSyndicateGame        Game de LibGDX: recursos compartidos, navegación y sesión actual
+├── navigation
+│   ├── ScreenId              MAIN_MENU, MAP, TABLE, RESULT
+│   └── ScreenNavigator       Transiciones diferidas; crea la pantalla nueva y libera la anterior
+├── session
+│   ├── GameApiFactories      Fábrica por defecto: GameSession + DemoTableFactory
+│   ├── SessionController     Traduce resultados tipados de GameApi a UiStep (sin LibGDX)
+│   └── UiStep                Paso de interfaz: OPEN_TABLE, SHOW_ROUND, ROUND_FINISHED, STAY, RETURN_TO_MAP
+├── screens
+│   ├── BaseScreen            Stage + ExtendViewport 1280×720, fondo animado, entrada, ciclo de vida
+│   ├── MainMenuScreen        Nueva partida, continuar si hay sesión, configuración y salir
+│   ├── MapScreen (+MapLayout) Vértices, rutas salientes, costos y motivos de bloqueo
+│   ├── ResultScreen          Fin de partida (preparada; ver limitaciones)
+│   └── table
+│       ├── TableScreen       Pantalla genérica de minijuego
+│       ├── RoundRenderer     Punto de extensión por minijuego
+│       ├── RoundRenderers    Registro por TableType con respaldo genérico
+│       └── GenericRoundRenderer  ViewItem por ViewKind + un botón por ActionOption
+└── ui
+    ├── theme/Theme           Paleta, espaciados y resolución virtual
+    ├── theme/FontConfig      Fuentes bitmap X.Org por rol
+    ├── theme/SkinFactory     Skin, atlas, NinePatch y estilos
+    ├── theme/Styles          Nombres de estilos y drawables
+    ├── CasinoButton, Panel, UiText, MessageBanner, ConfirmDialog
+    ├── TokenIndicator, StreakIndicator, Hud, NavigationBar
+    ├── AnimatedBackground, ScreenTransition, FeltPanel, TableIcon, ResultBanner
+    ├── ViewItemWidget        Dibujo de un ViewItem (CARD, SYMBOL, NUMBER, LOGIC, TEXT)
+    ├── RouteLine             Arista del mapa dibujada con el píxel blanco del skin
+    └── DisplayText           Etiquetas en español para los enums del dominio
+```
+
+## Ciclo de vida y recursos
+
+| Recurso | Dueño | Se libera en |
+|---|---|---|
+| `SpriteBatch` | `GraphSyndicateGame` | `GraphSyndicateGame.dispose()` |
+| `Skin` (fuentes, atlas y otras texturas) | `GraphSyndicateGame` | `GraphSyndicateGame.dispose()` → `Skin.dispose()` |
+| `Stage` de cada pantalla | La pantalla | `BaseScreen.dispose()` |
+
+- Cada `Stage` se construye con el batch compartido: `Stage.dispose()` no lo destruye porque el stage no es su dueño.
+- `BaseScreen.dispose()` es `final` y solo llama a `disposeOwnedResources()` (vacío por defecto) y a `stage.dispose()`. Una pantalla que cree su propia textura debe liberarla en ese gancho; nunca debe liberar el batch ni el skin.
+- `ScreenNavigator.goTo()` es diferido. El juego procesa la transición fuera del evento de entrada. Con movimiento activo, cubre la pantalla saliente durante 120 ms y revela la siguiente. La pantalla anterior recibe `hide()` y luego `dispose()`.
+- Al cerrar la aplicación, `GraphSyndicateGame.dispose()` oculta y libera la pantalla activa, y después el skin y el batch.
+
+## Flujo con la sesión
+
+1. **Menú → Nueva partida.** `startNewGame()` crea una `GameApi` nueva con la fábrica y abre el mapa. Si ya hay partida, se pide confirmación.
+2. **Mapa.** Lee `getState()`, `getRoundPhase()` y `getAvailableMoves()`. Cada `MoveOption` aparece como arista, dorada si está habilitada y gris si está bloqueada. Seleccionar un vértice abre su detalle con costo y motivo según `reason()`. Confirmar con **Entrar** llama a `moveTo()`; si el resultado no es `SUCCESS` se muestra `message()` y la pantalla no cambia.
+3. **Mesa.** En `show()`, `SessionController.enterRound()` llama a `startRound()` solo si la fase es `READY`. En `ACTIVE` o `FINISHED` muestra la vista existente, de modo que volver al mapa y regresar no reinicia la ronda. `TABLE_ERROR` regresa al mapa con el mensaje.
+4. **Acción.** `playAction(option.action())`. Una acción aceptada actualiza la vista. Al terminar la ronda se muestran `outcome()`, la devolución de `paidOut()` y el saldo de `getState().tokens()`. Un rechazo mantiene la ronda y muestra el mensaje.
+5. **Abandonar partida.** Pide confirmación, descarta el `SessionController` y vuelve al menú. No simula una derrota del dominio.
+
+## Punto de extensión para minijuegos
+
+`TableScreen` pide a `RoundRenderers` el renderizador del `TableType` de la vista. Hoy todos los tipos usan `GenericRoundRenderer`. Para integrar una pantalla específica (por ejemplo, la ruleta), se implementa `RoundRenderer` y se registra en `GraphSyndicateGame`:
+
+```java
+roundRenderers.register(TableType.ROULETTE, new RouletteRoundRenderer());
+```
+
+El renderizador recibe la `RoundView` y un `Consumer<ActionOption>`. Solo presenta datos y devuelve la opción elegida: no calcula resultados.
+
+## Dirección visual
+
+- El menú coloca el logotipo en el lateral oscuro de un salón ilustrado. El fondo tiene un desplazamiento lento y partículas dibujadas por el batch compartido. **Configuración** guarda la preferencia para movimiento ambiental y transiciones mediante `Preferences`. **Continuar** recupera la sesión en memoria durante la ejecución.
+- Mapa y mesa comparten HUD, tapete repetido, esquinas de latón y paneles. Los iconos preservan su color de identidad y la selección se distingue mediante una marca independiente. La posición y las mesas completadas llevan etiquetas propias.
+- `SkinFactory` carga el atlas con filtrado `Nearest`. Usa NinePatch para el esmalte de los botones. El balance anima hacia el último valor recibido y termina exactamente en ese entero. Los efectos de Scene2D solo alteran la presentación.
+- La resolución virtual mínima es 1280×720 mediante `ExtendViewport`. Las pantallas usan tablas Scene2D para el encuadre y el renderizador genérico dispone de desplazamiento para listas extensas de elementos y acciones.
+- La taquilla superpone una iluminación GLSL y el usuario puede activar el filtro CRT con líneas de barrido suaves.
+
+Los recursos, su procedencia y los prompts se detallan en [ASSET_MANIFEST.md](ASSET_MANIFEST.md).
+
+## Limitaciones del contrato S1-06 (documentadas, sin cambios en `domain`)
+
+1. `getGameStatus()` siempre devuelve `IN_PROGRESS`. `ResultScreen` se abre desde el mapa cuando el estado sea `WON` o `LOST`, pero todavía no es alcanzable en una partida normal.
+2. `GameApi` no expone el grafo completo, por lo que el mapa dibuja solo las aristas salientes del vértice actual. Las posiciones de los nodos son datos de presentación (`MapLayout`).
+3. `GameApi` no expone el nombre del jugador (existe `GameSession.getPlayerName()`, que no forma parte de la interfaz), por lo que el HUD no lo muestra.
+4. No hay operación para conocer la última devolución si se reentra a una ronda `FINISHED`. `SessionController` recuerda el `paidOut` de la acción que la cerró y, si no lo conoce, no lo muestra.
+5. SLOT no es alcanzable: se dibuja como nodo de bonus inactivo y su activación queda para la tarea del bonus.
+6. Las cinco mesas son de demostración (`DemoTableFactory`): devuelven la entrada completa y terminan con `RoundOutcome.DEMO`.
+7. El contrato identifica `ORACLE_LOCKED` cuando ese es el motivo de un movimiento publicado hacia el Oráculo. La interfaz lo muestra en el detalle de la ruta y conserva la precedencia de otros motivos que informe la sesión.
+
+## Pruebas
+
+`core/src/test` contiene pruebas que no necesitan ventana ni OpenGL:
+
+- `SessionControllerTest`: mapeo de cada resultado tipado a `UiStep` con una `GameApi` falsa. Comprueba que `startRound()` se llama una sola vez, que la acción enviada es exactamente el objeto almacenado y el tratamiento de `TABLE_ERROR`.
+- `DemoSessionFlowTest`: flujo mapa → mesa → acción → fin con la `GameSession` real y las mesas de demostración, y sesiones independientes por partida.
+- `RoundRenderersTest`: selección del renderizador especializado o del genérico.
+
+Los recorridos ejecutados y las capturas se registran en [FRONTEND_VALIDATION.md](FRONTEND_VALIDATION.md). La revisión humana queda pendiente.
+
+## Uso de inteligencia artificial
+
+**Rediseño visual.** Ricardo aprobó la dirección inicial y autorizó la producción e integración. Codex ejecutó la implementación y la validación de esta iteración. ImageGen generó las ilustraciones de producción bajo la dirección descrita en el inventario. La atribución se documenta aquí y en el inventario de recursos.
+
+La arquitectura y el código de este frontend (`core`, el ajuste de ventana en `lwjgl3`, las pruebas de `core` y este documento) fueron escritos con **Claude Code (Anthropic)**, siguiendo un plan aprobado por el equipo y el contrato S1-06 redactado por el equipo. La IA no modificó `domain`. Los integrantes deben revisar, comprender y validar el código antes de fusionarlo, como exigen las reglas del proyecto ([CONTRIBUTING.md](../CONTRIBUTING.md)).
+
+**Papel de la IA:** Claude Code actuó como **ejecutor**. Inspeccionó el repositorio, propuso el plan, escribió el código y las pruebas, ejecutó las compilaciones, creó los commits con la identidad de git del integrante que dirigió la sesión y publicó la rama. Las decisiones (aprobar el plan, la base de la rama, el destino del PR, las restricciones y la revisión final) corresponden al equipo.
+
+**Atribución en el historial:** el equipo decidió no usar la línea automática `Co-Authored-By` en los commits y la desactivó en la configuración de Claude Code (`attribution.commit = ""`). Los commits de esta rama que ya la incluían se reescribieron, con autorización del equipo, para retirar solo esa línea. Se conservaron el contenido, los autores y las fechas. Esta sección y la descripción del Pull Request son el reconocimiento explícito de que **Claude Code fue la IA ejecutora del frontend**.
+
+## Taquilla, crupieres y mezcla audiovisual
+
+- **Nueva partida → Taquilla → Mapa.** `GraphSyndicateGame` crea la sesión antes de abrir la taquilla. `TicketScreen` lee el saldo inicial y lo representa con un contador local que termina en el valor publicado. La llegada, el diálogo y la apertura de puertas son acciones de interfaz.
+- **Mapa → Crupier → Mesa.** Al confirmar una ruta, `MapScreen` toma el saldo anterior, envía una única solicitud al controlador y habilita el crupier solo tras una respuesta aceptada. Conserva los dos saldos confirmados y el costo que publicó `MoveOption`. La mesa arranca con el mismo flujo de fases anterior. Omitir la introducción acorta el recorrido visual y conserva el cargo de la sesión.
+- **Resultados.** Solo una acción que cierra la ronda con `RoundOutcome.WON` reproduce la fanfarria y los destellos de victoria. `LOST` activa el motivo de derrota. Un importe positivo de otro resultado utiliza el motivo de devolución. La redibujada de una ronda ya cerrada conserva el panel y no repite la respuesta audiovisual.
+- **Recursos.** El juego libera `AudioManager` y `AmbientShader` al cerrar. El skin posee los atlas, incluidas las capas de taquilla. `ChipFlight` reutiliza las regiones del atlas y termina en el importe informado. Para cantidades grandes agrupa hasta 60 sprites en una transferencia.
+- **Preferencias.** Los tres niveles de volumen actualizan el mezclador inmediatamente. Partículas, vibración y CRT tienen controles independientes. Movimiento reducido detiene el desplazamiento y prescinde del vuelo de fichas sin ocultar el recibo. Omitir introducciones abre directamente el mapa o la mesa.
+
+El reproductor ambiental es una sola instancia de `Music` para toda la aplicación. Carga de forma predeterminada el bucle original Midnight Circuit y admite una pista local opcional desde `assets/audio/music/background.ogg`, que queda excluida de Git y del empaquetado de escritorio. El mezclador conserva la posición al navegar, al silenciar la música y al pausar la aplicación. La taquilla baja la ganancia durante los diálogos y las transferencias de fichas, y la navegación recupera el nivel con una rampa. Consulta [cómo preparar la pista](../assets/audio/music/README.md).
