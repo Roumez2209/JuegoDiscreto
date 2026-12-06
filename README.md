@@ -314,6 +314,8 @@ El frontend usa `GameApi` para consultar rutas y enviar movimientos. La sesión 
 
 `TABLE_UNAVAILABLE` indica en `moveTo()` que falta la mesa. `TABLE_ERROR` identifica un fallo técnico. Si ocurre después de pagar, la sesión devuelve la entrada y restaura el vértice, la fase y la vista anteriores. Consulta las firmas y los estados en el [contrato de sesión](docs/SESSION_API_CONTRACT.md) y el ejemplo de LibGDX en la [guía para Claude](docs/CLAUDE_FRONTEND_HANDOFF.md).
 
+La arquitectura visual de `core` (navegación entre pantallas, pantalla base, tema, componentes y pantalla genérica de minijuego) se describe en [`docs/FRONTEND_ARCHITECTURE.md`](docs/FRONTEND_ARCHITECTURE.md).
+
 ## Instalación y ejecución
 
 **Requisitos:** JDK **21**, Git y conexión a internet para descargar dependencias de Gradle en la primera ejecución. IntelliJ IDEA es opcional, pero es el entorno de desarrollo usado por el equipo.
@@ -412,7 +414,8 @@ Las convenciones detalladas se encuentran en [`CONTRIBUTING.md`](CONTRIBUTING.md
 | Mesas reales de Póker, Blackjack, SLOT y Oráculo | Pendientes de implementar e integrar |
 | Activación y retorno del bonus, fin de partida | Pendientes de implementar y probar |
 | Dijkstra y pruebas de recorridos | Pendiente |
-| Frontend y empaquetado final | En desarrollo |
+| Arquitectura visual (menú, mapa, mesa genérica, resultado, tema y componentes) | En revisión, sobre `DemoTableFactory` ([arquitectura](docs/FRONTEND_ARCHITECTURE.md)) |
+| Pantallas definitivas de cada minijuego y empaquetado final | Pendientes |
 
 **Decisiones que aún debemos cerrar:** reglas de la casa y pagos de Blackjack, símbolos y activación de SLOT, desafíos y recompensas del Oráculo, y condiciones de fin de partida. El contrato de la API de sesión queda listo para revisión del equipo.
 
@@ -422,7 +425,7 @@ Las convenciones detalladas se encuentran en [`CONTRIBUTING.md`](CONTRIBUTING.md
 - [Documentación en PDF (Google Drive)](https://drive.google.com/file/d/1PmG4TRLq64BhhoL1kjPgZ-4uWwo1Maz7/view)
 - [Repositorio del proyecto](https://github.com/cepeda2209/JuegoDiscreto)
 
-ChatGPT y Claude se utilizan como **herramientas de apoyo** para aprender, documentar, diseñar, probar y desarrollar componentes. El equipo revisa, comprende y valida cualquier aporte antes de incorporarlo. Todo el proyecto debe poder ser explicado y sustentado por sus integrantes.
+ChatGPT y Claude se utilizan como **herramientas de apoyo** para aprender, documentar, diseñar, probar y desarrollar componentes. El equipo revisa, comprende y valida cualquier aporte antes de incorporarlo. Todo el proyecto debe poder ser explicado y sustentado por sus integrantes. La arquitectura visual de `core` fue implementada con Claude Code a partir de un plan aprobado por el equipo; el detalle está en la sección de uso de IA de [`docs/FRONTEND_ARCHITECTURE.md`](docs/FRONTEND_ARCHITECTURE.md).
 
 ---
 
