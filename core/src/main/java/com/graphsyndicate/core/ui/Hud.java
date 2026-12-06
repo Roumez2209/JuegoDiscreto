@@ -1,5 +1,6 @@
 package com.graphsyndicate.core.ui;
 
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.graphsyndicate.core.ui.theme.Theme;
@@ -30,6 +31,10 @@ public class Hud extends Panel {
         add(oracle).padRight(Theme.PAD_L);
         add(tokens).padRight(Theme.PAD_L);
         add(streak);
+    }
+
+    public Vector2 tokenCenter() {
+        return tokens.localToStageCoordinates(new Vector2(tokens.getWidth() / 2, tokens.getHeight() / 2));
     }
 
     public void updateOracleRoute(MoveOption oracleMove) {

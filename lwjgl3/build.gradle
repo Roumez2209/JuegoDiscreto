@@ -19,6 +19,11 @@ apply plugin: 'io.github.fourlastor.construo'
 import io.github.fourlastor.construo.Target
 
 sourceSets.main.resources.srcDirs += [ rootProject.file('assets').path ]
+tasks.named("processResources") {
+  exclude "audio/music/background.ogg"
+  exclude "audio/music/main.ogg", "audio/music/shop.ogg", "audio/music/arcana.ogg", "audio/music/celestial.ogg", "audio/music/boss.ogg"
+  exclude "casino/audio/Balatro - Complete Original Soundtrack (Official).mp3"
+}
 application.mainClass = 'com.graphsyndicate.core.lwjgl3.Lwjgl3Launcher'
 application.applicationName = appName
 eclipse.project.name = appName + '-lwjgl3'

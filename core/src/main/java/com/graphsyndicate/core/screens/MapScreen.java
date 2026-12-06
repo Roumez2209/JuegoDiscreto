@@ -15,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextTooltip;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.graphsyndicate.core.GraphSyndicateGame;
+import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.session.SessionController;
 import com.graphsyndicate.core.session.UiStep;
@@ -56,6 +57,7 @@ public final class MapScreen extends BaseScreen {
     private final Group map = new Group();
     private final Table routes = new Table();
     private MoveOption selected;
+    private boolean entering;
 
     public MapScreen(GraphSyndicateGame game) {
         super(game);
@@ -116,13 +118,21 @@ public final class MapScreen extends BaseScreen {
     }
 
     private void onRoute(MoveOption option) {
+        if (entering) {
+            return;
+        }
+        int before = session.state().tokens();
         UiStep step = session.move(option);
         if (step.kind() == UiStep.Kind.OPEN_TABLE) {
-            goTo(ScreenId.TABLE);
+            entering = true;
+            GameState confirmed = session.state();
+            game.openAcceptedTable(new TicketScreen.Admission(confirmed.currentVertex(), option.cost(),
+                    before, confirmed.tokens()));
             return;
         }
         MoveStatus failure = session.lastMoveStatus();
         boolean technical = failure == MoveStatus.TABLE_ERROR || failure == MoveStatus.TABLE_UNAVAILABLE;
+        game.audio().play(Cue.ERROR);
         banner.show(step.message(), technical ? MessageBanner.Tone.ERROR : MessageBanner.Tone.WARNING);
         refresh();
     }
@@ -215,6 +225,7 @@ public final class MapScreen extends BaseScreen {
             node.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
+                    game.audio().play(Cue.SELECT);
                     selected = move;
                     refresh();
                 }

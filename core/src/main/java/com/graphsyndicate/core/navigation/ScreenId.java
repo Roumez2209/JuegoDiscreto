@@ -4,6 +4,8 @@ package com.graphsyndicate.core.navigation;
 public enum ScreenId {
     MAIN_MENU,
     MAP,
+    TICKET,
+    DEALER,
     TABLE,
     RESULT
 }

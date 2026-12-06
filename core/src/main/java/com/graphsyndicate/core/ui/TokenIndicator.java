@@ -1,6 +1,7 @@
 package com.graphsyndicate.core.ui;
 
 import com.badlogic.gdx.math.Interpolation;
+import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -15,6 +16,7 @@ public class TokenIndicator extends Table {
     private static final float DURATION = 0.34f;
 
     private final Label value;
+    private final CasinoButton.Feedback feedback;
     private int target;
     private int displayed;
     private int from;
@@ -22,6 +24,8 @@ public class TokenIndicator extends Table {
     private boolean initialized;
 
     public TokenIndicator(Skin skin) {
+        feedback = skin.has("button-audio", CasinoButton.Feedback.class)
+                ? skin.get("button-audio", CasinoButton.Feedback.class) : cue -> {};
         value = new Label("", skin, Styles.LABEL_TINTABLE);
         value.setColor(Theme.GOLD);
         add(new Image(skin.getDrawable(Styles.CHIP))).size(32).padRight(Theme.PAD_S);
@@ -53,6 +57,7 @@ public class TokenIndicator extends Table {
             int next = elapsed == DURATION ? target : (int) Math.round(from + ((double) target - from) * fraction);
             if (next != displayed) {
                 display(next);
+                feedback.play(Cue.BALANCE_TICK);
             }
         }
     }

@@ -28,6 +28,7 @@ public final class SessionController {
 
     private final GameApi api;
     private MoveStatus lastMoveStatus;
+    private int acceptedEntryCost;
     private int lastPaidOut = UiStep.UNKNOWN_PAYOUT;
 
     public SessionController(GameApi api) {
@@ -66,6 +67,10 @@ public final class SessionController {
         return lastMoveStatus;
     }
 
+    public int acceptedEntryCost() {
+        return acceptedEntryCost;
+    }
+
     // Commands.
 
     /** Map route clicked: asks the session to move to the option's destination. */
@@ -74,6 +79,7 @@ public final class SessionController {
         MoveResult result = api.moveTo(option.destination());
         lastMoveStatus = result.status();
         if (result.success()) {
+            acceptedEntryCost = option.cost();
             lastPaidOut = UiStep.UNKNOWN_PAYOUT;
             return UiStep.openTable(result.message());
         }

@@ -32,6 +32,9 @@ public final class SkinFactory {
 
     public static Skin create() {
         Skin skin = new Skin(new TextureAtlas(Gdx.files.internal("casino/casino.atlas")));
+        TextureAtlas ticket = new TextureAtlas(Gdx.files.internal("casino/taquilla.atlas"));
+        skin.addRegions(ticket);
+        skin.add("ticket-atlas", ticket, TextureAtlas.class);
         Texture salon = new Texture(Gdx.files.internal("casino/salon.png"));
         salon.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         skin.add("salon-texture", salon, Texture.class);
@@ -109,7 +112,7 @@ public final class SkinFactory {
         style.unpressedOffsetY = 1f;
         style.disabled = disabled;
         style.fontColor = new Color(Theme.CREAM);
-        style.overFontColor = new Color(Theme.CREAM);
+        style.overFontColor = new Color(Theme.GOLD_HOVER);
         style.downFontColor = new Color(Theme.CREAM);
         style.disabledFontColor = new Color(Theme.DISABLED_TEXT);
         skin.add(name, style);

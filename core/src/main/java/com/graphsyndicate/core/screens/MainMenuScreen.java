@@ -1,16 +1,12 @@
 package com.graphsyndicate.core.screens;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.ConfirmDialog;
-import com.graphsyndicate.core.ui.UiText;
+import com.graphsyndicate.core.ui.AvDialog;
 import com.graphsyndicate.core.ui.theme.Theme;
 
 /** Entry point for a new game, a session still held in memory, or settings. */
@@ -27,7 +23,7 @@ public final class MainMenuScreen extends BaseScreen {
             addButton(menu, "Continuar", CasinoButton.Variant.SECONDARY, () -> goTo(ScreenId.MAP));
         }
         addButton(menu, "Configuración", CasinoButton.Variant.SECONDARY, this::showSettings);
-        addButton(menu, "Salir", CasinoButton.Variant.SECONDARY, () -> Gdx.app.exit());
+        addButton(menu, "Salir", CasinoButton.Variant.SECONDARY, game::exitWithMusicFade);
         root.add(menu);
     }
 
@@ -37,24 +33,8 @@ public final class MainMenuScreen extends BaseScreen {
     }
 
     private void showSettings() {
-        Dialog dialog = new Dialog("Configuración", skin);
-        dialog.getContentTable().pad(Theme.PAD_M);
-        dialog.getContentTable().add(UiText.body("Animaciones ambientales y transiciones", skin)).padBottom(12).row();
-        CasinoButton motion = new CasinoButton(motionLabel(), CasinoButton.Variant.SECONDARY, skin, null);
-        motion.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                game.setAmbientMotion(!game.ambientMotion());
-                motion.setText(motionLabel());
-            }
-        });
-        dialog.getContentTable().add(motion).size(230, 48);
-        dialog.button(new CasinoButton("Cerrar", CasinoButton.Variant.PRIMARY, skin, null));
-        dialog.show(stage);
-    }
-
-    private String motionLabel() {
-        return game.ambientMotion() ? "Activadas" : "Desactivadas";
+        game.audio().play(com.graphsyndicate.core.audio.AudioManager.Cue.WINDOW_OPEN);
+        new AvDialog(game).show(stage);
     }
 
     private void onNewGame() {

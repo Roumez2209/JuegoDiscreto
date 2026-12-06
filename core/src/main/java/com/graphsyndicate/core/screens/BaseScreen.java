@@ -3,6 +3,9 @@ package com.graphsyndicate.core.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.Widget;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -10,6 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.graphsyndicate.core.GraphSyndicateGame;
+import com.graphsyndicate.core.audio.AvSettings.Option;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.ui.AnimatedBackground;
 import com.graphsyndicate.core.ui.ConfirmDialog;
@@ -32,6 +36,8 @@ public abstract class BaseScreen implements Screen {
     protected final Skin skin;
     protected final Stage stage;
     protected final Table root;
+    private final Widget crt;
+    private float shake;
 
     protected BaseScreen(GraphSyndicateGame game) {
         this(game, false);
@@ -48,6 +54,18 @@ public abstract class BaseScreen implements Screen {
         root.setFillParent(true);
         root.pad(Theme.PAD_L).top();
         stage.addActor(root);
+        crt = new Widget() {
+            @Override
+            public void draw(Batch batch, float parentAlpha) {
+                if (game.settings().get(Option.CRT)) {
+                    validate();
+                    game.effects().draw(batch, skin.getRegion(Styles.WHITE), getWidth(), getHeight(), 0, true);
+                }
+            }
+        };
+        crt.setFillParent(true);
+        crt.setTouchable(Touchable.disabled);
+        stage.addActor(crt);
     }
 
     @Override
@@ -76,9 +94,21 @@ public abstract class BaseScreen implements Screen {
     @Override
     public void render(float delta) {
         ScreenUtils.clear(Theme.BACKGROUND);
-        stage.getViewport().apply();
+        stage.getViewport().apply(true);
+        if (shake > 0f) {
+            shake = Math.max(0f, shake - delta);
+            stage.getCamera().position.x += (float) Math.sin(180 * shake) * 22f * shake;
+            stage.getCamera().update();
+        }
         stage.act(Math.min(delta, 1f / 30f));
+        crt.toFront();
         stage.draw();
+    }
+
+    protected final void shakeCamera() {
+        if (game.ambientMotion() && game.settings().get(Option.SHAKE)) {
+            shake = .19f;
+        }
     }
 
     @Override

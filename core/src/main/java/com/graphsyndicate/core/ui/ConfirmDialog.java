@@ -1,6 +1,9 @@
 package com.graphsyndicate.core.ui;
 
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Action;
+import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -10,11 +13,14 @@ import com.graphsyndicate.core.ui.theme.Theme;
 public class ConfirmDialog extends Dialog {
 
     private final Runnable onConfirm;
+    private final CasinoButton.Feedback feedback;
 
     public ConfirmDialog(String title, String message, String confirmText, String cancelText, Skin skin,
                          Runnable onConfirm) {
         super(title, skin);
         this.onConfirm = onConfirm;
+        feedback = skin.has("button-audio", CasinoButton.Feedback.class)
+                ? skin.get("button-audio", CasinoButton.Feedback.class) : cue -> {};
         setModal(true);
         setMovable(false);
         setResizable(false);
@@ -33,7 +39,14 @@ public class ConfirmDialog extends Dialog {
     }
 
     @Override
+    public Dialog show(Stage stage, Action action) {
+        feedback.play(Cue.WINDOW_OPEN);
+        return super.show(stage, action);
+    }
+
+    @Override
     protected void result(Object object) {
+        feedback.play(Cue.WINDOW_CLOSE);
         if (Boolean.TRUE.equals(object) && onConfirm != null) {
             onConfirm.run();
         }
