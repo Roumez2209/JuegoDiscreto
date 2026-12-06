@@ -1,10 +1,13 @@
 package com.graphsyndicate.core;
 
 import com.badlogic.gdx.Game;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.navigation.ScreenNavigator;
+import com.graphsyndicate.core.screens.BaseScreen;
 import com.graphsyndicate.core.screens.MainMenuScreen;
 import com.graphsyndicate.core.screens.MapScreen;
 import com.graphsyndicate.core.screens.ResultScreen;
@@ -13,6 +16,7 @@ import com.graphsyndicate.core.screens.table.RoundRenderers;
 import com.graphsyndicate.core.screens.table.TableScreen;
 import com.graphsyndicate.core.session.GameApiFactories;
 import com.graphsyndicate.core.session.SessionController;
+import com.graphsyndicate.core.ui.ScreenTransition;
 import com.graphsyndicate.core.ui.theme.SkinFactory;
 import com.graphsyndicate.domain.GameApi;
 
@@ -36,6 +40,8 @@ public class GraphSyndicateGame extends Game {
     private ScreenNavigator navigator;
     private SessionController session;
     private String pendingNotice;
+    private Preferences preferences;
+    private float coverRemaining;
 
     /** Uses the S1-06 demo tables. */
     public GraphSyndicateGame() {
@@ -50,6 +56,7 @@ public class GraphSyndicateGame extends Game {
 
     @Override
     public void create() {
+        preferences = Gdx.app.getPreferences("graph-syndicate");
         batch = new SpriteBatch();
         skin = SkinFactory.create();
         navigator = new ScreenNavigator(this)
@@ -63,6 +70,18 @@ public class GraphSyndicateGame extends Game {
 
     @Override
     public void render() {
+        if (navigator.hasPending() && ambientMotion() && getScreen() instanceof BaseScreen previous) {
+            if (coverRemaining == 0f) {
+                coverRemaining = ScreenTransition.COVER_SECONDS;
+                previous.coverForNavigation();
+            }
+            super.render();
+            coverRemaining = Math.max(0f, coverRemaining - Math.min(Gdx.graphics.getDeltaTime(), 1f / 30f));
+            if (coverRemaining == 0f) {
+                navigator.applyPending();
+            }
+            return;
+        }
         navigator.applyPending();
         super.render();
     }
@@ -101,6 +120,14 @@ public class GraphSyndicateGame extends Game {
 
     public boolean hasSession() {
         return session != null;
+    }
+
+    public boolean ambientMotion() {
+        return preferences.getBoolean("ambient-motion", true);
+    }
+
+    public void setAmbientMotion(boolean enabled) {
+        preferences.putBoolean("ambient-motion", enabled).flush();
     }
 
     // Shared services for screens.

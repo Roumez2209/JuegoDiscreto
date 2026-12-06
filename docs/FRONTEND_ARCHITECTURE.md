@@ -31,8 +31,8 @@ com.graphsyndicate.core
 │   ├── SessionController     Traduce resultados tipados de GameApi a UiStep (sin LibGDX)
 │   └── UiStep                Paso de interfaz: OPEN_TABLE, SHOW_ROUND, ROUND_FINISHED, STAY, RETURN_TO_MAP
 ├── screens
-│   ├── BaseScreen            Stage + ExtendViewport 1280×720, fondo, entrada, ciclo de vida
-│   ├── MainMenuScreen        Nueva partida, continuar, salir
+│   ├── BaseScreen            Stage + ExtendViewport 1280×720, fondo animado, entrada, ciclo de vida
+│   ├── MainMenuScreen        Nueva partida, continuar si hay sesión, configuración y salir
 │   ├── MapScreen (+MapLayout) Vértices, rutas salientes, costos y motivos de bloqueo
 │   ├── ResultScreen          Fin de partida (preparada; ver limitaciones)
 │   └── table
@@ -42,11 +42,12 @@ com.graphsyndicate.core
 │       └── GenericRoundRenderer  ViewItem por ViewKind + un botón por ActionOption
 └── ui
     ├── theme/Theme           Paleta, espaciados y resolución virtual
-    ├── theme/FontConfig      Configuración centralizada de fuentes
-    ├── theme/SkinFactory     Skin generado por código (Pixmap), sin recursos externos
+    ├── theme/FontConfig      Fuentes bitmap X.Org por rol
+    ├── theme/SkinFactory     Skin, atlas, NinePatch y estilos
     ├── theme/Styles          Nombres de estilos y drawables
     ├── CasinoButton, Panel, UiText, MessageBanner, ConfirmDialog
     ├── TokenIndicator, StreakIndicator, Hud, NavigationBar
+    ├── AnimatedBackground, ScreenTransition, FeltPanel, TableIcon, ResultBanner
     ├── ViewItemWidget        Dibujo de un ViewItem (CARD, SYMBOL, NUMBER, LOGIC, TEXT)
     ├── RouteLine             Arista del mapa dibujada con el píxel blanco del skin
     └── DisplayText           Etiquetas en español para los enums del dominio
@@ -57,18 +58,18 @@ com.graphsyndicate.core
 | Recurso | Dueño | Se libera en |
 |---|---|---|
 | `SpriteBatch` | `GraphSyndicateGame` | `GraphSyndicateGame.dispose()` |
-| `Skin` (fuentes y texturas generadas) | `GraphSyndicateGame` | `GraphSyndicateGame.dispose()` → `Skin.dispose()` |
+| `Skin` (fuentes, atlas y otras texturas) | `GraphSyndicateGame` | `GraphSyndicateGame.dispose()` → `Skin.dispose()` |
 | `Stage` de cada pantalla | La pantalla | `BaseScreen.dispose()` |
 
 - Cada `Stage` se construye con el batch compartido: `Stage.dispose()` no lo destruye porque el stage no es su dueño.
 - `BaseScreen.dispose()` es `final` y solo llama a `disposeOwnedResources()` (vacío por defecto) y a `stage.dispose()`. Una pantalla que cree su propia textura debe liberarla en ese gancho; nunca debe liberar el batch ni el skin.
-- `ScreenNavigator.goTo()` es diferido. La transición se aplica al inicio del siguiente frame (`GraphSyndicateGame.render()`), porque los clics llegan mientras el stage de la pantalla actual procesa eventos y liberarlo en ese momento sería inseguro. La pantalla anterior recibe `hide()` y luego `dispose()`.
+- `ScreenNavigator.goTo()` es diferido. El juego procesa la transición fuera del evento de entrada. Con movimiento activo, cubre la pantalla saliente durante 120 ms y revela la siguiente. La pantalla anterior recibe `hide()` y luego `dispose()`.
 - Al cerrar la aplicación, `GraphSyndicateGame.dispose()` oculta y libera la pantalla activa, y después el skin y el batch.
 
 ## Flujo con la sesión
 
 1. **Menú → Nueva partida.** `startNewGame()` crea una `GameApi` nueva con la fábrica y abre el mapa. Si ya hay partida, se pide confirmación.
-2. **Mapa.** Lee `getState()`, `getRoundPhase()` y `getAvailableMoves()`. Cada `MoveOption` aparece como botón y como arista: dorada si está habilitada, gris si no. Los botones deshabilitados muestran el motivo según `reason()`. Un clic llama a `moveTo()`; si el resultado no es `SUCCESS` se muestra `message()` y la pantalla no cambia.
+2. **Mapa.** Lee `getState()`, `getRoundPhase()` y `getAvailableMoves()`. Cada `MoveOption` aparece como arista, dorada si está habilitada y gris si está bloqueada. Seleccionar un vértice abre su detalle con costo y motivo según `reason()`. Confirmar con **Entrar** llama a `moveTo()`; si el resultado no es `SUCCESS` se muestra `message()` y la pantalla no cambia.
 3. **Mesa.** En `show()`, `SessionController.enterRound()` llama a `startRound()` solo si la fase es `READY`. En `ACTIVE` o `FINISHED` muestra la vista existente, de modo que volver al mapa y regresar no reinicia la ronda. `TABLE_ERROR` regresa al mapa con el mensaje.
 4. **Acción.** `playAction(option.action())`. Una acción aceptada actualiza la vista. Al terminar la ronda se muestran `outcome()`, la devolución de `paidOut()` y el saldo de `getState().tokens()`. Un rechazo mantiene la ronda y muestra el mensaje.
 5. **Abandonar partida.** Pide confirmación, descarta el `SessionController` y vuelve al menú. No simula una derrota del dominio.
@@ -85,11 +86,13 @@ El renderizador recibe la `RoundView` y un `Consumer<ActionOption>`. Solo presen
 
 ## Dirección visual
 
-- La estética de casino retro (fondo de fieltro oscuro con patrón de rombos, paneles con borde, botones dorados, azules y rojos con sombra) está inspirada en juegos de cartas como Balatro, sin usar ninguno de sus recursos.
-- Todos los colores y espaciados están en `Theme`, y todos los estilos en `SkinFactory`. Los botones tienen estados *up*, *hover*, *pressed* (la cara se hunde sobre su sombra) y *disabled*.
-- Las texturas se generan con `Pixmap` en tiempo de ejecución. No se añadieron imágenes al repositorio.
-- **Fuente provisional:** la `BitmapFont` por defecto de LibGDX (LSans 15), escalada por rol en `FontConfig`. Para sustituirla basta con cambiar `FontConfig.load()`.
-- **Resolución virtual:** 1280×720 con `ExtendViewport`. La ventana arranca en 1280×720 con un mínimo de 960×540 y el contenido se extiende al cambiar la relación de aspecto.
+- El menú coloca el logotipo en el lateral oscuro de un salón ilustrado. El fondo tiene un desplazamiento lento y partículas dibujadas por el batch compartido. **Configuración** guarda la preferencia para movimiento ambiental y transiciones mediante `Preferences`. **Continuar** recupera la sesión en memoria durante la ejecución.
+- Mapa y mesa comparten HUD, tapete repetido, esquinas de latón y paneles. Los iconos preservan su color de identidad y la selección se distingue mediante una marca independiente. La posición y las mesas completadas llevan etiquetas propias.
+- `SkinFactory` carga el atlas con filtrado `Nearest`. Usa NinePatch para el esmalte de los botones. El balance anima hacia el último valor recibido y termina exactamente en ese entero. Los efectos de Scene2D solo alteran la presentación.
+- La resolución virtual mínima es 1280×720 mediante `ExtendViewport`. Las pantallas usan tablas Scene2D para el encuadre y el renderizador genérico dispone de desplazamiento para listas extensas de elementos y acciones.
+- Se priorizaron las animaciones ambientales y la legibilidad de los glifos. El efecto CRT y el audio quedan fuera de esta iteración.
+
+Los recursos, su procedencia y los prompts se detallan en [ASSET_MANIFEST.md](ASSET_MANIFEST.md).
 
 ## Limitaciones del contrato S1-06 (documentadas, sin cambios en `domain`)
 
@@ -99,7 +102,7 @@ El renderizador recibe la `RoundView` y un `Consumer<ActionOption>`. Solo presen
 4. No hay operación para conocer la última devolución si se reentra a una ronda `FINISHED`. `SessionController` recuerda el `paidOut` de la acción que la cerró y, si no lo conoce, no lo muestra.
 5. SLOT no es alcanzable: se dibuja como nodo de bonus inactivo y su activación queda para la tarea del bonus.
 6. Las cinco mesas son de demostración (`DemoTableFactory`): devuelven la entrada completa y terminan con `RoundOutcome.DEMO`.
-7. La fuente provisional no tiene glifos para `¬ ∧ ∨ ≡` (ni flechas). En la vista del Oráculo de demostración esos símbolos se ven como `?` hasta reemplazar la fuente en `FontConfig`.
+7. El contrato identifica `ORACLE_LOCKED` cuando ese es el motivo de un movimiento publicado hacia el Oráculo. La interfaz lo muestra en el detalle de la ruta y conserva la precedencia de otros motivos que informe la sesión.
 
 ## Pruebas
 
@@ -109,9 +112,11 @@ El renderizador recibe la `RoundView` y un `Consumer<ActionOption>`. Solo presen
 - `DemoSessionFlowTest`: flujo mapa → mesa → acción → fin con la `GameSession` real y las mesas de demostración, y sesiones independientes por partida.
 - `RoundRenderersTest`: selección del renderizador especializado o del genérico.
 
-Las pantallas (dibujo, redimensionado, navegación con ratón) requieren verificación visual humana.
+Los recorridos ejecutados y las capturas se registran en [FRONTEND_VALIDATION.md](FRONTEND_VALIDATION.md). La revisión humana queda pendiente.
 
 ## Uso de inteligencia artificial
+
+**Rediseño visual.** Ricardo aprobó la dirección inicial y autorizó la producción e integración. Codex ejecutó la implementación y la validación de esta iteración. ImageGen generó las ilustraciones de producción bajo la dirección descrita en el inventario. La atribución se documenta aquí y en el inventario de recursos.
 
 La arquitectura y el código de este frontend (`core`, el ajuste de ventana en `lwjgl3`, las pruebas de `core` y este documento) fueron escritos con **Claude Code (Anthropic)**, siguiendo un plan aprobado por el equipo y el contrato S1-06 redactado por el equipo. La IA no modificó `domain`. Los integrantes deben revisar, comprender y validar el código antes de fusionarlo, como exigen las reglas del proyecto ([CONTRIBUTING.md](../CONTRIBUTING.md)).
 

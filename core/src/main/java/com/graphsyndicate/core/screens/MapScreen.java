@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextTooltip;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.graphsyndicate.core.GraphSyndicateGame;
@@ -20,16 +21,19 @@ import com.graphsyndicate.core.session.UiStep;
 import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.DisplayText;
 import com.graphsyndicate.core.ui.Hud;
+import com.graphsyndicate.core.ui.FeltPanel;
 import com.graphsyndicate.core.ui.MessageBanner;
 import com.graphsyndicate.core.ui.NavigationBar;
 import com.graphsyndicate.core.ui.Panel;
 import com.graphsyndicate.core.ui.RouteLine;
 import com.graphsyndicate.core.ui.UiText;
+import com.graphsyndicate.core.ui.TableIcon;
 import com.graphsyndicate.core.ui.theme.Styles;
 import com.graphsyndicate.core.ui.theme.Theme;
 import com.graphsyndicate.domain.GameState;
 import com.graphsyndicate.domain.GameStatus;
 import com.graphsyndicate.domain.MoveOption;
+import com.graphsyndicate.domain.MoveStatus;
 import com.graphsyndicate.domain.RoundPhase;
 import com.graphsyndicate.domain.Vertex;
 
@@ -51,6 +55,7 @@ public final class MapScreen extends BaseScreen {
     private final MessageBanner banner;
     private final Group map = new Group();
     private final Table routes = new Table();
+    private MoveOption selected;
 
     public MapScreen(GraphSyndicateGame game) {
         super(game);
@@ -62,18 +67,18 @@ public final class MapScreen extends BaseScreen {
         hud = new Hud(skin);
         banner = new MessageBanner(skin);
 
-        Panel mapPanel = new Panel(skin);
+        Panel mapPanel = new FeltPanel(skin);
         map.setSize(MapLayout.WIDTH, MapLayout.HEIGHT);
         mapPanel.add(map).size(MapLayout.WIDTH, MapLayout.HEIGHT);
 
         Panel routesPanel = new Panel(skin);
         routesPanel.top();
         routesPanel.add(UiText.heading("Rutas", skin)).left().row();
-        routesPanel.add(UiText.muted("Desde tu posición actual", skin)).left().padBottom(Theme.PAD_S).row();
+
         routesPanel.add(routes).growX().top();
 
         Table body = new Table();
-        body.add(mapPanel).top();
+        body.add(mapPanel).growY();
         body.add(routesPanel).grow().padLeft(Theme.PAD_M);
 
         root.add(nav).growX().row();
@@ -100,7 +105,12 @@ public final class MapScreen extends BaseScreen {
         GameState state = session.state();
         RoundPhase phase = session.roundPhase();
         List<MoveOption> moves = session.availableMoves();
+        Vertex previous = selected == null ? null : selected.destination();
+        selected = moves.stream().filter(move -> move.destination() == previous).findFirst()
+                .orElseGet(() -> moves.stream().filter(MoveOption::enabled).findFirst().orElse(null));
         hud.update(state, phase);
+        hud.updateOracleRoute(moves.stream().filter(move -> move.destination() == Vertex.ORACLE)
+                .findFirst().orElse(null));
         rebuildMap(state, moves);
         rebuildRoutes(state, moves);
     }
@@ -111,7 +121,9 @@ public final class MapScreen extends BaseScreen {
             goTo(ScreenId.TABLE);
             return;
         }
-        banner.show(step.message(), MessageBanner.Tone.WARNING);
+        MoveStatus failure = session.lastMoveStatus();
+        boolean technical = failure == MoveStatus.TABLE_ERROR || failure == MoveStatus.TABLE_UNAVAILABLE;
+        banner.show(step.message(), technical ? MessageBanner.Tone.ERROR : MessageBanner.Tone.WARNING);
         refresh();
     }
 
@@ -128,24 +140,42 @@ public final class MapScreen extends BaseScreen {
         for (MoveOption move : moves) {
             if (move.destination() != current) {
                 addRoute(current, move);
+            } else {
+                addLoop(current, move);
             }
         }
         for (Vertex vertex : Vertex.values()) {
             addNode(vertex, state, byDestination.get(vertex));
         }
-        MoveOption loop = byDestination.get(current);
-        if (loop != null) {
-            Vector2 at = MapLayout.position(current).add(0, NODE_SIZE / 2f + 26);
-            addBadge("Repetir · " + loop.cost(), at, loop.enabled());
-        }
+    }
+
+    private void addLoop(Vertex current, MoveOption move) {
+        Vector2 at = MapLayout.position(current);
+        Vector2 left = at.cpy().add(-35, 69);
+        Vector2 right = at.cpy().add(35, 69);
+        Color color = routeColor(move);
+        segment(at.cpy().add(-35, 28), left, 0, color, false);
+        segment(left, right, 0, color, false);
+        segment(right, at.cpy().add(35, 31), 0, color, true);
+        addBadge(Integer.toString(move.cost()), at.cpy().add(0, 69), move.enabled());
     }
 
     private void addRoute(Vertex from, MoveOption move) {
         Vector2 a = MapLayout.position(from);
         Vector2 b = MapLayout.position(move.destination());
-        Color color = move.enabled() ? Theme.GOLD : withAlpha(Theme.MUTED, 0.45f);
-        map.addActor(new RouteLine(skin.getRegion(Styles.WHITE), a, b, NODE_SIZE / 2f + 4, 6f, color));
+        segment(a, b, NODE_SIZE / 2f, routeColor(move), true);
         addBadge(Integer.toString(move.cost()), a.add(b).scl(0.5f), move.enabled());
+    }
+
+    private void segment(Vector2 a, Vector2 b, float inset, Color color, boolean arrow) {
+        map.addActor(new RouteLine(skin.getRegion(Styles.WHITE), a, b, inset, 4f, color, arrow));
+    }
+
+    private Color routeColor(MoveOption move) {
+        if (!move.enabled()) {
+            return withAlpha(Theme.MUTED, 0.5f);
+        }
+        return move.equals(selected) ? Theme.GOLD : Theme.GOLD_DARK;
     }
 
     private void addBadge(String text, Vector2 center, boolean enabled) {
@@ -162,30 +192,47 @@ public final class MapScreen extends BaseScreen {
     private void addNode(Vertex vertex, GameState state, MoveOption move) {
         Vector2 center = MapLayout.position(vertex);
         boolean isCurrent = vertex == state.currentVertex();
-        boolean reachable = move != null && move.enabled() && !isCurrent;
-
-        Image node = new Image(skin.getDrawable(Styles.NODE));
+        boolean activeSelection = selected != null && selected.destination() == vertex;
+        if (isCurrent || activeSelection) {
+            Image marker = new Image(skin.getDrawable("selection"));
+            marker.setSize(NODE_SIZE + 28, NODE_SIZE + 28);
+            marker.setPosition(center.x, center.y, Align.center);
+            marker.setColor(isCurrent ? Theme.CREAM : Theme.GOLD);
+            marker.setTouchable(Touchable.disabled);
+            map.addActor(marker);
+            if (game.ambientMotion()) {
+                marker.addAction(Actions.forever(Actions.sequence(Actions.alpha(0.55f, 0.85f), Actions.alpha(1f, 0.85f))));
+            }
+        }
+        Image node = new TableIcon(vertex, skin);
         node.setSize(NODE_SIZE, NODE_SIZE);
         node.setOrigin(Align.center);
         node.setPosition(center.x, center.y, Align.center);
-        node.setColor(nodeColor(vertex, state, isCurrent, reachable));
-        if (reachable) {
+        if (!isCurrent && !state.playedTables().contains(vertex) && (move == null || !move.enabled())) {
+            node.setColor(1f, 1f, 1f, move == null ? 0.65f : 0.48f);
+        }
+        if (move != null) {
             node.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    onRoute(move);
+                    selected = move;
+                    refresh();
                 }
 
                 @Override
                 public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                    node.addAction(Actions.scaleTo(1.1f, 1.1f, 0.1f));
+                    node.clearActions();
+                    node.addAction(Actions.scaleTo(1.09f, 1.09f, 0.11f));
                 }
 
                 @Override
                 public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-                    node.addAction(Actions.scaleTo(1f, 1f, 0.1f));
+                    node.clearActions();
+                    node.addAction(Actions.scaleTo(1f, 1f, 0.11f));
                 }
             });
+            String description = move.cost() + " fichas · " + DisplayText.moveReason(move.reason());
+            node.addListener(new TextTooltip(description, skin));
         } else {
             node.setTouchable(Touchable.disabled);
         }
@@ -197,7 +244,7 @@ public final class MapScreen extends BaseScreen {
         name.setTouchable(Touchable.disabled);
         map.addActor(name);
 
-        String caption = caption(vertex, state, isCurrent);
+        String caption = caption(vertex, state, isCurrent, move);
         if (caption != null) {
             Label label = UiText.muted(caption, skin);
             if (isCurrent) {
@@ -210,33 +257,18 @@ public final class MapScreen extends BaseScreen {
         }
     }
 
-    private static Color nodeColor(Vertex vertex, GameState state, boolean isCurrent, boolean reachable) {
+    private static String caption(Vertex vertex, GameState state, boolean isCurrent, MoveOption move) {
+        boolean completed = state.playedTables().contains(vertex);
         if (isCurrent) {
-            return Theme.GOLD;
+            return completed ? "Estás aquí · ✓" : "Estás aquí";
         }
-        if (reachable) {
-            return Theme.BLUE_LIGHT;
+        if (move != null && !move.enabled()) {
+            return completed ? "✓ · Bloqueada" : "Bloqueada";
         }
-        if (state.playedTables().contains(vertex)) {
-            return Theme.SUCCESS;
+        if (completed) {
+            return "✓ Completada";
         }
-        if (vertex == Vertex.SLOT) {
-            return withAlpha(Theme.MUTED, 0.5f);
-        }
-        return Theme.MUTED;
-    }
-
-    private static String caption(Vertex vertex, GameState state, boolean isCurrent) {
-        if (isCurrent) {
-            return "Estás aquí";
-        }
-        if (vertex == Vertex.SLOT) {
-            return "Bonus";
-        }
-        if (state.playedTables().contains(vertex)) {
-            return "Completada";
-        }
-        return null;
+        return vertex == Vertex.SLOT ? "Bonus" : null;
     }
 
     private static Color withAlpha(Color color, float alpha) {
@@ -253,20 +285,27 @@ public final class MapScreen extends BaseScreen {
             routes.add(UiText.wrap(UiText.muted("Termina la ronda pagada antes de moverte.", skin)))
                     .growX().padBottom(Theme.PAD_M).row();
         }
-        for (MoveOption move : moves) {
-            String name = DisplayText.vertex(move.destination());
-            String text = (move.destination() == state.currentVertex() ? "Repetir " + name : name)
-                    + "  ·  " + move.cost() + " fichas";
-            CasinoButton button = new CasinoButton(text, CasinoButton.Variant.SECONDARY, skin, () -> onRoute(move))
-                    .enabled(move.enabled());
-            routes.add(button).growX().height(Theme.BUTTON_HEIGHT).padTop(Theme.PAD_S).row();
-            if (!move.enabled()) {
-                routes.add(UiText.muted(DisplayText.moveReason(move.reason()), skin))
-                        .left().padLeft(Theme.PAD_S).row();
+        if (selected != null) {
+            MoveOption destination = selected;
+            String name = DisplayText.vertex(destination.destination());
+            if (destination.reason() == MoveStatus.ORACLE_LOCKED) {
+                routes.add(new Image(skin.getDrawable("lock"))).size(28).padTop(12).row();
             }
-        }
-        if (moves.isEmpty()) {
-            routes.add(UiText.muted("No hay rutas voluntarias desde aquí.", skin)).left().row();
+            routes.add(new TableIcon(destination.destination(), skin)).size(108).padTop(19).row();
+            routes.add(UiText.heading(name, skin)).padTop(4).row();
+            String cost = (destination.destination() == state.currentVertex() ? "Repetir · " : "Entrada · ")
+                    + destination.cost() + " fichas";
+            routes.add(UiText.accent(cost, skin)).padTop(7).row();
+            if (!destination.enabled()) {
+                routes.add(UiText.wrap(UiText.muted(DisplayText.moveReason(destination.reason()), skin)))
+                        .width(240).padTop(5).row();
+            }
+            routes.add(new CasinoButton("Entrar", CasinoButton.Variant.PRIMARY, skin, () -> onRoute(destination))
+                            .enabled(destination.enabled()))
+                    .width(230).height(Theme.BUTTON_HEIGHT).padTop(12).row();
+        } else if (!session.hasPendingRound()) {
+            String guidance = moves.isEmpty() ? "No hay rutas voluntarias." : "Selecciona un destino.";
+            routes.add(UiText.muted(guidance, skin)).padTop(18);
         }
     }
 }

@@ -4,8 +4,7 @@ import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.session.SessionController;
 import com.graphsyndicate.core.ui.CasinoButton;
-import com.graphsyndicate.core.ui.DisplayText;
-import com.graphsyndicate.core.ui.Panel;
+import com.graphsyndicate.core.ui.ResultBanner;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.core.ui.theme.Theme;
 import com.graphsyndicate.domain.GameState;
@@ -31,8 +30,10 @@ public final class ResultScreen extends BaseScreen {
 
         GameStatus status = session.gameStatus();
         GameState state = session.state();
-        Panel panel = new Panel(skin, Panel.Look.HIGHLIGHT);
-        panel.add(UiText.title(DisplayText.gameStatus(status), skin)).padLeft(Theme.PAD_L).padRight(Theme.PAD_L).row();
+        ResultBanner panel = new ResultBanner(status, skin);
+        if (game.ambientMotion()) {
+            panel.reveal();
+        }
         panel.add(UiText.body("Saldo final: " + state.tokens() + " fichas", skin)).padTop(Theme.PAD_M).row();
         panel.add(UiText.body("Mesas completadas: " + state.playedTables().size(), skin)).row();
         panel.add(UiText.body("Racha final: " + state.winStreak(), skin)).padBottom(Theme.PAD_M).row();

@@ -1,14 +1,17 @@
 package com.graphsyndicate.core.ui.theme;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.TextTooltip;
 import com.badlogic.gdx.scenes.scene2d.ui.Window;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
@@ -16,9 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TiledDrawable;
 
 /**
- * Builds the shared Scene2D {@link Skin} from code. Every texture is generated with {@link Pixmap}
- * (no third-party art) and registered in the skin, so {@link Skin#dispose()} releases all of them,
- * together with the fonts. The game owns the returned skin; screens must never dispose it.
+ * Builds the shared Scene2D skin and owns its atlas, fonts and auxiliary textures.
  */
 public final class SkinFactory {
 
@@ -30,13 +31,21 @@ public final class SkinFactory {
     }
 
     public static Skin create() {
-        Skin skin = new Skin();
+        Skin skin = new Skin(new TextureAtlas(Gdx.files.internal("casino/casino.atlas")));
+        Texture salon = new Texture(Gdx.files.internal("casino/salon.png"));
+        salon.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        skin.add("salon-texture", salon, Texture.class);
+        skin.add("salon", new TextureRegion(salon));
         addPixel(skin);
         addFonts(skin);
         addLabelStyles(skin);
         addDrawables(skin);
         addButtonStyles(skin);
         addWindowStyle(skin);
+        TextTooltip.TextTooltipStyle tooltip = new TextTooltip.TextTooltipStyle(
+                skin.get(Styles.LABEL_SMALL, Label.LabelStyle.class), skin.getDrawable(Styles.PANEL_DARK));
+        tooltip.wrapWidth = 300f;
+        skin.add("default", tooltip);
         return skin;
     }
 
@@ -79,37 +88,38 @@ public final class SkinFactory {
         drawable(skin, Styles.PANEL_DARK, rounded(skin, Styles.PANEL_DARK, Theme.PANEL_DARK, Theme.PANEL_BORDER, RADIUS, BORDER, 0, false, 12, 10));
         drawable(skin, Styles.PANEL_HIGHLIGHT, rounded(skin, Styles.PANEL_HIGHLIGHT, Theme.PANEL, Theme.GOLD, RADIUS, BORDER, SHADOW, false, 16, 14));
         drawable(skin, Styles.BADGE, rounded(skin, Styles.BADGE, Theme.PANEL_DARK, Theme.GOLD_DARK, 6, 2, 0, false, 8, 3));
-        drawable(skin, Styles.CARD_FACE, rounded(skin, Styles.CARD_FACE, Theme.CREAM, Theme.GOLD_DARK, 8, BORDER, 4, false, 8, 8));
-        drawable(skin, Styles.CARD_BACK, rounded(skin, Styles.CARD_BACK, Theme.RED_DARK, Theme.CREAM, 8, BORDER, 4, false, 8, 8));
         drawable(skin, Styles.REEL, rounded(skin, Styles.REEL, Theme.PANEL_DARK, Theme.GOLD, 8, BORDER, 4, false, 8, 8));
-        drawable(skin, Styles.FELT, felt(skin));
-        drawable(skin, Styles.CHIP, new TextureRegionDrawable(rings(skin, Styles.CHIP, 36,
-                Theme.GOLD_BORDER, Theme.GOLD, Theme.RED, Theme.CREAM)));
-        drawable(skin, Styles.NODE, new TextureRegionDrawable(rings(skin, Styles.NODE, 96,
-                new Color(0.55f, 0.55f, 0.6f, 1f), Color.WHITE, new Color(0.88f, 0.88f, 0.9f, 1f))));
-        drawable(skin, Styles.STREAK, new TextureRegionDrawable(diamond(skin, Styles.STREAK, 30)));
+        drawable(skin, Styles.FELT, new TiledDrawable(skin.getRegion(Styles.FELT)));
     }
 
     private static void addButtonStyles(Skin skin) {
-        button(skin, Styles.BUTTON_PRIMARY, Theme.GOLD, Theme.GOLD_HOVER, Theme.GOLD_DARK, Theme.GOLD_BORDER, Theme.INK);
-        button(skin, Styles.BUTTON_SECONDARY, Theme.BLUE, Theme.BLUE_HOVER, Theme.BLUE_DARK, Theme.BLUE_BORDER, Theme.CREAM);
-        button(skin, Styles.BUTTON_DANGER, Theme.RED, Theme.RED_HOVER, Theme.RED_DARK, Theme.RED_BORDER, Theme.CREAM);
+        button(skin, Styles.BUTTON_PRIMARY, Color.WHITE);
+        button(skin, Styles.BUTTON_SECONDARY, Theme.BUTTON_MUTED);
+        button(skin, Styles.BUTTON_DANGER, Theme.BUTTON_RED);
     }
 
-    private static void button(Skin skin, String name, Color face, Color hover, Color pressed, Color border, Color text) {
-        Drawable up = rounded(skin, name + "-up", face, border, RADIUS, BORDER, SHADOW, false, 22, 10);
-        Drawable over = rounded(skin, name + "-over", hover, border, RADIUS, BORDER, SHADOW, false, 22, 10);
-        Drawable down = rounded(skin, name + "-down", pressed, border, RADIUS, BORDER, SHADOW, true, 22, 10);
-        Drawable disabled = rounded(skin, name + "-disabled", Theme.DISABLED, Theme.DISABLED_BORDER, RADIUS, BORDER, SHADOW,
-                false, 22, 10);
+    private static void button(Skin skin, String name, Color tint) {
+        Drawable up = buttonPatch(skin, tint);
+        Drawable over = buttonPatch(skin, new Color(tint).lerp(Color.WHITE, 0.55f));
+        Drawable down = buttonPatch(skin, new Color(tint).mul(0.77f, 0.78f, 0.78f, 1f));
+        Drawable disabled = buttonPatch(skin, Theme.DISABLED_TEXT);
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle(up, down, null, font(skin, FontConfig.Role.BODY));
         style.over = over;
+        style.pressedOffsetY = -3f;
+        style.unpressedOffsetY = 1f;
         style.disabled = disabled;
-        style.fontColor = new Color(text);
-        style.overFontColor = new Color(text);
-        style.downFontColor = new Color(text);
+        style.fontColor = new Color(Theme.CREAM);
+        style.overFontColor = new Color(Theme.CREAM);
+        style.downFontColor = new Color(Theme.CREAM);
         style.disabledFontColor = new Color(Theme.DISABLED_TEXT);
         skin.add(name, style);
+    }
+
+    private static Drawable buttonPatch(Skin skin, Color tint) {
+        NinePatch patch = new NinePatch(skin.getRegion("button"), 19, 19, 6, 8);
+        patch.setColor(tint);
+        patch.setPadding(20, 20, 8, 10);
+        return new NinePatchDrawable(patch);
     }
 
     private static void addWindowStyle(Skin skin) {
@@ -126,6 +136,7 @@ public final class SkinFactory {
     /** Creates a texture, registers it in the skin (which then owns it) and disposes the pixmap. */
     private static Texture register(Skin skin, String name, Pixmap pixmap) {
         Texture texture = new Texture(pixmap);
+        texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         pixmap.dispose();
         skin.add(name + "-texture", texture, Texture.class);
         return texture;
@@ -167,54 +178,10 @@ public final class SkinFactory {
         }
         pixmap.fillRectangle(x + radius, y, width - 2 * radius, height);
         pixmap.fillRectangle(x, y + radius, width, height - 2 * radius);
-        pixmap.fillCircle(x + radius, y + radius, radius);
-        pixmap.fillCircle(x + width - radius - 1, y + radius, radius);
-        pixmap.fillCircle(x + radius, y + height - radius - 1, radius);
-        pixmap.fillCircle(x + width - radius - 1, y + height - radius - 1, radius);
-    }
-
-    /** Concentric circles, from the outer color to the inner one. */
-    private static TextureRegion rings(Skin skin, String name, int size, Color... colors) {
-        Pixmap pixmap = new Pixmap(size, size, Pixmap.Format.RGBA8888);
-        pixmap.setBlending(Pixmap.Blending.None);
-        int center = size / 2;
-        float step = (size / 2f) / (colors.length + 1);
-        for (int i = 0; i < colors.length; i++) {
-            pixmap.setColor(colors[i]);
-            int radius = Math.round(size / 2f - 1 - (i == 0 ? 0 : step * (i + 0.5f)));
-            pixmap.fillCircle(center, center, Math.max(1, radius));
+        int step = Math.max(1, radius / 3);
+        for (int offset = step; offset < radius; offset += step) {
+            int inset = Math.max(step, radius - offset);
+            pixmap.fillRectangle(x + inset, y + offset, width - 2 * inset, height - 2 * offset);
         }
-        Texture texture = register(skin, name, pixmap);
-        texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        return new TextureRegion(texture);
-    }
-
-    private static TextureRegion diamond(Skin skin, String name, int size) {
-        Pixmap pixmap = new Pixmap(size, size, Pixmap.Format.RGBA8888);
-        pixmap.setBlending(Pixmap.Blending.None);
-        fillDiamond(pixmap, size, 0, Theme.RED_BORDER);
-        fillDiamond(pixmap, size, 3, Theme.RED);
-        fillDiamond(pixmap, size, 9, Theme.GOLD);
-        Texture texture = register(skin, name, pixmap);
-        return new TextureRegion(texture);
-    }
-
-    private static void fillDiamond(Pixmap pixmap, int size, int inset, Color color) {
-        int c = size / 2;
-        int max = size - 1 - inset;
-        pixmap.setColor(color);
-        pixmap.fillTriangle(c, inset, max, c, inset, c);
-        pixmap.fillTriangle(c, max, max, c, inset, c);
-    }
-
-    /** Small repeating felt pattern for screen backgrounds. */
-    private static Drawable felt(Skin skin) {
-        int size = 28;
-        Pixmap pixmap = new Pixmap(size, size, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Theme.FELT);
-        pixmap.fill();
-        fillDiamond(pixmap, size, 9, Theme.FELT_PATTERN);
-        Texture texture = register(skin, Styles.FELT, pixmap);
-        return new TiledDrawable(new TextureRegion(texture));
     }
 }

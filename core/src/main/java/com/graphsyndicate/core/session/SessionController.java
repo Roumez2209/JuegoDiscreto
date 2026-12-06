@@ -7,6 +7,8 @@ import com.graphsyndicate.domain.GameState;
 import com.graphsyndicate.domain.GameStatus;
 import com.graphsyndicate.domain.MoveOption;
 import com.graphsyndicate.domain.MoveResult;
+import com.graphsyndicate.domain.MoveStatus;
+import com.graphsyndicate.domain.StartStatus;
 import com.graphsyndicate.domain.RoundPhase;
 import com.graphsyndicate.domain.RoundView;
 import com.graphsyndicate.domain.StartResult;
@@ -25,6 +27,7 @@ import java.util.Objects;
 public final class SessionController {
 
     private final GameApi api;
+    private MoveStatus lastMoveStatus;
     private int lastPaidOut = UiStep.UNKNOWN_PAYOUT;
 
     public SessionController(GameApi api) {
@@ -59,12 +62,17 @@ public final class SessionController {
         return phase == RoundPhase.READY || phase == RoundPhase.ACTIVE;
     }
 
+    public MoveStatus lastMoveStatus() {
+        return lastMoveStatus;
+    }
+
     // Commands.
 
     /** Map route clicked: asks the session to move to the option's destination. */
     public UiStep move(MoveOption option) {
         Objects.requireNonNull(option, "option");
         MoveResult result = api.moveTo(option.destination());
+        lastMoveStatus = result.status();
         if (result.success()) {
             lastPaidOut = UiStep.UNKNOWN_PAYOUT;
             return UiStep.openTable(result.message());
@@ -90,9 +98,12 @@ public final class SessionController {
         if (start.success()) {
             return UiStep.showRound(start.round(), null);
         }
+        if (start.status() == StartStatus.TABLE_ERROR || start.status() == StartStatus.TABLE_UNAVAILABLE) {
+            return UiStep.returnToMap(start.message());
+        }
         RoundView current = api.getRoundView();
         if (current == null || current.finished()) {
-            // TABLE_ERROR (entry refunded, previous state restored) or nothing playable to show.
+            // There is no active round view to draw after the rejected start.
             return UiStep.returnToMap(start.message());
         }
         return UiStep.showRound(current, start.message());

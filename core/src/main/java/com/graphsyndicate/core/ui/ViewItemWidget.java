@@ -36,7 +36,9 @@ public final class ViewItemWidget {
         boolean hidden = HIDDEN_CARD.equals(item.value());
         Table card = new Table();
         card.setBackground(skin.getDrawable(hidden ? Styles.CARD_BACK : Styles.CARD_FACE));
-        card.add(new Label(hidden ? "?" : item.value(), skin, hidden ? Styles.LABEL_VALUE : Styles.LABEL_INK));
+        if (!hidden) {
+            card.add(new Label(item.value(), skin, Styles.LABEL_INK));
+        }
         return card;
     }
 

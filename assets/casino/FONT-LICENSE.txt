@@ -1,0 +1,6 @@
+X.Org Misc Fixed 10x20 and 9x15 Bold (ISO10646-1)
+Source package: font-misc-misc
+Upstream COPYING: "Public domain font.  Share and enjoy."
+Distribution: https://xorg.freedesktop.org/releases/individual/font/
+
+pixel.fnt, pixel.png, pixel-bold.fnt and pixel-bold.png are a bitmap export of selected glyphs from these fonts.

@@ -36,6 +36,10 @@ public final class ScreenNavigator {
         pending = Objects.requireNonNull(id, "id");
     }
 
+    public boolean hasPending() {
+        return pending != null;
+    }
+
     public ScreenId current() {
         return current;
     }

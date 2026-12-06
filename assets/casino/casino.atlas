@@ -1,0 +1,124 @@
+casino.png
+size: 1024, 512
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+start
+  rotate: false
+  xy: 2, 2
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+roulette
+  rotate: false
+  xy: 70, 2
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+poker
+  rotate: false
+  xy: 138, 2
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+blackjack
+  rotate: false
+  xy: 206, 2
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+oracle
+  rotate: false
+  xy: 274, 2
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+slot
+  rotate: false
+  xy: 342, 2
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+card-face
+  rotate: false
+  xy: 410, 2
+  size: 80, 112
+  orig: 80, 112
+  offset: 0, 0
+  index: -1
+card-back
+  rotate: false
+  xy: 494, 2
+  size: 80, 112
+  orig: 80, 112
+  offset: 0, 0
+  index: -1
+chip
+  rotate: false
+  xy: 578, 2
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+streak
+  rotate: false
+  xy: 614, 2
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+lock
+  rotate: false
+  xy: 650, 2
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+corner
+  rotate: false
+  xy: 686, 2
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+selection
+  rotate: false
+  xy: 754, 2
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+chip-stack
+  rotate: false
+  xy: 822, 2
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+logo
+  rotate: false
+  xy: 2, 118
+  size: 288, 160
+  orig: 288, 160
+  offset: 0, 0
+  index: -1
+button
+  rotate: false
+  xy: 294, 118
+  size: 128, 28
+  orig: 128, 28
+  offset: 0, 0
+  index: -1
+felt
+  rotate: false
+  xy: 426, 118
+  size: 128, 128
+  orig: 128, 128
+  offset: 0, 0
+  index: -1

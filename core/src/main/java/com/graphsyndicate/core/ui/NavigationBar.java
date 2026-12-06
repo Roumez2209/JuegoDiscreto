@@ -10,13 +10,21 @@ public class NavigationBar extends Table {
 
     private final Skin skin;
     private final Label title;
+    private final Table identity = new Table();
     private final Table buttons = new Table();
 
     public NavigationBar(String title, Skin skin) {
         this.skin = skin;
         this.title = UiText.heading(title, skin);
-        add(this.title).expandX().left();
+        identity.add(this.title).left();
+        add(identity).expandX().left();
         add(buttons).right();
+    }
+
+    public void setIcon(TableIcon icon) {
+        identity.clearChildren();
+        identity.add(icon).size(46).padRight(Theme.PAD_M);
+        identity.add(title);
     }
 
     public void setTitle(String text) {

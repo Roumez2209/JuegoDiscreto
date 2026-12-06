@@ -8,7 +8,9 @@ import com.graphsyndicate.core.screens.BaseScreen;
 import com.graphsyndicate.core.session.SessionController;
 import com.graphsyndicate.core.session.UiStep;
 import com.graphsyndicate.core.ui.CasinoButton;
-import com.graphsyndicate.core.ui.DisplayText;
+import com.graphsyndicate.core.ui.FeltPanel;
+import com.graphsyndicate.core.ui.ResultBanner;
+import com.graphsyndicate.core.ui.TableIcon;
 import com.graphsyndicate.core.ui.Hud;
 import com.graphsyndicate.core.ui.MessageBanner;
 import com.graphsyndicate.core.ui.NavigationBar;
@@ -42,10 +44,10 @@ public final class TableScreen extends BaseScreen {
         hud = new Hud(skin);
         banner = new MessageBanner(skin);
 
-        Panel panel = new Panel(skin);
+        Panel panel = new FeltPanel(skin, true);
         panel.top();
         roundMessage = UiText.wrap(UiText.body("", skin));
-        panel.add(roundMessage).growX().left().row();
+        panel.add(roundMessage).growX().left().pad(2, 49, 0, 49).row();
         panel.add(roundBody).grow().padTop(Theme.PAD_M);
 
         root.add(nav).growX().row();
@@ -75,7 +77,7 @@ public final class TableScreen extends BaseScreen {
             }
             case ROUND_FINISHED -> {
                 showRound(step.round(), step.paidOut());
-                banner.show(step.message(), MessageBanner.Tone.SUCCESS);
+                banner.show(step.message(), MessageBanner.Tone.INFO);
             }
             case STAY -> banner.show(step.message(), MessageBanner.Tone.WARNING);
             case RETURN_TO_MAP -> {
@@ -92,6 +94,7 @@ public final class TableScreen extends BaseScreen {
 
     private void showRound(RoundView view, int paidOut) {
         nav.setTitle(view.title());
+        nav.setIcon(new TableIcon(view.table(), skin));
         roundMessage.setText(view.message());
         roundBody.clearChildren();
         RoundRenderer renderer = game.roundRenderers().forTable(view.table());
@@ -102,8 +105,10 @@ public final class TableScreen extends BaseScreen {
     }
 
     private Table resultPanel(RoundView view, int paidOut) {
-        Panel result = new Panel(skin, Panel.Look.HIGHLIGHT);
-        result.add(UiText.heading(DisplayText.outcome(view.outcome()), skin)).padBottom(Theme.PAD_S).row();
+        ResultBanner result = new ResultBanner(view.outcome(), skin);
+        if (game.ambientMotion()) {
+            result.reveal();
+        }
         if (paidOut != UiStep.UNKNOWN_PAYOUT) {
             result.add(UiText.accent("Devolución acreditada: " + paidOut + " fichas", skin)).row();
         }

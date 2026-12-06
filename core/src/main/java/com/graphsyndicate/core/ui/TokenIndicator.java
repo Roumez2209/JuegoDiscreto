@@ -1,5 +1,6 @@
 package com.graphsyndicate.core.ui;
 
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -8,28 +9,56 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.graphsyndicate.core.ui.theme.Styles;
 import com.graphsyndicate.core.ui.theme.Theme;
 
-/** Displays the balance reported by the session; flashes green or red when it changes. */
+/** Animates towards the exact balance supplied by the session. */
 public class TokenIndicator extends Table {
 
+    private static final float DURATION = 0.34f;
+
     private final Label value;
-    private Integer shown;
+    private int target;
+    private int displayed;
+    private int from;
+    private float elapsed = DURATION;
+    private boolean initialized;
 
     public TokenIndicator(Skin skin) {
-        super(skin);
-        value = new Label("-", skin, Styles.LABEL_TINTABLE);
+        value = new Label("", skin, Styles.LABEL_TINTABLE);
         value.setColor(Theme.GOLD);
-        add(new Image(skin.getDrawable(Styles.CHIP))).size(36).padRight(Theme.PAD_S);
-        add(value).padRight(Theme.PAD_XS);
-        add(UiText.muted("fichas", skin)).bottom().padBottom(4);
+        add(new Image(skin.getDrawable(Styles.CHIP))).size(32).padRight(Theme.PAD_S);
+        add(value).minWidth(46).padRight(Theme.PAD_XS);
+        add(UiText.muted("fichas", skin));
     }
 
     public void setTokens(int tokens) {
-        if (shown != null && shown != tokens) {
+        if (!initialized) {
+            initialized = true;
+            target = tokens;
+            display(tokens);
+        } else if (target != tokens) {
+            from = displayed;
+            target = tokens;
+            elapsed = 0f;
             value.clearActions();
-            value.setColor(tokens > shown ? Theme.SUCCESS : Theme.RED_HOVER);
-            value.addAction(Actions.color(Theme.GOLD, 0.9f));
+            value.setColor(tokens > displayed ? Theme.SUCCESS : Theme.RED_HOVER);
+            value.addAction(Actions.color(Theme.GOLD, 0.7f));
         }
-        shown = tokens;
+    }
+
+    @Override
+    public void act(float delta) {
+        super.act(delta);
+        if (elapsed < DURATION) {
+            elapsed = Math.min(DURATION, elapsed + delta);
+            double fraction = Interpolation.pow2Out.apply(elapsed / DURATION);
+            int next = elapsed == DURATION ? target : (int) Math.round(from + ((double) target - from) * fraction);
+            if (next != displayed) {
+                display(next);
+            }
+        }
+    }
+
+    private void display(int tokens) {
+        displayed = tokens;
         value.setText(Integer.toString(tokens));
     }
 }

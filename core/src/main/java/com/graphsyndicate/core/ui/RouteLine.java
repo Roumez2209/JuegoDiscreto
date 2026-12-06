@@ -9,18 +9,20 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 
 /**
- * Straight segment between two map nodes, drawn with the skin's white pixel (no ShapeRenderer, so it
+ * Directed segment between two map nodes, drawn with the skin's white pixel (no ShapeRenderer, so it
  * needs no extra GPU resources and batches with the rest of the stage).
  */
 public class RouteLine extends Actor {
 
     private final TextureRegion pixel;
+    private final boolean arrow;
 
     /**
      * @param inset distance removed from both ends so the line stops at the node borders
      */
-    public RouteLine(TextureRegion pixel, Vector2 from, Vector2 to, float inset, float thickness, Color color) {
+    public RouteLine(TextureRegion pixel, Vector2 from, Vector2 to, float inset, float thickness, Color color, boolean arrow) {
         this.pixel = pixel;
+        this.arrow = arrow;
         Vector2 direction = new Vector2(to).sub(from);
         float length = Math.max(0f, direction.len() - 2f * inset);
         direction.nor();
@@ -35,10 +37,17 @@ public class RouteLine extends Actor {
     @Override
     public void draw(Batch batch, float parentAlpha) {
         Color color = getColor();
-        Color previous = batch.getColor().cpy();
+        float previous = batch.getPackedColor();
         batch.setColor(color.r, color.g, color.b, color.a * parentAlpha);
         batch.draw(pixel, getX(), getY(), getOriginX(), getOriginY(), getWidth(), getHeight(),
                 getScaleX(), getScaleY(), getRotation());
-        batch.setColor(previous);
+        if (arrow && getWidth() > 16f) {
+            float radians = getRotation() * MathUtils.degreesToRadians;
+            float x = getX() + MathUtils.cos(radians) * getWidth();
+            float y = getY() + getOriginY() + MathUtils.sin(radians) * getWidth();
+            batch.draw(pixel, x, y - 2f, 0, 2f, 16f, 4f, 1, 1, getRotation() + 149f);
+            batch.draw(pixel, x, y - 2f, 0, 2f, 16f, 4f, 1, 1, getRotation() - 149f);
+        }
+        batch.setPackedColor(previous);
     }
 }

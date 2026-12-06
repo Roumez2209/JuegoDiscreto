@@ -3,15 +3,17 @@ package com.graphsyndicate.core.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.Touchable;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.navigation.ScreenId;
+import com.graphsyndicate.core.ui.AnimatedBackground;
 import com.graphsyndicate.core.ui.ConfirmDialog;
+import com.graphsyndicate.core.ui.ScreenTransition;
 import com.graphsyndicate.core.ui.theme.Styles;
 import com.graphsyndicate.core.ui.theme.Theme;
 
@@ -32,14 +34,15 @@ public abstract class BaseScreen implements Screen {
     protected final Table root;
 
     protected BaseScreen(GraphSyndicateGame game) {
+        this(game, false);
+    }
+
+    protected BaseScreen(GraphSyndicateGame game, boolean salon) {
         this.game = game;
         this.skin = game.skin();
         this.stage = new Stage(new ExtendViewport(Theme.VIRTUAL_WIDTH, Theme.VIRTUAL_HEIGHT), game.batch());
 
-        Image background = new Image(skin.getDrawable(Styles.FELT));
-        background.setFillParent(true);
-        background.setTouchable(Touchable.disabled);
-        stage.addActor(background);
+        stage.addActor(new AnimatedBackground(game, skin, salon));
 
         root = new Table();
         root.setFillParent(true);
@@ -51,6 +54,19 @@ public abstract class BaseScreen implements Screen {
     public final void show() {
         Gdx.input.setInputProcessor(stage);
         onShow();
+        if (game.ambientMotion()) {
+            root.moveBy(0f, -10f);
+            root.addAction(Actions.moveBy(0f, 10f, 0.26f, Interpolation.pow2Out));
+            stage.addActor(new ScreenTransition(skin.getRegion(Styles.WHITE), false));
+        }
+    }
+
+    public final void coverForNavigation() {
+        stage.cancelTouchFocus();
+        if (Gdx.input.getInputProcessor() == stage) {
+            Gdx.input.setInputProcessor(null);
+        }
+        stage.addActor(new ScreenTransition(skin.getRegion(Styles.WHITE), true));
     }
 
     /** Called each time the screen becomes active. Query the session here, not in render(). */
