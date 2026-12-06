@@ -1,4 +1,4 @@
-package com.graphsyndicate.domain;
+package com.graphsyndicate.domain.table;
 
 public enum TableType { //enum represents a set of defined constants
     POKER("Mesa de Poker"),

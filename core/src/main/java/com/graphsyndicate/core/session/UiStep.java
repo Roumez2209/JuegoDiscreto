@@ -1,6 +1,6 @@
 package com.graphsyndicate.core.session;
 
-import com.graphsyndicate.domain.RoundView;
+import com.graphsyndicate.domain.table.RoundView;
 
 import java.util.Objects;
 

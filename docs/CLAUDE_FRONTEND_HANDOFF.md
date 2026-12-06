@@ -19,7 +19,7 @@ Si `startRound()` o `playAction()` devuelve `TABLE_ERROR`, muestra `message()` y
 Este ejemplo coordina eventos y deja las llamadas de dibujo a la interfaz `Views`, que implementarán las pantallas de LibGDX. Conecta el clic de ruta del mapa a `onRouteClicked`, `Screen.show()` de la mesa a `onRoundShown` y cada botón de acción a `onActionClicked` con la opción recibida de `RoundView.actions()`. `openRoundScreen()` representa el cambio de pantalla, por ejemplo con `Game.setScreen()`.
 
 ```java
-import com.graphsyndicate.domain.ActionOption;
+import com.graphsyndicate.domain.table.ActionOption;
 import com.graphsyndicate.domain.ActionResult;
 import com.graphsyndicate.domain.ActionStatus;
 import com.graphsyndicate.domain.GameApi;
@@ -29,7 +29,7 @@ import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.MoveOption;
 import com.graphsyndicate.domain.MoveResult;
 import com.graphsyndicate.domain.RoundPhase;
-import com.graphsyndicate.domain.RoundView;
+import com.graphsyndicate.domain.table.RoundView;
 import com.graphsyndicate.domain.StartResult;
 import com.graphsyndicate.domain.StartStatus;
 import com.graphsyndicate.domain.demo.DemoTableFactory;

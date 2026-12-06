@@ -1,5 +1,7 @@
 package com.graphsyndicate.domain;
 
+import com.graphsyndicate.domain.table.TableType;
+
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 

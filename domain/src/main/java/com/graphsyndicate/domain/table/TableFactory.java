@@ -1,4 +1,4 @@
-package com.graphsyndicate.domain;
+package com.graphsyndicate.domain.table;
 
 @FunctionalInterface
 public interface TableFactory {

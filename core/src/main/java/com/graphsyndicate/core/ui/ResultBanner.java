@@ -7,7 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.graphsyndicate.core.ui.theme.Styles;
 import com.graphsyndicate.core.ui.theme.Theme;
 import com.graphsyndicate.domain.GameStatus;
-import com.graphsyndicate.domain.RoundOutcome;
+import com.graphsyndicate.domain.table.RoundOutcome;
 
 /** Shows declared round and game outcomes with distinct text and color. */
 public final class ResultBanner extends Panel {

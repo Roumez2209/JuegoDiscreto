@@ -1,5 +1,7 @@
 package com.graphsyndicate.domain;
 
+import com.graphsyndicate.domain.table.RoundView;
+
 import java.util.Objects;
 
 /** paidOut is the gross amount credited by this action. */

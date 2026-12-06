@@ -1,5 +1,7 @@
 package com.graphsyndicate.domain;
 
+import com.graphsyndicate.domain.table.PlayerAction;
+
 public enum PokerAction implements PlayerAction{
     CONTINUE ("The player continues"),
     FOLD ("The player folds") ;

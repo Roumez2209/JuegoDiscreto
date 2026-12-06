@@ -2,7 +2,7 @@ package com.graphsyndicate.core.ui;
 
 import com.graphsyndicate.domain.GameStatus;
 import com.graphsyndicate.domain.MoveStatus;
-import com.graphsyndicate.domain.RoundOutcome;
+import com.graphsyndicate.domain.table.RoundOutcome;
 import com.graphsyndicate.domain.RoundPhase;
 import com.graphsyndicate.domain.map.Vertex;
 

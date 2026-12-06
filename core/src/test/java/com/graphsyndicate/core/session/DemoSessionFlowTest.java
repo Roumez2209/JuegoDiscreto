@@ -1,11 +1,11 @@
 package com.graphsyndicate.core.session;
 
-import com.graphsyndicate.domain.ActionOption;
+import com.graphsyndicate.domain.table.ActionOption;
 import com.graphsyndicate.domain.GameApi;
 import com.graphsyndicate.domain.MoveOption;
-import com.graphsyndicate.domain.RoundOutcome;
+import com.graphsyndicate.domain.table.RoundOutcome;
 import com.graphsyndicate.domain.RoundPhase;
-import com.graphsyndicate.domain.TableType;
+import com.graphsyndicate.domain.table.TableType;
 import com.graphsyndicate.domain.map.Vertex;
 import org.junit.jupiter.api.Test;
 

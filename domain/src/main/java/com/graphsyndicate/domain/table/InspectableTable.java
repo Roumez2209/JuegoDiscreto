@@ -1,4 +1,4 @@
-package com.graphsyndicate.domain;
+package com.graphsyndicate.domain.table;
 
 /** A table that supplies the public data needed to render its round. */
 public interface InspectableTable extends Table {

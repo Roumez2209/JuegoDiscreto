@@ -2,7 +2,7 @@ package com.graphsyndicate.core.ui;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.graphsyndicate.domain.TableType;
+import com.graphsyndicate.domain.table.TableType;
 import com.graphsyndicate.domain.map.Vertex;
 
 import java.util.Locale;

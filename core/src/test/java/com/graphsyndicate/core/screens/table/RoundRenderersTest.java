@@ -1,6 +1,6 @@
 package com.graphsyndicate.core.screens.table;
 
-import com.graphsyndicate.domain.TableType;
+import com.graphsyndicate.domain.table.TableType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertSame;

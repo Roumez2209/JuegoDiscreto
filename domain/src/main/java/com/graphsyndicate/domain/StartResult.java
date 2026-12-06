@@ -1,5 +1,7 @@
 package com.graphsyndicate.domain;
 
+import com.graphsyndicate.domain.table.RoundView;
+
 import java.util.Objects;
 
 public record StartResult(StartStatus status, String message, RoundView round) {

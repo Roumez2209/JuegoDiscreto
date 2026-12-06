@@ -1,6 +1,6 @@
 package com.graphsyndicate.core.session;
 
-import com.graphsyndicate.domain.ActionOption;
+import com.graphsyndicate.domain.table.ActionOption;
 import com.graphsyndicate.domain.ActionResult;
 import com.graphsyndicate.domain.GameApi;
 import com.graphsyndicate.domain.GameState;
@@ -10,7 +10,7 @@ import com.graphsyndicate.domain.MoveResult;
 import com.graphsyndicate.domain.MoveStatus;
 import com.graphsyndicate.domain.StartStatus;
 import com.graphsyndicate.domain.RoundPhase;
-import com.graphsyndicate.domain.RoundView;
+import com.graphsyndicate.domain.table.RoundView;
 import com.graphsyndicate.domain.StartResult;
 
 import java.util.List;

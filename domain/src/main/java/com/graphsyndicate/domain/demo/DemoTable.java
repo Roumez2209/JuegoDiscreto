@@ -1,15 +1,15 @@
 package com.graphsyndicate.domain.demo;
 
-import com.graphsyndicate.domain.ActionOption;
-import com.graphsyndicate.domain.InspectableTable;
-import com.graphsyndicate.domain.PlayerAction;
+import com.graphsyndicate.domain.table.ActionOption;
+import com.graphsyndicate.domain.table.InspectableTable;
+import com.graphsyndicate.domain.table.PlayerAction;
 import com.graphsyndicate.domain.PokerAction;
-import com.graphsyndicate.domain.RoundOutcome;
-import com.graphsyndicate.domain.RoundView;
-import com.graphsyndicate.domain.TableType;
-import com.graphsyndicate.domain.TurnResult;
-import com.graphsyndicate.domain.ViewItem;
-import com.graphsyndicate.domain.ViewKind;
+import com.graphsyndicate.domain.table.RoundOutcome;
+import com.graphsyndicate.domain.table.RoundView;
+import com.graphsyndicate.domain.table.TableType;
+import com.graphsyndicate.domain.table.TurnResult;
+import com.graphsyndicate.domain.table.ViewItem;
+import com.graphsyndicate.domain.table.ViewKind;
 
 import java.util.List;
 

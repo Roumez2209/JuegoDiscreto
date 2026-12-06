@@ -1,8 +1,8 @@
 package com.graphsyndicate.domain.demo;
 
-import com.graphsyndicate.domain.InspectableTable;
-import com.graphsyndicate.domain.TableFactory;
-import com.graphsyndicate.domain.TableType;
+import com.graphsyndicate.domain.table.InspectableTable;
+import com.graphsyndicate.domain.table.TableFactory;
+import com.graphsyndicate.domain.table.TableType;
 
 public final class DemoTableFactory implements TableFactory {
     @Override

@@ -2,8 +2,8 @@ package com.graphsyndicate.core.screens.table;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.graphsyndicate.domain.ActionOption;
-import com.graphsyndicate.domain.RoundView;
+import com.graphsyndicate.domain.table.ActionOption;
+import com.graphsyndicate.domain.table.RoundView;
 
 import java.util.function.Consumer;
 
