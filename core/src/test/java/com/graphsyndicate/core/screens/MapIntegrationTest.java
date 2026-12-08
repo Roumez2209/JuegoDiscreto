@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.graphsyndicate.core.session.GameApiFactories;
 import com.graphsyndicate.core.session.SessionController;
 import com.graphsyndicate.core.ui.DisplayText;
 import com.graphsyndicate.domain.GameSession;
@@ -162,6 +163,8 @@ class MapIntegrationTest {
 
         assertNull(travel.request(session, option));
         assertEquals(moving, travel.finish());
+        // MapScreen keeps this same travel instance during the delay before navigation.
+        assertTrue(travel.locked());
         assertNull(travel.finish());
         assertNull(travel.request(session, option));
         assertEquals(1, api.requests);
@@ -203,6 +206,59 @@ class MapIntegrationTest {
         assertNull(travel.arrival());
         assertFalse(travel.locked());
         assertEquals(before, session.state());
+    }
+
+    @Test
+    void customTablesUseTheWeightsOfTheGraphSuppliedToTheFactory() {
+        Graph custom = new Graph() {
+            @Override
+            public int getEdgeWeight(Vertex origin, Vertex destination) {
+                return origin == START && destination == ROULETTE ? 17 : super.getEdgeWeight(origin, destination);
+            }
+        };
+        var factory = GameApiFactories.withTables(custom, new DemoTableFactory());
+        var session = factory.get();
+        MoveOption option = session.getAvailableMoves().get(0);
+        MapLayout.Edge edge = MapLayout.edges(custom).stream()
+                .filter(route -> route.from() == START && route.to() == option.destination())
+                .findFirst().orElseThrow();
+
+        assertEquals(17, edge.weight());
+        assertEquals(edge.weight(), option.cost());
+        assertTrue(session.moveTo(option.destination()).success());
+        assertEquals(33, session.getState().tokens());
+        assertEquals(50, factory.get().getState().tokens());
+    }
+
+    @Test
+    void oracleBlockComesFromTheSessionAndKeepsThePlayerAtPoker() {
+        CountingSession api = new CountingSession(graph);
+        SessionController session = new SessionController(api);
+        finishDemoRound(session, ROULETTE);
+        finishDemoRound(session, POKER);
+        GameState before = session.state();
+        MoveOption oracle = option(session, ORACLE);
+        assertFalse(oracle.enabled());
+        assertEquals(MoveStatus.ORACLE_LOCKED, oracle.reason());
+        assertEquals("Oráculo bloqueado", DisplayText.moveReason(oracle.reason()));
+
+        MapTravel travel = new MapTravel();
+        assertEquals(MoveStatus.ORACLE_LOCKED, travel.request(session, oracle));
+        assertFalse(travel.locked());
+        assertNull(travel.finish());
+        assertEquals(before, session.state());
+    }
+
+    private static void finishDemoRound(SessionController session, Vertex table) {
+        session.move(option(session, table));
+        session.enterRound();
+        session.act(session.roundView().actions().get(0));
+        assertEquals(RoundPhase.FINISHED, session.roundPhase());
+    }
+
+    private static MoveOption option(SessionController session, Vertex destination) {
+        return session.availableMoves().stream().filter(move -> move.destination() == destination)
+                .findFirst().orElseThrow();
     }
 
     private static final class CountingSession extends GameSession {

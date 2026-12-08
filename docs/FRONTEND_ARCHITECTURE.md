@@ -4,10 +4,10 @@ Este documento describe la arquitectura de `core` construida sobre el contrato d
 
 ## Principios
 
-- **Las operaciones de sesión pasan por `GameApi`.** `session/GameApiFactories` construye la `GameSession`. `GraphSyndicateGame` comparte el mismo `Graph` con la fábrica y con el mapa para que la topología visible corresponda a la sesión.
+- **Las operaciones de sesión pasan por `GameApi`.** `session/GameApiFactories` construye la `GameSession`. `GraphSyndicateGame` comparte el mismo `Graph` con la fábrica y con el mapa. El constructor configurable recibe un `Graph` y una `TableFactory`. La fábrica crea cada sesión con ese mismo grafo.
 - **El frontend no calcula reglas.** Saldo, cargos, rutas habilitadas, resultados y devoluciones se leen de la sesión. Los pesos de la topología se leen de `Graph`. Las decisiones de la interfaz se toman con los enums de estado (`MoveStatus`, `StartStatus`, `ActionStatus`, `RoundPhase`). Los rechazos del mapa se presentan en español a partir de `MoveStatus`.
 - **Las acciones se envían tal cual.** Cada botón de acción envía el mismo objeto `option.action()` que publicó la mesa.
-- **Propiedad explícita de recursos.** El juego posee el `SpriteBatch` y el `Skin` compartidos; cada pantalla posee únicamente su `Stage`.
+- **Propiedad explícita de recursos.** El juego posee el `SpriteBatch` y el `Skin` compartidos. Cada pantalla libera su `Stage` y los recursos que crea. El mapa también libera la textura procedural de los medallones.
 
 ## Módulos y dependencias
 
@@ -24,7 +24,7 @@ lwjgl3 ──> core ──> domain
 com.graphsyndicate.core
 ├── GraphSyndicateGame        Game de LibGDX: recursos compartidos, navegación y sesión actual
 ├── navigation
-│   ├── ScreenId              MAIN_MENU, MAP, TABLE, RESULT
+│   ├── ScreenId              MAIN_MENU, CHARACTER_SELECTION, TICKET, MAP, DEALER, TABLE, RESULT
 │   └── ScreenNavigator       Transiciones diferidas; crea la pantalla nueva y libera la anterior
 ├── session
 │   ├── GameApiFactories      Fábrica por defecto: GameSession + DemoTableFactory
@@ -114,7 +114,7 @@ Los recursos, su procedencia y los prompts se detallan en [ASSET_MANIFEST.md](AS
 
 - `SessionControllerTest`: mapeo de cada resultado tipado a `UiStep` con una `GameApi` falsa. Comprueba que `startRound()` se llama una sola vez, que la acción enviada es exactamente el objeto almacenado y el tratamiento de `TABLE_ERROR`.
 - `DemoSessionFlowTest`: flujo mapa → mesa → acción → fin con la `GameSession` real y las mesas de demostración, y sesiones independientes por partida.
-- `MapIntegrationTest` compara cada sentido y peso con `Graph`, verifica bucles, tangentes, separación de placas y cruces, y comprueba el cargo, la posición, el rechazo y la confirmación única. [Validación del rediseño S2-05](s2-05/REDISENO-MAPA.md).
+- `MapIntegrationTest` compara cada sentido y peso con `Graph`, verifica bucles, tangentes, separación de placas y cruces, y comprueba el cargo, la posición, el rechazo, el bloqueo del Oráculo, la coherencia con un grafo personalizado y la confirmación única durante el vuelo y la espera posterior. [Validación del rediseño S2-05](s2-05/REDISENO-MAPA.md).
 - `RoundRenderersTest`: selección del renderizador especializado o del genérico.
 
 Los recorridos ejecutados y las capturas se registran en [FRONTEND_VALIDATION.md](FRONTEND_VALIDATION.md). La revisión humana queda pendiente.

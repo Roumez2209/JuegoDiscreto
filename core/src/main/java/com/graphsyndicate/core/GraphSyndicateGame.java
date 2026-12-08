@@ -30,7 +30,9 @@ import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.AmbientShader;
 import com.graphsyndicate.core.ui.theme.SkinFactory;
 import com.graphsyndicate.domain.GameApi;
+import com.graphsyndicate.domain.demo.DemoTableFactory;
 import com.graphsyndicate.domain.map.Graph;
+import com.graphsyndicate.domain.table.TableFactory;
 
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -63,22 +65,13 @@ public class GraphSyndicateGame extends Game {
 
     /** Uses the S1-06 demo tables. */
     public GraphSyndicateGame() {
-        this(new Graph());
+        this(new Graph(), new DemoTableFactory());
     }
 
-    private GraphSyndicateGame(Graph graph) {
-        this(GameApiFactories.demo(graph), graph);
-    }
-
-    /** @param sessionFactory creates one new {@link GameApi} for each game started from the menu */
-    public GraphSyndicateGame(Supplier<GameApi> sessionFactory) {
-        this(sessionFactory, new Graph());
-    }
-
-    /** Supplies the topology used by the injected sessions. */
-    public GraphSyndicateGame(Supplier<GameApi> sessionFactory, Graph graph) {
+    /** Custom tables use the same graph instance that the map draws. */
+    public GraphSyndicateGame(Graph graph, TableFactory tables) {
         this.graph = Objects.requireNonNull(graph, "graph");
-        this.sessionFactory = Objects.requireNonNull(sessionFactory, "sessionFactory");
+        this.sessionFactory = GameApiFactories.withTables(this.graph, tables);
         this.roundRenderers = new RoundRenderers(new GenericRoundRenderer());
     }
 

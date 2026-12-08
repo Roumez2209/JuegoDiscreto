@@ -52,6 +52,14 @@ git diff --stat
 4. Completa las rondas de Ruleta y Póker. Desde Póker, selecciona Oráculo para comprobar el candado, el motivo publicado y la acción deshabilitada. Selecciona Ruleta, que ya tiene ✓, y comprueba que puede volver a elegirse.
 5. Repite el encuadre en 1024×768, 1280×720, 1366×768, 1920×1080, 1920×1200, 2560×1440 y 2560×1600.
 
+## Auditoría del PR #16
+
+El commit auditado `9c4a694` omitía seis clases de presentación, `MapIntegrationTest.java` y este informe. Los archivos existían localmente y Git ya los incluye en `d60c1f1`. La corrección de seguimiento incluye además el informe anterior y sus capturas. Los resultados históricos de la primera validación se conservan abajo.
+
+La revisión de los constructores reemplazó la inyección de una sesión arbitraria por la inyección de un grafo y una fábrica de mesas. `GameApiFactories` construye la sesión con el mismo grafo que lee el mapa. La prueba de regresión cambia a 17 el peso Inicio → Ruleta y comprueba que la placa, la opción y el cargo confirmado coinciden. Se comprobó además el bloqueo de Oráculo desde Póker con una sesión real, y se hizo explícita la comprobación de que el bloqueo de entrada continúa después de consumir la llegada de la animación, durante la espera previa al cambio de pantalla.
+
+La compilación de `9c4a694` desde una exportación de Git reprodujo los 23 errores de `:core:compileJava`. La compilación completa del candidato pasó tanto en el proyecto como en una copia limpia preparada con `git archive d60c1f1` y el parche de archivos versionados. En ambas ejecuciones pasaron 91 pruebas de `domain` y 35 de `core`, con cero fallos, errores u omisiones. El JAR limpio incluyó los 106 recursos versionados y generó `assets.txt` durante la compilación. En Xephyr se verificaron los dos modos, ambos personajes y sus mascotas en las siete resoluciones. También se comprobó la transición con redimensionamiento, el único cargo de 15 fichas y el bloqueo de Oráculo desde Póker.
+
 ## Límites
 
 La sesión de producción sigue instalando mesas de demostración. El grafo, el saldo, los cargos y los movimientos siguen siendo los de `GameSession`. El contrato informa el bloqueo del Oráculo por código y el panel lo describe mediante las mesas requeridas. El mapa depende de ese resultado para mostrar el candado. La colocación se ajustó al grafo oficial. Una topología inyectada con aristas nuevas requeriría volver a comprobar la separación visual.

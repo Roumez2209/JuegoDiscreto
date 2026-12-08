@@ -4,7 +4,9 @@ import com.graphsyndicate.domain.GameApi;
 import com.graphsyndicate.domain.GameSession;
 import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.demo.DemoTableFactory;
+import com.graphsyndicate.domain.table.TableFactory;
 
+import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -25,6 +27,12 @@ public final class GameApiFactories {
     }
 
     public static Supplier<GameApi> demo(Graph graph) {
-        return () -> new GameSession(graph, new DemoTableFactory());
+        return withTables(graph, new DemoTableFactory());
+    }
+
+    public static Supplier<GameApi> withTables(Graph graph, TableFactory tables) {
+        Objects.requireNonNull(graph, "graph");
+        Objects.requireNonNull(tables, "tables");
+        return () -> new GameSession(graph, tables);
     }
 }
