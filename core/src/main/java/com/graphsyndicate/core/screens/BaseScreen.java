@@ -2,7 +2,10 @@ package com.graphsyndicate.core.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.scenes.scene2d.Stage;
+
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.graphsyndicate.core.character.CharacterSessionState;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -11,7 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import com.graphsyndicate.core.ui.DesignStage;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.audio.AvSettings.Option;
 import com.graphsyndicate.core.navigation.ScreenId;
@@ -22,8 +25,7 @@ import com.graphsyndicate.core.ui.theme.Styles;
 import com.graphsyndicate.core.ui.theme.Theme;
 
 /**
- * Base class for every screen: one {@link Stage} with an {@link ExtendViewport} over the virtual
- * resolution, the felt background, a root table and input handling.
+ * Base class for every screen: one {@link DesignStage} over the Full HD world, the felt background, a root table and input handling.
  *
  * <p>Resource ownership: the screen owns its stage (and whatever a subclass releases in
  * {@link #disposeOwnedResources()}). The stage is built on the game's shared batch, so
@@ -34,8 +36,9 @@ public abstract class BaseScreen implements Screen {
 
     protected final GraphSyndicateGame game;
     protected final Skin skin;
-    protected final Stage stage;
+    protected final DesignStage stage;
     protected final Table root;
+    protected final AnimatedBackground background;
     private final Widget crt;
     private float shake;
 
@@ -46,9 +49,10 @@ public abstract class BaseScreen implements Screen {
     protected BaseScreen(GraphSyndicateGame game, boolean salon) {
         this.game = game;
         this.skin = game.skin();
-        this.stage = new Stage(new ExtendViewport(Theme.VIRTUAL_WIDTH, Theme.VIRTUAL_HEIGHT), game.batch());
+        this.stage = new DesignStage(game.batch());
 
-        stage.addActor(new AnimatedBackground(game, skin, salon));
+        background = new AnimatedBackground(game, skin, salon);
+        stage.addActor(background);
 
         root = new Table();
         root.setFillParent(true);
@@ -105,6 +109,37 @@ public abstract class BaseScreen implements Screen {
         stage.draw();
     }
 
+    protected final void trackCharacterActivity(CharacterSessionState presentation) {
+        if (presentation == null) {
+            return;
+        }
+        stage.addCaptureListener(new InputListener() {
+            @Override
+            public boolean mouseMoved(InputEvent event, float x, float y) {
+                presentation.activity();
+                return false;
+            }
+
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                presentation.activity();
+                return false;
+            }
+
+            @Override
+            public boolean keyDown(InputEvent event, int keycode) {
+                presentation.activity();
+                return false;
+            }
+
+            @Override
+            public boolean scrolled(InputEvent event, float x, float y, float amountX, float amountY) {
+                presentation.activity();
+                return false;
+            }
+        });
+    }
+
     protected final void shakeCamera() {
         if (game.ambientMotion() && game.settings().get(Option.SHAKE)) {
             shake = .19f;
@@ -113,7 +148,12 @@ public abstract class BaseScreen implements Screen {
 
     @Override
     public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
+        stage.resize(width, height);
+        layout(width * 9L < height * 14L);
+    }
+
+    /** Taller windows can devote extra room to portraits and keep the playing area intact. */
+    protected void layout(boolean tall) {
     }
 
     @Override

@@ -11,6 +11,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.TextTooltip;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
@@ -53,9 +55,11 @@ public final class MapScreen extends BaseScreen {
 
     private final SessionController session;
     private final Hud hud;
+    private final Cell<?> medallionCell;
     private final MessageBanner banner;
     private final Group map = new Group();
     private final Table routes = new Table();
+    private final Table routeControls = new Table();
     private MoveOption selected;
     private boolean entering;
 
@@ -66,7 +70,8 @@ public final class MapScreen extends BaseScreen {
         NavigationBar nav = new NavigationBar("Mapa del casino", skin);
         nav.addButton("Menú", CasinoButton.Variant.SECONDARY, () -> goTo(ScreenId.MAIN_MENU));
         nav.addButton("Abandonar partida", CasinoButton.Variant.DANGER, this::confirmAbandon);
-        hud = new Hud(skin);
+        hud = new Hud(game);
+        trackCharacterActivity(session == null ? null : session.presentation());
         banner = new MessageBanner(skin);
 
         Panel mapPanel = new FeltPanel(skin);
@@ -77,16 +82,31 @@ public final class MapScreen extends BaseScreen {
         routesPanel.top();
         routesPanel.add(UiText.heading("Rutas", skin)).left().row();
 
-        routesPanel.add(routes).growX().top();
+        ScrollPane actions = new ScrollPane(routes);
+        actions.setScrollingDisabled(true, false);
+        actions.setOverscroll(false, false);
+        routesPanel.add(actions).grow().minHeight(0).top().row();
+        routesPanel.add(routeControls).growX().row();
+        medallionCell = session != null && session.presentation() != null
+                ? routesPanel.add(hud.medallion()).size(Theme.MEDALLION_WIDTH, Theme.MEDALLION_HEIGHT)
+                        .padTop(Theme.PAD_S).bottom() : null;
 
         Table body = new Table();
         body.add(mapPanel).growY();
-        body.add(routesPanel).grow().padLeft(Theme.PAD_M);
+        body.add(routesPanel).grow().minWidth(Theme.MEDALLION_WIDTH + 32).padLeft(Theme.PAD_M);
 
         root.add(nav).growX().row();
         root.add(hud).growX().padTop(Theme.PAD_S).row();
         root.add(banner).growX().minHeight(40).padTop(Theme.PAD_S).row();
         root.add(body).grow().padTop(Theme.PAD_S);
+    }
+
+    @Override
+    protected void layout(boolean tall) {
+        if (medallionCell != null) {
+            medallionCell.height(tall ? Theme.MEDALLION_TALL_HEIGHT : Theme.MEDALLION_HEIGHT);
+            medallionCell.getTable().invalidateHierarchy();
+        }
     }
 
     @Override
@@ -290,8 +310,9 @@ public final class MapScreen extends BaseScreen {
 
     private void rebuildRoutes(GameState state, List<MoveOption> moves) {
         routes.clearChildren();
+        routeControls.clearChildren();
         if (session.hasPendingRound()) {
-            routes.add(new CasinoButton("Volver a la mesa", CasinoButton.Variant.PRIMARY, skin,
+            routeControls.add(new CasinoButton("Volver a la mesa", CasinoButton.Variant.PRIMARY, skin,
                     () -> goTo(ScreenId.TABLE))).growX().height(Theme.BUTTON_HEIGHT).padBottom(Theme.PAD_XS).row();
             routes.add(UiText.wrap(UiText.muted("Termina la ronda pagada antes de moverte.", skin)))
                     .growX().padBottom(Theme.PAD_M).row();
@@ -302,7 +323,7 @@ public final class MapScreen extends BaseScreen {
             if (destination.reason() == MoveStatus.ORACLE_LOCKED) {
                 routes.add(new Image(skin.getDrawable("lock"))).size(28).padTop(12).row();
             }
-            routes.add(new TableIcon(destination.destination(), skin)).size(108).padTop(19).row();
+            routes.add(new TableIcon(destination.destination(), skin)).size(80).padTop(7).row();
             routes.add(UiText.heading(name, skin)).padTop(4).row();
             String cost = (destination.destination() == state.currentVertex() ? "Repetir · " : "Entrada · ")
                     + destination.cost() + " fichas";
@@ -311,9 +332,9 @@ public final class MapScreen extends BaseScreen {
                 routes.add(UiText.wrap(UiText.muted(DisplayText.moveReason(destination.reason()), skin)))
                         .width(240).padTop(5).row();
             }
-            routes.add(new CasinoButton("Entrar", CasinoButton.Variant.PRIMARY, skin, () -> onRoute(destination))
+            routeControls.add(new CasinoButton("Entrar", CasinoButton.Variant.PRIMARY, skin, () -> onRoute(destination))
                             .enabled(destination.enabled()))
-                    .width(230).height(Theme.BUTTON_HEIGHT).padTop(12).row();
+                    .width(230).height(Theme.BUTTON_HEIGHT).padTop(6).row();
         } else if (!session.hasPendingRound()) {
             String guidance = moves.isEmpty() ? "No hay rutas voluntarias." : "Selecciona un destino.";
             routes.add(UiText.muted(guidance, skin)).padTop(18);

@@ -1,6 +1,8 @@
 package com.graphsyndicate.core.ui;
 
 import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.math.Vector2;
+import java.util.function.Consumer;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
@@ -16,6 +18,7 @@ public class TokenIndicator extends Table {
     private static final float DURATION = 0.34f;
 
     private final Label value;
+    private final Image chip;
     private final CasinoButton.Feedback feedback;
     private int target;
     private int displayed;
@@ -28,9 +31,14 @@ public class TokenIndicator extends Table {
                 ? skin.get("button-audio", CasinoButton.Feedback.class) : cue -> {};
         value = new Label("", skin, Styles.LABEL_TINTABLE);
         value.setColor(Theme.GOLD);
-        add(new Image(skin.getDrawable(Styles.CHIP))).size(32).padRight(Theme.PAD_S);
+        chip = new Image(skin.getDrawable(Styles.CHIP));
+        add(chip).size(32).padRight(Theme.PAD_S);
         add(value).minWidth(46).padRight(Theme.PAD_XS);
         add(UiText.muted("fichas", skin));
+    }
+
+    public Consumer<Vector2> chipAnchor() {
+        return ChipFlight.anchor(chip, .5f, .5f);
     }
 
     public void setTokens(int tokens) {

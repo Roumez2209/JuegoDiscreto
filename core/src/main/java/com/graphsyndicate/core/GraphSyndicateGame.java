@@ -9,7 +9,11 @@ import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.audio.AvSettings;
 import com.graphsyndicate.core.audio.AvSettings.Level;
 import com.graphsyndicate.core.audio.AvSettings.Option;
+import com.graphsyndicate.core.character.CharacterArt;
+import com.graphsyndicate.core.character.CharacterCatalog;
+import com.graphsyndicate.core.character.CharacterDefinition;
 import com.graphsyndicate.core.navigation.ScreenId;
+import com.graphsyndicate.core.screens.CharacterSelectionScreen;
 import com.graphsyndicate.core.navigation.ScreenNavigator;
 import com.graphsyndicate.core.screens.BaseScreen;
 import com.graphsyndicate.core.screens.MainMenuScreen;
@@ -46,6 +50,7 @@ public class GraphSyndicateGame extends Game {
     private Skin skin;
     private ScreenNavigator navigator;
     private SessionController session;
+    private CharacterArt characterArt;
     private String pendingNotice;
     private AvSettings settings;
     private AudioManager audio;
@@ -73,9 +78,11 @@ public class GraphSyndicateGame extends Game {
         effects = new AmbientShader();
         batch = new SpriteBatch();
         skin = SkinFactory.create();
+        characterArt = new CharacterArt();
         skin.add("button-audio", (CasinoButton.Feedback) audio::play, CasinoButton.Feedback.class);
         navigator = new ScreenNavigator(this)
                 .register(ScreenId.MAIN_MENU, () -> new MainMenuScreen(this))
+                .register(ScreenId.CHARACTER_SELECTION, () -> new CharacterSelectionScreen(this))
                 .register(ScreenId.TICKET, () -> new TicketScreen(this, null))
                 .register(ScreenId.DEALER, () -> new TicketScreen(this, admission))
                 .register(ScreenId.MAP, () -> new MapScreen(this))
@@ -115,7 +122,7 @@ public class GraphSyndicateGame extends Game {
             return;
         }
         AudioManager.Theme theme = switch (navigator.current()) {
-            case MAIN_MENU, TICKET -> AudioManager.Theme.MAIN;
+            case MAIN_MENU, CHARACTER_SELECTION, TICKET -> AudioManager.Theme.MAIN;
             case MAP, RESULT -> AudioManager.Theme.SHOP;
             case TABLE, DEALER -> session == null ? AudioManager.Theme.MAIN
                     : switch (session.state().currentVertex()) {
@@ -156,6 +163,9 @@ public class GraphSyndicateGame extends Game {
         if (effects != null) {
             effects.dispose();
         }
+        if (characterArt != null) {
+            characterArt.dispose();
+        }
         if (skin != null) {
             skin.dispose();
         }
@@ -166,9 +176,14 @@ public class GraphSyndicateGame extends Game {
 
     // Game lifecycle.
 
-    /** Discards any current game, creates a new session and shows the entrance. */
-    public void startNewGame() {
-        session = new SessionController(sessionFactory.get());
+    /** Commits the selection once, before scheduling the entrance. */
+    public void startNewGame(CharacterDefinition character) {
+        if (navigator.current() != ScreenId.CHARACTER_SELECTION || navigator.hasPending()
+                || !CharacterCatalog.ALL.contains(character)) {
+            return;
+        }
+        session = new SessionController(sessionFactory.get(), character);
+        audio.play(Cue.PROFILE_CONFIRM);
         pendingNotice = null;
         admission = null;
         navigator.goTo(settings.get(Option.SKIP) ? ScreenId.MAP : ScreenId.TICKET);
@@ -225,6 +240,10 @@ public class GraphSyndicateGame extends Game {
     /** The current game's controller, or null when no game is running. */
     public SessionController session() {
         return session;
+    }
+
+    public CharacterArt characterArt() {
+        return characterArt;
     }
 
     public SpriteBatch batch() {

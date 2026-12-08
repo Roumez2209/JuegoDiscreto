@@ -3,7 +3,9 @@ package com.graphsyndicate.core.screens;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.session.SessionController;
+import com.graphsyndicate.core.character.CharacterEmotion;
 import com.graphsyndicate.core.ui.CasinoButton;
+import com.graphsyndicate.core.ui.CharacterEmotionWidget;
 import com.graphsyndicate.core.ui.ResultBanner;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.core.ui.theme.Theme;
@@ -37,6 +39,16 @@ public final class ResultScreen extends BaseScreen {
         panel.add(UiText.body("Saldo final: " + state.tokens() + " fichas", skin)).padTop(Theme.PAD_M).row();
         panel.add(UiText.body("Mesas completadas: " + state.playedTables().size(), skin)).row();
         panel.add(UiText.body("Racha final: " + state.winStreak(), skin)).padBottom(Theme.PAD_M).row();
+        if (session.presentation() != null) {
+            trackCharacterActivity(session.presentation());
+            var medallion = new CharacterEmotionWidget(game, session.presentation(), CharacterEmotionWidget.Mount.SUMMARY);
+            medallion.rest(switch (status) {
+                case WON -> CharacterEmotion.VICTORIOUS;
+                case LOST -> CharacterEmotion.DEFEATED;
+                case IN_PROGRESS -> CharacterEmotion.NEUTRAL;
+            });
+            panel.add(medallion).size(Theme.MEDALLION_WIDTH, Theme.MEDALLION_HEIGHT).padBottom(Theme.PAD_M).row();
+        }
         panel.add(new CasinoButton("Menú principal", CasinoButton.Variant.PRIMARY, skin, game::abandonSession))
                 .width(320).height(Theme.BUTTON_HEIGHT);
         root.add(panel);

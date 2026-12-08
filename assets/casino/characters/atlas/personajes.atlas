@@ -1,0 +1,406 @@
+sexpeda-movimiento.png
+size: 1168, 776
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/bostezo
+  rotate: false
+  xy: 2, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: -1
+sexpeda/estirarse
+  rotate: false
+  xy: 294, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+sexpeda/estirarse
+  rotate: false
+  xy: 586, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+sexpeda/estirarse
+  rotate: false
+  xy: 878, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+sexpeda/pensar
+  rotate: false
+  xy: 2, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: -1
+
+humo-movimiento.png
+size: 1168, 776
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/portatil
+  rotate: false
+  xy: 2, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+humo/portatil
+  rotate: false
+  xy: 294, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+humo/portatil
+  rotate: false
+  xy: 586, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+humo/fichas
+  rotate: false
+  xy: 878, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: -1
+humo/estirarse
+  rotate: false
+  xy: 2, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+humo/estirarse
+  rotate: false
+  xy: 294, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+humo/estirarse
+  rotate: false
+  xy: 586, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+
+gato-reposo.png
+size: 784, 588
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+gato/caminar
+  rotate: false
+  xy: 2, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 0
+gato/caminar
+  rotate: false
+  xy: 198, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 1
+gato/caminar
+  rotate: false
+  xy: 394, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 2
+gato/caminar
+  rotate: false
+  xy: 590, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 3
+gato/sentado
+  rotate: false
+  xy: 2, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/cola
+  rotate: false
+  xy: 198, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/estirar
+  rotate: false
+  xy: 394, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/bostezo
+  rotate: false
+  xy: 590, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/maullido
+  rotate: false
+  xy: 2, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/ronroneo
+  rotate: false
+  xy: 198, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+
+gato-reacciones.png
+size: 784, 392
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+gato/ficha
+  rotate: false
+  xy: 2, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 0
+gato/ficha
+  rotate: false
+  xy: 198, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 1
+gato/pedir-atencion
+  rotate: false
+  xy: 394, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/mirar-izquierda
+  rotate: false
+  xy: 590, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/mirar-derecha
+  rotate: false
+  xy: 2, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/hombro
+  rotate: false
+  xy: 198, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/tocar-gafas
+  rotate: false
+  xy: 394, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/levantar
+  rotate: false
+  xy: 590, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+
+gato-secretos.png
+size: 784, 588
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+gato/secreto/corazones
+  rotate: false
+  xy: 2, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/enfado
+  rotate: false
+  xy: 198, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/dr-miau
+  rotate: false
+  xy: 394, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/baile
+  rotate: false
+  xy: 590, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 0
+gato/secreto/baile
+  rotate: false
+  xy: 2, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 1
+gato/secreto/baile
+  rotate: false
+  xy: 198, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 2
+gato/secreto/baile
+  rotate: false
+  xy: 394, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 3
+gato/secreto/zzz
+  rotate: false
+  xy: 590, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/despertar
+  rotate: false
+  xy: 2, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/portatil
+  rotate: false
+  xy: 198, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/mancuerna
+  rotate: false
+  xy: 394, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+
+marcos-particulas.png
+size: 648, 648
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+marco/sexpeda
+  rotate: false
+  xy: 2, 2
+  size: 320, 320
+  orig: 320, 320
+  offset: 0, 0
+  index: -1
+marco/humo
+  rotate: false
+  xy: 326, 2
+  size: 320, 320
+  orig: 320, 320
+  offset: 0, 0
+  index: -1
+medallon/sexpeda
+  rotate: false
+  xy: 2, 326
+  size: 320, 320
+  orig: 320, 320
+  offset: 0, 0
+  index: -1
+medallon/humo
+  rotate: false
+  xy: 326, 326
+  size: 320, 320
+  orig: 320, 320
+  offset: 0, 0
+  index: -1
+
+decoracion.png
+size: 580, 232
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+particulas/destello-blanco
+  rotate: false
+  xy: 2, 2
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/destello-naranja
+  rotate: false
+  xy: 118, 2
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/destello-azul
+  rotate: false
+  xy: 234, 2
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/destello-amarillo
+  rotate: false
+  xy: 350, 2
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/chispa-amarilla
+  rotate: false
+  xy: 466, 2
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/pi
+  rotate: false
+  xy: 2, 118
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/mas
+  rotate: false
+  xy: 118, 118
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+

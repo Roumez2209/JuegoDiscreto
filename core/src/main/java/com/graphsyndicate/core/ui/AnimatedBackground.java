@@ -1,5 +1,6 @@
 package com.graphsyndicate.core.ui;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
@@ -18,13 +19,32 @@ public final class AnimatedBackground extends Widget {
     private final TextureRegion scene;
     private final TextureRegion pixel;
     private float time;
+    private Color primary;
+    private Color trim;
+    private Color targetPrimary;
+    private Color targetTrim;
+    private Color companionAccent;
 
     public AnimatedBackground(GraphSyndicateGame game, Skin skin, boolean salon) {
         this.game = game;
-        scene = salon ? skin.getRegion("salon") : null;
+        TextureRegion nativeScene = salon ? game.characterArt().region("salon/arquitectura") : null;
+        scene = nativeScene != null ? nativeScene : salon ? skin.getRegion("salon") : null;
         pixel = skin.getRegion(Styles.WHITE);
         setFillParent(true);
         setTouchable(Touchable.disabled);
+    }
+
+    public void frontPalette(String primaryHex, String trimHex) {
+        targetPrimary = Color.valueOf(primaryHex);
+        targetTrim = Color.valueOf(trimHex);
+        if (primary == null) {
+            primary = new Color(targetPrimary);
+            trim = new Color(targetTrim);
+        }
+    }
+
+    public void companionAccent(boolean visible) {
+        companionAccent = visible ? Color.valueOf("F4A340") : null;
     }
 
     @Override
@@ -32,6 +52,11 @@ public final class AnimatedBackground extends Widget {
         super.act(delta);
         if (game.ambientMotion()) {
             time += delta;
+        }
+        if (primary != null) {
+            float blend = game.ambientMotion() ? 1f - (float) Math.exp(-5f * delta) : 1f;
+            primary.lerp(targetPrimary, blend);
+            trim.lerp(targetTrim, blend);
         }
     }
 
@@ -43,17 +68,18 @@ public final class AnimatedBackground extends Widget {
         float height = getHeight();
         if (scene != null) {
             float travel = 16f;
-            float scale = Math.max((width + 2 * travel) / scene.getRegionWidth(),
-                    (height + 2 * travel) / scene.getRegionHeight());
-            float sceneWidth = scene.getRegionWidth() * scale;
-            float sceneHeight = scene.getRegionHeight() * scale;
             float light = 0.94f + 0.06f * MathUtils.sin(time * 0.82f);
             batch.setColor(light, light, 0.96f, parentAlpha);
-            batch.draw(scene, -travel + travel * MathUtils.sin(time * 0.23f),
-                    (height - sceneHeight) / 2 + travel * MathUtils.sin(time * 0.16f),
-                    sceneWidth, sceneHeight);
+            ArtLayout.cover(batch, scene, -travel + travel * MathUtils.sin(time * .23f),
+                    -travel + travel * MathUtils.sin(time * .16f), width + 2 * travel,
+                    height + 2 * travel, .5f, .5f);
         }
-        game.effects().draw(batch, pixel, width, height, time, false);
+        if (primary == null) {
+            game.effects().draw(batch, pixel, width, height, time, false);
+        } else {
+            game.effects().drawFront(batch, pixel, width, height, time, primary, trim,
+                    scene == null ? .22f : .38f);
+        }
         int count = game.ambientMotion() ? Math.round(48 * game.settings().get(Level.PARTICLES)) : 0;
         for (int i = 0; i < count; i++) {
             float phase = i * 1.67f;
@@ -67,6 +93,12 @@ public final class AnimatedBackground extends Widget {
                 case 2 -> Theme.RED_HOVER;
                 default -> Theme.EMBER;
             };
+            if (primary != null) {
+                tint = i % 2 == 0 ? primary : trim;
+                if (companionAccent != null && i % 4 == 3) {
+                    tint = companionAccent;
+                }
+            }
             batch.setColor(tint.r, tint.g, tint.b, opacity * parentAlpha);
             batch.draw(pixel, Math.round(x + 15f * MathUtils.sin(time * 0.45f + phase)), Math.round(y), size, size);
         }

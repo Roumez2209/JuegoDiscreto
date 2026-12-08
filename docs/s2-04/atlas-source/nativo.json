@@ -1,0 +1,511 @@
+[
+  {
+    "source": "sexpeda-hd",
+    "grid": [
+      1,
+      1
+    ],
+    "cell": [
+      640,
+      1392
+    ],
+    "regions": [
+      "sexpeda/cuerpo"
+    ],
+    "center": false
+  },
+  {
+    "source": "sexpeda-caras-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      624,
+      624
+    ],
+    "regions": [
+      "sexpeda/emocion/neutral",
+      "sexpeda/emocion/feliz",
+      "sexpeda/emocion/concentrado",
+      "sexpeda/emocion/frustrado"
+    ],
+    "center": true
+  },
+  {
+    "source": "sexpeda-victoria-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      552,
+      816
+    ],
+    "regions": [
+      "sexpeda/victoria:0",
+      "sexpeda/victoria:1",
+      "sexpeda/victoria:2",
+      "sexpeda/victoria:3"
+    ],
+    "center": false
+  },
+  {
+    "source": "sexpeda-derrota-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      552,
+      816
+    ],
+    "regions": [
+      "sexpeda/derrota:0",
+      "sexpeda/derrota:1",
+      "sexpeda/derrota:2",
+      "sexpeda/derrota:3"
+    ],
+    "center": false
+  },
+  {
+    "source": "humo-hd",
+    "grid": [
+      1,
+      1
+    ],
+    "cell": [
+      640,
+      1392
+    ],
+    "regions": [
+      "humo/cuerpo"
+    ],
+    "center": false
+  },
+  {
+    "source": "humo-caras-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      624,
+      624
+    ],
+    "regions": [
+      "humo/emocion/neutral",
+      "humo/emocion/feliz",
+      "humo/emocion/concentrado",
+      "humo/emocion/frustrado"
+    ],
+    "center": true
+  },
+  {
+    "source": "humo-victoria-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      552,
+      816
+    ],
+    "regions": [
+      "humo/victoria:0",
+      "humo/victoria:1",
+      "humo/victoria:2",
+      "humo/victoria:3"
+    ],
+    "center": false
+  },
+  {
+    "source": "humo-derrota-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      552,
+      816
+    ],
+    "regions": [
+      "humo/derrota:0",
+      "humo/derrota:1",
+      "humo/derrota:2",
+      "humo/derrota:3"
+    ],
+    "center": false
+  },
+  {
+    "source": "tato-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      608,
+      608
+    ],
+    "regions": [
+      "tato/sentado",
+      "tato/celebrar",
+      "tato/pata",
+      "tato/dormir"
+    ],
+    "center": false,
+    "boxes": [
+      [
+        0,
+        0,
+        646,
+        602
+      ],
+      [
+        646,
+        0,
+        1293,
+        602
+      ],
+      [
+        0,
+        602,
+        646,
+        1217
+      ],
+      [
+        646,
+        602,
+        1293,
+        1217
+      ]
+    ]
+  },
+  {
+    "source": "luke-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      608,
+      608
+    ],
+    "regions": [
+      "gato/reposo-nativo",
+      "gato/salto-nativo",
+      "gato/consolar",
+      "gato/dormir-nativo"
+    ],
+    "center": false,
+    "boxes": [
+      [
+        0,
+        0,
+        887,
+        436
+      ],
+      [
+        887,
+        0,
+        1774,
+        436
+      ],
+      [
+        0,
+        436,
+        887,
+        887
+      ],
+      [
+        887,
+        436,
+        1774,
+        887
+      ]
+    ]
+  },
+  {
+    "source": "owner-hd",
+    "grid": [
+      3,
+      1
+    ],
+    "cell": [
+      704,
+      624
+    ],
+    "regions": [
+      "taquilla/owner",
+      "taquilla/owner-show",
+      "taquilla/owner-deal"
+    ],
+    "center": true
+  },
+  {
+    "source": "taquilla-hd",
+    "id": "taquilla/arquitectura",
+    "background": true
+  },
+  {
+    "source": "sexpeda-caras-a-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      624,
+      624
+    ],
+    "center": true,
+    "regions": [
+      "sexpeda/emocion/confiado",
+      "sexpeda/emocion/muy-feliz",
+      "sexpeda/emocion/pensativo",
+      "sexpeda/emocion/aburrido"
+    ]
+  },
+  {
+    "source": "sexpeda-caras-b-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      624,
+      624
+    ],
+    "center": true,
+    "regions": [
+      "sexpeda/emocion/nervioso",
+      "sexpeda/emocion/sorprendido",
+      "sexpeda/emocion/triste",
+      "sexpeda/emocion/victorioso"
+    ]
+  },
+  {
+    "source": "sexpeda-caras-c-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      624,
+      624
+    ],
+    "center": true,
+    "regions": [
+      "sexpeda/emocion/derrotado",
+      "sexpeda/emocion/preocupado",
+      "sexpeda/emocion/celebrando",
+      "sexpeda/emocion/parpadeo"
+    ]
+  },
+  {
+    "source": "sexpeda-seleccion-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      552,
+      816
+    ],
+    "regions": [
+      "sexpeda/seleccion:0",
+      "sexpeda/seleccion:1",
+      "sexpeda/seleccion:2",
+      "sexpeda/seleccion:3"
+    ]
+  },
+  {
+    "source": "humo-caras-a-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      624,
+      624
+    ],
+    "center": true,
+    "regions": [
+      "humo/emocion/confiado",
+      "humo/emocion/muy-feliz",
+      "humo/emocion/pensativo",
+      "humo/emocion/aburrido"
+    ]
+  },
+  {
+    "source": "humo-caras-b-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      624,
+      624
+    ],
+    "center": true,
+    "regions": [
+      "humo/emocion/nervioso",
+      "humo/emocion/sorprendido",
+      "humo/emocion/triste",
+      "humo/emocion/victorioso"
+    ]
+  },
+  {
+    "source": "humo-caras-c-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      624,
+      624
+    ],
+    "center": true,
+    "regions": [
+      "humo/emocion/derrotado",
+      "humo/emocion/preocupado",
+      "humo/emocion/celebrando",
+      "humo/emocion/parpadeo"
+    ]
+  },
+  {
+    "source": "humo-seleccion-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      552,
+      816
+    ],
+    "regions": [
+      "humo/seleccion:0",
+      "humo/seleccion:1",
+      "humo/seleccion:2",
+      "humo/seleccion:3"
+    ]
+  },
+  {
+    "source": "fichas-hd",
+    "grid": [
+      2,
+      2
+    ],
+    "cell": [
+      416,
+      416
+    ],
+    "center": true,
+    "regions": [
+      "fichas/roja",
+      "fichas/azul",
+      "fichas/verde",
+      "fichas/destello"
+    ]
+  },
+  {
+    "source": "salon-hd",
+    "id": "salon/arquitectura",
+    "background": true
+  },
+  {
+    "source": "taquilla-capas-hd",
+    "page": "taquilla-door-leaf",
+    "grid": [
+      1,
+      1
+    ],
+    "boxes": [
+      [
+        0,
+        0,
+        515,
+        512
+      ]
+    ],
+    "cell": [
+      240,
+      445
+    ],
+    "center": true,
+    "regions": [
+      "taquilla/door-leaf"
+    ]
+  },
+  {
+    "source": "taquilla-capas-hd",
+    "page": "taquilla-counter",
+    "grid": [
+      1,
+      1
+    ],
+    "boxes": [
+      [
+        515,
+        0,
+        1536,
+        512
+      ]
+    ],
+    "cell": [
+      992,
+      250
+    ],
+    "center": true,
+    "regions": [
+      "taquilla/counter"
+    ]
+  },
+  {
+    "source": "taquilla-capas-hd",
+    "page": "taquilla-lamp",
+    "grid": [
+      1,
+      1
+    ],
+    "boxes": [
+      [
+        0,
+        512,
+        515,
+        1024
+      ]
+    ],
+    "cell": [
+      220,
+      340
+    ],
+    "center": true,
+    "regions": [
+      "taquilla/lamp"
+    ]
+  },
+  {
+    "source": "taquilla-capas-hd",
+    "page": "taquilla-glass",
+    "grid": [
+      1,
+      1
+    ],
+    "boxes": [
+      [
+        515,
+        512,
+        1536,
+        1024
+      ]
+    ],
+    "cell": [
+      950,
+      225
+    ],
+    "center": true,
+    "regions": [
+      "taquilla/glass"
+    ]
+  }
+]
