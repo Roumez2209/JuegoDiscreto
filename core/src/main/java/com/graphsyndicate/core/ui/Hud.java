@@ -84,6 +84,10 @@ public class Hud extends Panel {
     }
 
     public void update(GameState state, RoundPhase roundPhase) {
+        update(state, roundPhase, true);
+    }
+
+    public void update(GameState state, RoundPhase roundPhase, boolean animateBalance) {
         if (location != null) {
             location.setText(DisplayText.vertex(state.currentVertex()));
             phase.setText(DisplayText.phase(roundPhase));
@@ -95,7 +99,8 @@ public class Hud extends Panel {
             medallion.signal();
         }
         shownBalance = state.tokens();
-        tokens.setTokens(state.tokens());
+        if (animateBalance) tokens.setTokens(state.tokens());
+        else tokens.showConfirmed(state.tokens());
         streak.setStreak(state.winStreak());
     }
 }

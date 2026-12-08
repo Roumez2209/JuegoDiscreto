@@ -56,6 +56,15 @@ public class TokenIndicator extends Table {
         }
     }
 
+    void showConfirmed(int tokens) {
+        initialized = true;
+        target = tokens;
+        elapsed = DURATION;
+        value.clearActions();
+        value.setColor(Theme.GOLD);
+        display(tokens);
+    }
+
     @Override
     public void act(float delta) {
         super.act(delta);

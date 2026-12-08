@@ -27,7 +27,7 @@ com.graphsyndicate.core
 │   ├── ScreenId              MAIN_MENU, CHARACTER_SELECTION, TICKET, MAP, DEALER, TABLE, RESULT
 │   └── ScreenNavigator       Transiciones diferidas; crea la pantalla nueva y libera la anterior
 ├── session
-│   ├── GameApiFactories      Fábrica por defecto: GameSession + DemoTableFactory
+│   ├── GameApiFactories      Fábrica por defecto: RouletteTable y mesas de demostración
 │   ├── SessionController     Traduce resultados tipados de GameApi a UiStep (sin LibGDX)
 │   └── UiStep                Paso de interfaz: OPEN_TABLE, SHOW_ROUND, ROUND_FINISHED, STAY, RETURN_TO_MAP
 ├── screens
@@ -80,7 +80,7 @@ com.graphsyndicate.core
 
 ## Punto de extensión para minijuegos
 
-`TableScreen` pide a `RoundRenderers` el renderizador del `TableType` de la vista. Hoy todos los tipos usan `GenericRoundRenderer`. Para integrar una pantalla específica (por ejemplo, la ruleta), se implementa `RoundRenderer` y se registra en `GraphSyndicateGame`:
+`TableScreen` pide a `RoundRenderers` el renderizador del `TableType` de la vista. Ruleta usa `RouletteRoundRenderer` con `RouletteTable`. Los demás tipos usan `GenericRoundRenderer`. Cada pantalla especializada se registra por tipo en `GraphSyndicateGame`:
 
 ```java
 roundRenderers.register(TableType.ROULETTE, new RouletteRoundRenderer());
@@ -105,7 +105,7 @@ Los recursos, su procedencia y los prompts se detallan en [ASSET_MANIFEST.md](AS
 3. `GameApi` no expone el nombre del jugador (existe `GameSession.getPlayerName()`, que no forma parte de la interfaz), por lo que el HUD no lo muestra.
 4. No hay operación para conocer la última devolución si se reentra a una ronda `FINISHED`. `SessionController` recuerda el `paidOut` de la acción que la cerró y, si no lo conoce, no lo muestra.
 5. SLOT no es alcanzable: se dibuja como nodo de bonus inactivo y su activación queda para la tarea del bonus.
-6. Las cinco mesas son de demostración (`DemoTableFactory`): devuelven la entrada completa y terminan con `RoundOutcome.DEMO`.
+6. Póker, Blackjack, Oráculo y SLOT usan `DemoTableFactory`. Las rondas de demostración devuelven la entrada completa y publican `RoundOutcome.DEMO`. Ruleta utiliza el dominio real.
 7. El contrato identifica `ORACLE_LOCKED` cuando ese es el motivo de un movimiento publicado hacia el Oráculo. La interfaz lo muestra en el detalle de la ruta y conserva la precedencia de otros motivos que informe la sesión.
 
 ## Pruebas
@@ -115,6 +115,7 @@ Los recursos, su procedencia y los prompts se detallan en [ASSET_MANIFEST.md](AS
 - `SessionControllerTest`: mapeo de cada resultado tipado a `UiStep` con una `GameApi` falsa. Comprueba que `startRound()` se llama una sola vez, que la acción enviada es exactamente el objeto almacenado y el tratamiento de `TABLE_ERROR`.
 - `DemoSessionFlowTest`: flujo mapa → mesa → acción → fin con la `GameSession` real y las mesas de demostración, y sesiones independientes por partida.
 - `MapIntegrationTest` compara cada sentido y peso con `Graph`, verifica bucles, tangentes, separación de placas y cruces, y comprueba el cargo, la posición, el rechazo, el bloqueo del Oráculo, la coherencia con un grafo personalizado y la confirmación única durante el vuelo y la espera posterior. [Validación del rediseño S2-05](s2-05/REDISENO-MAPA.md).
+- `RouletteIntegrationTest` y `RouletteRevealTest` verifican las opciones publicadas, la confirmación única, la liquidación y el aterrizaje en las 37 casillas. [Validación S2-06](s2-06/README.md).
 - `RoundRenderersTest`: selección del renderizador especializado o del genérico.
 
 Los recorridos ejecutados y las capturas se registran en [FRONTEND_VALIDATION.md](FRONTEND_VALIDATION.md). La revisión humana queda pendiente.

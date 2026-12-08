@@ -1,79 +1,142 @@
 package com.graphsyndicate.core.screens.table;
 
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.graphsyndicate.core.audio.AudioManager;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
+import com.graphsyndicate.core.ui.theme.FontConfig;
 import com.graphsyndicate.core.ui.theme.Styles;
+import com.graphsyndicate.core.ui.theme.Theme;
 
-/** Presentation of an already settled roulette action. The trajectory never selects a result. */
+/** Persistent wheel and one-shot presentation of a number already confirmed by RouletteTable. */
 final class RouletteReveal extends Actor {
-
-    static final float SECONDS = 2.15f;
-    static final float TURNS = 3.6f;
-    static final int MARKERS_PER_TURN = 9;
-
-    private final TextureRegion wheel;
+    static final float SECONDS = 5.35f;
+    private final Texture rim;
+    private final TextureRegion rotor;
     private final TextureRegion pixel;
+    private final BitmapFont font;
+    private final String[] text = new String[RouletteWheelGeometry.CLOCKWISE.size()];
+    private final GlyphLayout[] numbers = new GlyphLayout[RouletteWheelGeometry.CLOCKWISE.size()];
     private final AudioManager audio;
-    private final Runnable reveal;
+    private final Color originalFont = new Color();
+    private Runnable onLanded;
+    private int result = -1;
+    private float duration;
     private float elapsed;
-    private float turns;
+    private int lastTick = Integer.MIN_VALUE;
 
-    RouletteReveal(Skin skin, AudioManager audio, Runnable reveal) {
-        this.wheel = skin.getRegion("roulette");
-        this.pixel = skin.getRegion(Styles.WHITE);
+    RouletteReveal(Skin skin, AudioManager audio) {
+        rim = RouletteWheelArt.texture(skin, false);
+        rotor = new TextureRegion(RouletteWheelArt.texture(skin, true));
+        pixel = skin.getRegion(Styles.WHITE);
+        font = skin.getFont(FontConfig.Role.SMALL.skinName());
         this.audio = audio;
-        this.reveal = reveal;
+        for (int number : RouletteWheelGeometry.CLOCKWISE) {
+            text[number] = Integer.toString(number);
+            numbers[number] = new GlyphLayout(font, text[number]);
+        }
+        setName("Rueda europea");
         setTouchable(Touchable.disabled);
-        audio.play(Cue.WHEEL_DRIVE);
     }
 
-    static float position(float elapsed) {
-        float remaining = 1f - MathUtils.clamp(elapsed / SECONDS, 0f, 1f);
-        return TURNS * (1f - remaining * remaining);
+    void spin(int number, float seconds, Runnable landed) {
+        result = number;
+        elapsed = 0;
+        duration = Math.max(0, seconds);
+        lastTick = Integer.MIN_VALUE;
+        onLanded = landed;
+        if (duration == 0) {
+            // Keep the confirmation locked through the click burst in reduced motion.
+            addAction(Actions.delay(.28f, Actions.run(this::land)));
+        } else {
+            audio.play(Cue.WHEEL_DRIVE);
+        }
+    }
+
+    void settle(int number) {
+        result = number;
+        elapsed = duration;
+        onLanded = null;
+    }
+
+    private void land() {
+        Runnable landed = onLanded;
+        onLanded = null;
+        audio.play(Cue.WHEEL_RESULT);
+        landed.run();
     }
 
     @Override
     public void act(float delta) {
         super.act(delta);
-        int lastMarker = (int) (turns * MARKERS_PER_TURN);
-        elapsed = Math.min(SECONDS, elapsed + delta);
-        turns = position(elapsed);
-        if ((int) (turns * MARKERS_PER_TURN) > lastMarker) {
-            float speed = 2f * TURNS / SECONDS * (1f - elapsed / SECONDS);
-            audio.play(Cue.BALL_TICK, .78f + .15f * speed, .28f * MathUtils.cos(turns * MathUtils.PI2));
+        if (onLanded == null || duration == 0) return;
+        elapsed = Math.min(duration, elapsed + delta);
+        float fraction = elapsed / duration;
+        float relative = RouletteWheelGeometry.ballAngle(result, fraction)
+                - RouletteWheelGeometry.rotorAngle(result, fraction);
+        int tick = (int) (relative / (RouletteWheelGeometry.SECTOR * 2));
+        if (tick != lastTick && fraction > .06f && fraction < .94f) {
+            audio.play(Cue.BALL_TICK, .8f + .24f * (1 - fraction), .22f * MathUtils.cosDeg(relative));
         }
-        if (elapsed >= SECONDS) {
-            remove();
-            audio.play(Cue.WHEEL_RESULT);
-            reveal.run();
-        }
+        lastTick = tick;
+        if (elapsed >= duration) land();
     }
 
     @Override
     public void draw(Batch batch, float parentAlpha) {
         float previous = batch.getPackedColor();
-        float width = getWidth();
-        float height = getHeight();
-        float size = Math.min(width, height);
-        float centerX = getX() + width / 2f;
-        float centerY = getY() + height / 2f;
+        float size = Math.min(getWidth(), getHeight());
+        float radius = size / 2;
+        float x = getX() + getWidth() / 2;
+        float y = getY() + getHeight() / 2;
+        boolean settled = result >= 0 && onLanded == null;
+        float fraction = settled ? 1 : duration > 0 ? elapsed / duration : 0;
+        float angle = result < 0 ? 0 : RouletteWheelGeometry.rotorAngle(result, fraction);
         batch.setColor(1, 1, 1, parentAlpha);
-        batch.draw(wheel, centerX - size / 2f, centerY - size / 2f, size / 2f, size / 2f,
-                size, size, 1, 1, -turns * 104f);
-        float angle = turns * MathUtils.PI2;
-        float radius = size * (.43f - .11f * (elapsed / SECONDS));
-        float x = centerX + radius * MathUtils.cos(angle);
-        float y = centerY + radius * MathUtils.sin(angle);
-        batch.setColor(.19f, .10f, .14f, parentAlpha);
-        batch.draw(pixel, x - 5, y - 8, 12, 12);
-        batch.setColor(1f, .95f, .75f, parentAlpha);
-        batch.draw(pixel, x - 5, y - 5, 10, 10);
+        batch.draw(rim, x - radius, y - radius, size, size);
+        batch.draw(rotor, x - radius, y - radius, radius, radius, size, size, 1, 1, angle);
+        if (settled) {
+            float pocket = RouletteWheelGeometry.center(result, angle);
+            batch.setColor(1f, .79f, .35f, .85f * parentAlpha);
+            float mark = radius * .727f;
+            batch.draw(pixel, x + MathUtils.cosDeg(pocket) * mark - 11,
+                    y + MathUtils.sinDeg(pocket) * mark - 10, 22, 20);
+        }
+        originalFont.set(font.getColor());
+        for (int number : RouletteWheelGeometry.CLOCKWISE) {
+            float heading = RouletteWheelGeometry.center(number, angle);
+            GlyphLayout glyph = numbers[number];
+            font.setColor(settled && number == result ? Theme.INK : Theme.CREAM);
+            font.draw(batch, text[number], x + MathUtils.cosDeg(heading) * radius * .737f - glyph.width / 2,
+                    y + MathUtils.sinDeg(heading) * radius * .737f + glyph.height / 2);
+        }
+        font.setColor(originalFont);
+        if (result >= 0 && (settled || duration > 0)) {
+            float heading = RouletteWheelGeometry.ballAngle(result, fraction);
+            float track = radius * RouletteWheelGeometry.ballRadius(fraction);
+            drawBall(batch, x + MathUtils.cosDeg(heading) * track, y + MathUtils.sinDeg(heading) * track, parentAlpha);
+        }
         batch.setPackedColor(previous);
+    }
+
+    private void drawBall(Batch batch, float x, float y, float alpha) {
+        batch.setColor(.14f, .076f, .075f, alpha * .8f);
+        batch.draw(pixel, x - 6, y - 7, 13, 11);
+        batch.setColor(.62f, .53f, .39f, alpha);
+        batch.draw(pixel, x - 6, y - 3, 12, 7);
+        batch.draw(pixel, x - 4, y - 5, 8, 11);
+        batch.setColor(1, .94f, .76f, alpha);
+        batch.draw(pixel, x - 4, y - 2, 8, 6);
+        batch.setColor(1, 1, .94f, alpha);
+        batch.draw(pixel, x - 3, y + 2, 4, 2);
     }
 }

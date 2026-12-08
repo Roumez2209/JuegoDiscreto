@@ -4,6 +4,7 @@ import com.graphsyndicate.core.character.CompanionReaction;
 import com.graphsyndicate.core.character.CharacterDefinition;
 import com.graphsyndicate.core.character.CharacterSessionState;
 import com.graphsyndicate.domain.table.ActionOption;
+import com.graphsyndicate.domain.map.Vertex;
 import com.graphsyndicate.domain.ActionResult;
 import com.graphsyndicate.domain.GameApi;
 import com.graphsyndicate.domain.GameState;
@@ -123,12 +124,15 @@ public final class SessionController {
     }
 
     private UiStep startRound() {
+        boolean roulette = api.getState().currentVertex() == Vertex.ROULETTE;
         StartResult start = api.startRound();
         if (start.success()) {
             return UiStep.showRound(start.round(), null);
         }
         if (start.status() == StartStatus.TABLE_ERROR || start.status() == StartStatus.TABLE_UNAVAILABLE) {
-            return UiStep.returnToMap(start.message());
+            String message = !roulette ? start.message() : start.status() == StartStatus.TABLE_ERROR
+                    ? "No se pudo iniciar la ruleta. Se devolvió la entrada." : "La mesa de ruleta no está disponible.";
+            return UiStep.returnToMap(message);
         }
         RoundView current = api.getRoundView();
         if (current == null || current.finished()) {
@@ -149,7 +153,15 @@ public final class SessionController {
     /** Action button clicked: sends exactly the action object stored in the option. */
     public UiStep act(ActionOption option) {
         Objects.requireNonNull(option, "option");
+        boolean roulette = api.getState().currentVertex() == Vertex.ROULETTE;
         ActionResult result = api.playAction(option.action());
+        String message = !roulette ? result.message() : switch (result.status()) {
+            case ACCEPTED -> null;
+            case INVALID_ACTION -> "Acción de ruleta inválida.";
+            case REJECTED_BY_TABLE -> "La ruleta rechazó esta acción.";
+            case NO_ACTIVE_ROUND -> "No hay una ronda de ruleta activa.";
+            case TABLE_ERROR -> "Falló la ruleta. Se devolvió la entrada.";
+        };
         return switch (result.status()) {
             case ACCEPTED -> {
                 if (result.finished()) {
@@ -157,12 +169,12 @@ public final class SessionController {
                     if (presentation != null) {
                         companionRoundReaction = presentation.acceptOutcome(result.round().outcome(), result.round().table());
                     }
-                    yield UiStep.finished(result.round(), result.message(), result.paidOut());
+                    yield UiStep.finished(result.round(), message, result.paidOut());
                 }
-                yield UiStep.showRound(result.round(), result.message());
+                yield UiStep.showRound(result.round(), message);
             }
-            case REJECTED_BY_TABLE, INVALID_ACTION -> UiStep.stay(result.message(), result.round());
-            case TABLE_ERROR, NO_ACTIVE_ROUND -> UiStep.returnToMap(result.message());
+            case REJECTED_BY_TABLE, INVALID_ACTION -> UiStep.stay(message, result.round());
+            case TABLE_ERROR, NO_ACTIVE_ROUND -> UiStep.returnToMap(message);
         };
     }
 }
