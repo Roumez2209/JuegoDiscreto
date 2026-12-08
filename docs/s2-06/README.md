@@ -1,5 +1,6 @@
 # S2-06 · Ruleta europea
 
+La [segunda iteración](ITERACION-2.md) documenta la repetición de rondas, el aumento del medallón y el ajuste del menú de Configuración.
 ## Auditoría e integración
 
 La rama `feature/front-roulette` partió de `7ef4c3f` con el árbol limpio. Los cambios de mapa de S2-05 ya estaban en su historial. La fábrica de producción instalaba mesas de demostración y `TableScreen` mostraba las acciones con `GenericRoundRenderer`. `RouletteReveal` giraba un icono durante 2,15 s sin representar una casilla concreta.

@@ -21,7 +21,7 @@ public class StreakIndicator extends Table {
         value = new Label("0", skin, Styles.LABEL_TINTABLE);
         add(icon).size(30).padRight(Theme.PAD_S);
         add(value).padRight(Theme.PAD_XS);
-        add(UiText.muted("racha", skin)).bottom().padBottom(4);
+        add(UiText.muted("racha", skin)).center();
         previous = -1;
         setStreak(0);
     }

@@ -2,6 +2,7 @@ package com.graphsyndicate.core.screens.table;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -11,6 +12,7 @@ import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.DisplayText;
 import com.graphsyndicate.core.ui.Panel;
+import com.graphsyndicate.core.ui.ReplayControl;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.core.ui.theme.Theme;
 import com.graphsyndicate.domain.games.roulette.RouletteAction;
@@ -59,9 +61,15 @@ public final class RouletteRoundRenderer implements RoundRenderer {
         private final Label selected;
         private final Label readout;
         private final Label heading;
+        private final Label eyebrow;
         private final Label economy;
         private final CasinoButton spin;
         private final CasinoButton back;
+        private final Table resultActions;
+        private final Cell<Stack> actionCell;
+        private final Cell<Label> economyCell;
+        private final Cell<Label> admissionCell;
+        private final Label admission;
         private Runnable leave;
 
         Presentation(GraphSyndicateGame game, Skin skin, RoundView view, Consumer<ActionOption> onAction) {
@@ -72,28 +80,30 @@ public final class RouletteRoundRenderer implements RoundRenderer {
             var wheelSide = new Table();
             heading = UiText.heading("RULETA EUROPEA", skin);
             heading.setColor(Theme.GOLD);
-            wheelSide.add(heading).padBottom(10).row();
-            wheelSide.add(wheel).size(340).row();
+            wheelSide.add(heading).padBottom(3).row();
+            wheelSide.add(wheel).size(334).row();
             add(wheelSide).width(348).growY().padRight(16);
 
             Panel controls = new Panel(skin, Panel.Look.DARK);
             controls.pad(8, 11, 8, 11);
             controls.top();
-            Label eyebrow = UiText.accent("SELECCIONA TU APUESTA", skin);
+            eyebrow = UiText.accent("SELECCIONA TU APUESTA", skin);
             controls.add(eyebrow).center().padBottom(5).row();
-            controls.add(board).growX().minWidth(630).height(219).row();
+            controls.add(board).growX().minWidth(630).height(191).row();
             selected = UiText.heading("Elige una apuesta", skin);
             selected.setAlignment(Align.center);
-            controls.add(selected).growX().height(35).padTop(3).row();
+            controls.add(selected).growX().height(32).padTop(2).row();
             readout = UiText.small("Una apuesta por ronda", skin);
             readout.setAlignment(Align.center);
             controls.add(readout).growX().height(20).row();
-            Label admission = UiText.muted(entryText(view), skin);
+            admission = UiText.muted(entryText(view), skin);
             admission.setAlignment(Align.center);
-            controls.add(admission).growX().height(19).row();
+            admissionCell = controls.add(admission).growX().height(19);
+            controls.row();
             economy = UiText.small("", skin);
             economy.setAlignment(Align.center);
-            controls.add(economy).growX().height(19).padBottom(3).row();
+            economyCell = controls.add(economy).growX().height(0).padBottom(2);
+            controls.row();
             spin = new CasinoButton("Girar ruleta", CasinoButton.Variant.PRIMARY, skin, () -> {
                 ActionOption option = selection.confirm();
                 if (option != null) {
@@ -101,9 +111,14 @@ public final class RouletteRoundRenderer implements RoundRenderer {
                     onAction.accept(option);
                 }
             }).enabled(false);
-            back = new CasinoButton("Volver al mapa", CasinoButton.Variant.PRIMARY, skin, () -> leave.run());
-            back.setVisible(false);
-            controls.add(new Stack(spin, back)).width(310).height(40);
+            back = new CasinoButton("Volver al mapa", CasinoButton.Variant.SECONDARY, skin, () -> leave.run());
+            Table spinRow = new Table();
+            spinRow.add(spin).width(310).height(40).top();
+            spinRow.top();
+            resultActions = new Table();
+            resultActions.top();
+            resultActions.setVisible(false);
+            actionCell = controls.add(new Stack(spinRow, resultActions)).growX().height(40);
             add(controls).grow().center();
         }
 
@@ -144,7 +159,7 @@ public final class RouletteRoundRenderer implements RoundRenderer {
             wheel.spin(number, motion ? RouletteReveal.SECONDS : 0, landed);
         }
 
-        void showResult(RoundView view, int paidOut, int balance, Runnable returnToMap) {
+        void showResult(RoundView view, int paidOut, int balance, Runnable returnToMap, ReplayControl replay) {
             int number = winningNumber(view).orElseThrow();
             wheel.settle(number);
             board.reveal(number, view.outcome());
@@ -158,14 +173,24 @@ public final class RouletteRoundRenderer implements RoundRenderer {
                 case BLACK -> "Negro";
             };
             heading.setText(number + " · " + color.toUpperCase(java.util.Locale.ROOT));
+            eyebrow.setText("RESULTADO DE LA RONDA");
             selected.setText(DisplayText.outcome(view.outcome()));
             selected.setColor(view.outcome() == com.graphsyndicate.domain.table.RoundOutcome.WON ? Theme.SUCCESS : Theme.CREAM);
-            readout.setText(bet.map(b -> "Apuesta · " + RouletteBets.description(b)).orElse("Ronda concluida"));
+            readout.setText(bet.map(b -> "Apuesta · " + RouletteBets.description(b)).orElse("Ronda concluida")
+                    + "   |   " + admission.getText());
+            admission.setVisible(false);
+            admissionCell.height(0);
+            economyCell.height(19);
             int reward = paidOut < 0 ? integerItem(view, "payout").orElse(-1) : paidOut;
             economy.setText((reward >= 0 ? "Premio bruto " + reward + " · " : "") + "Saldo final " + balance + " fichas");
             leave = returnToMap;
             spin.setVisible(false);
-            back.setVisible(true);
+            resultActions.clear();
+            resultActions.add(back).width(220).height(40).top().padRight(10);
+            resultActions.add(replay).width(335).top();
+            resultActions.setVisible(true);
+            actionCell.height(62);
+            actionCell.getTable().invalidateHierarchy();
             setControls(false);
         }
     }

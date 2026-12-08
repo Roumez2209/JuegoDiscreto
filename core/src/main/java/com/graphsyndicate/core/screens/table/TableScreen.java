@@ -11,8 +11,11 @@ import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.character.CatReaction;
 import com.graphsyndicate.core.character.CharacterEmotion;
 import com.graphsyndicate.core.ui.ResultReactionOverlay;
+import com.graphsyndicate.core.ui.ReplayControl;
 import com.graphsyndicate.core.ui.TableCharacterPose;
 import com.graphsyndicate.core.screens.BaseScreen;
+import com.graphsyndicate.core.screens.MapTravel;
+import com.graphsyndicate.core.screens.TicketScreen;
 import com.graphsyndicate.core.session.SessionController;
 import com.graphsyndicate.core.session.UiStep;
 import com.graphsyndicate.core.ui.CasinoButton;
@@ -27,6 +30,7 @@ import com.graphsyndicate.core.ui.Panel;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.core.ui.theme.Theme;
 import com.graphsyndicate.domain.RoundPhase;
+import com.graphsyndicate.domain.MoveStatus;
 import com.graphsyndicate.domain.map.Vertex;
 import com.graphsyndicate.domain.table.ActionOption;
 import com.graphsyndicate.domain.table.RoundView;
@@ -51,6 +55,9 @@ public final class TableScreen extends BaseScreen {
     private final Cell<?> medallionCell;
     private final Cell<?> reactionCell;
     private boolean revealing;
+    private final MapTravel replay = new MapTravel();
+    private ReplayControl tableReplay;
+    private ReplayControl overlayReplay;
     private RouletteRoundRenderer.Presentation roulette;
     private final Table roundBody = new Table();
 
@@ -59,18 +66,18 @@ public final class TableScreen extends BaseScreen {
         session = game.session();
         boolean rouletteTable = session != null && session.state().currentVertex() == Vertex.ROULETTE;
         if (rouletteTable) {
-            root.padTop(20).padBottom(16);
+            root.padTop(13).padBottom(12);
             background.frontPalette("153e33", "ae7843");
         }
 
         nav = new NavigationBar("Mesa", skin);
         nav.addButton("Mapa", CasinoButton.Variant.SECONDARY, () -> {
-            if (!revealing) goTo(ScreenId.MAP);
+            if (!revealing && !replay.locked()) goTo(ScreenId.MAP);
         });
         nav.addButton("Abandonar partida", CasinoButton.Variant.DANGER, () -> {
-            if (!revealing) confirmAbandon();
+            if (!revealing && !replay.locked()) confirmAbandon();
         });
-        hud = new Hud(game);
+        hud = new Hud(game, rouletteTable);
         var presentation = session == null ? null : session.presentation();
         trackCharacterActivity(presentation);
         tablePose = presentation != null && !rouletteTable ? new TableCharacterPose(game, presentation) : null;
@@ -78,6 +85,7 @@ public final class TableScreen extends BaseScreen {
 
         boolean characterStage = presentation != null && game.characterArt().available();
         Panel panel = new FeltPanel(skin, !characterStage);
+        if (rouletteTable) panel.pad(9, 16, 9, 16);
         panel.top();
         roundMessage = UiText.wrap(UiText.body("", skin));
         if (!rouletteTable) panel.add(roundMessage).growX().left().pad(2, 49, 0, 49).row();
@@ -87,7 +95,7 @@ public final class TableScreen extends BaseScreen {
             reactionCell = null;
             Panel footer = new Panel(skin, Panel.Look.DARK);
             footer.pad(5, 9, 5, 14);
-            medallionCell = presentation == null ? null : footer.add(hud.medallion()).size(245, 108).padRight(20);
+            medallionCell = presentation == null ? null : footer.add(hud.medallion()).size(338, 157).padRight(20);
             Table status = new Table();
             status.add(UiText.muted("Estado de la ronda", skin)).left().row();
             status.add(new Stack(roundMessage, banner)).growX().height(34);
@@ -207,8 +215,13 @@ public final class TableScreen extends BaseScreen {
     private void showResultOverlay(RoundView view, int amount, boolean won) {
         String payout = amount == UiStep.UNKNOWN_PAYOUT ? null : roulette != null
                 ? "Premio bruto: " + amount + " fichas" : payoutText(view.outcome(), amount);
+        overlayReplay = roulette == null ? null : new ReplayControl(skin, this::playAgain);
+        refreshReplay(null);
         overlay = new ResultReactionOverlay(game, view, session.character(), session.companionRoundReaction(),
-                payout, session.state().tokens(), () -> closePresentation(amount, won), () -> goTo(ScreenId.MAP));
+                payout, session.state().tokens(), () -> closePresentation(amount, won), () -> {
+                    if (!replay.locked()) goTo(ScreenId.MAP);
+                },
+                overlayReplay);
         stage.cancelTouchFocus();
         stage.addActor(overlay);
         stage.setKeyboardFocus(overlay);
@@ -217,11 +230,39 @@ public final class TableScreen extends BaseScreen {
 
     private void closePresentation(int amount, boolean won) {
         if (overlay != null) {
+            if (replay.locked() || game.navigator().hasPending()) return;
+            stage.unfocus(overlay);
             overlay.remove();
             overlay = null;
+            overlayReplay = null;
             hud.medallion().finishReaction();
             showPayout(amount, won);
         }
+    }
+
+    private void playAgain() {
+        if (revealing || replay.locked() || game.navigator().hasPending()) return;
+        var option = MapTravel.repeatOption(session);
+        if (option == null || !option.enabled()) {
+            refreshReplay(null);
+            return;
+        }
+        MoveStatus status = replay.request(session, option);
+        if (status != MoveStatus.SUCCESS) {
+            refreshReplay(status);
+            game.audio().play(Cue.ERROR);
+            return;
+        }
+        var arrival = replay.finish();
+        refreshReplay(null);
+        game.openAcceptedTable(new TicketScreen.Admission(arrival.confirmed().currentVertex(),
+                arrival.charged(), arrival.before().tokens(), arrival.confirmed().tokens()));
+    }
+
+    private void refreshReplay(MoveStatus failure) {
+        var option = MapTravel.repeatOption(session);
+        if (tableReplay != null) tableReplay.update(option, failure, replay.locked());
+        if (overlayReplay != null) overlayReplay.update(option, failure, replay.locked());
     }
 
     private void showPayout(int amount, boolean won) {
@@ -269,6 +310,7 @@ public final class TableScreen extends BaseScreen {
             }
         }
         hud.update(session.state(), session.roundPhase(), roulette == null || step.kind() != UiStep.Kind.ROUND_FINISHED);
+        hud.updateStatus(session.gameStatus());
     }
 
     private void showRound(RoundView view, int paidOut) {
@@ -298,7 +340,13 @@ public final class TableScreen extends BaseScreen {
         }
         if (roulette != null) {
             roundMessage.setText(view.finished() ? "Resultado confirmado" : "Elige una apuesta y confirma el giro");
-            if (view.finished()) roulette.showResult(view, paidOut, session.state().tokens(), () -> goTo(ScreenId.MAP));
+            if (view.finished()) {
+                tableReplay = new ReplayControl(skin, this::playAgain);
+                refreshReplay(null);
+                roulette.showResult(view, paidOut, session.state().tokens(), () -> {
+                    if (!replay.locked()) goTo(ScreenId.MAP);
+                }, tableReplay);
+            }
         } else {
             roundMessage.setText(view.message());
             if (view.finished()) roundBody.add(resultPanel(view, paidOut)).padTop(Theme.PAD_M);

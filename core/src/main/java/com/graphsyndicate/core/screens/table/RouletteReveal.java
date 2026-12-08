@@ -38,7 +38,13 @@ final class RouletteReveal extends Actor {
         rim = RouletteWheelArt.texture(skin, false);
         rotor = new TextureRegion(RouletteWheelArt.texture(skin, true));
         pixel = skin.getRegion(Styles.WHITE);
-        font = skin.getFont(FontConfig.Role.SMALL.skinName());
+        String wheelFont = "roulette-pocket-numbers";
+        if (!skin.has(wheelFont, BitmapFont.class)) {
+            BitmapFont compact = FontConfig.load(FontConfig.Role.SMALL);
+            compact.getData().setScale(.84f);
+            skin.add(wheelFont, compact, BitmapFont.class);
+        }
+        font = skin.getFont(wheelFont);
         this.audio = audio;
         for (int number : RouletteWheelGeometry.CLOCKWISE) {
             text[number] = Integer.toString(number);
@@ -107,17 +113,17 @@ final class RouletteReveal extends Actor {
         if (settled) {
             float pocket = RouletteWheelGeometry.center(result, angle);
             batch.setColor(1f, .79f, .35f, .85f * parentAlpha);
-            float mark = radius * .727f;
-            batch.draw(pixel, x + MathUtils.cosDeg(pocket) * mark - 11,
-                    y + MathUtils.sinDeg(pocket) * mark - 10, 22, 20);
+            float mark = radius * .74f;
+            batch.draw(pixel, x + MathUtils.cosDeg(pocket) * mark - 9.5f,
+                    y + MathUtils.sinDeg(pocket) * mark - 9, 19, 18);
         }
         originalFont.set(font.getColor());
         for (int number : RouletteWheelGeometry.CLOCKWISE) {
             float heading = RouletteWheelGeometry.center(number, angle);
             GlyphLayout glyph = numbers[number];
             font.setColor(settled && number == result ? Theme.INK : Theme.CREAM);
-            font.draw(batch, text[number], x + MathUtils.cosDeg(heading) * radius * .737f - glyph.width / 2,
-                    y + MathUtils.sinDeg(heading) * radius * .737f + glyph.height / 2);
+            font.draw(batch, text[number], x + MathUtils.cosDeg(heading) * radius * .747f - glyph.width / 2,
+                    y + MathUtils.sinDeg(heading) * radius * .747f + glyph.height / 2);
         }
         font.setColor(originalFont);
         if (result >= 0 && (settled || duration > 0)) {
