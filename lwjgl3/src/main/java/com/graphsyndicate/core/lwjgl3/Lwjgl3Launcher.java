@@ -3,6 +3,7 @@ package com.graphsyndicate.core.lwjgl3;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.graphsyndicate.core.GraphSyndicateGame;
+import com.graphsyndicate.core.ui.theme.Theme;
 
 /** Launches the desktop (LWJGL3) application. */
 public class Lwjgl3Launcher {
@@ -28,8 +29,10 @@ public class Lwjgl3Launcher {
         //// useful for testing performance, but can also be very stressful to some hardware.
         //// You may also need to configure GPU drivers to fully disable Vsync; this can cause screen tearing.
 
-        //// Matches the 1280x720 virtual resolution of the UI; the viewport adapts to any other size.
-        configuration.setWindowedMode(1280, 720);
+        var desktop = Lwjgl3ApplicationConfiguration.getDisplayMode();
+        int width = Math.min(Theme.REFERENCE_WIDTH, desktop.width);
+        int height = Math.min(Theme.REFERENCE_HEIGHT, desktop.height);
+        configuration.setWindowedMode(Math.min(width, height * 16 / 9), Math.min(height, width * 9 / 16));
         configuration.setWindowSizeLimits(960, 540, -1, -1);
         //// You can change these files; they are in lwjgl3/src/main/resources/ .
         //// They can also be loaded from the root of assets/ .

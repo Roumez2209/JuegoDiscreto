@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
+import java.util.function.Consumer;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.audio.AvSettings.Level;
@@ -21,8 +22,10 @@ public final class ChipFlight extends Actor {
     private final GraphSyndicateGame game;
     private final TextureRegion[] chips;
     private final TextureRegion spark;
-    private final Vector2 from;
-    private final Vector2 to;
+    private final Consumer<Vector2> source;
+    private final Consumer<Vector2> destination;
+    private final Vector2 from = new Vector2();
+    private final Vector2 to = new Vector2();
     private final int amount;
     private final int count;
     private final boolean staging;
@@ -33,21 +36,31 @@ public final class ChipFlight extends Actor {
     private int landed;
     private int received;
 
-    public ChipFlight(GraphSyndicateGame game, int amount, Vector2 from, Vector2 to, float lead,
+    public ChipFlight(GraphSyndicateGame game, int amount, Consumer<Vector2> source, Consumer<Vector2> destination, float lead,
                       boolean staging, boolean melodic) {
         this.game = game;
         this.amount = Math.max(0, amount);
         this.count = Math.min(this.amount, 60);
-        this.from = new Vector2(from);
-        this.to = new Vector2(to);
+        this.source = source;
+        this.destination = destination;
         this.lead = lead;
         this.staging = staging;
         this.melodic = melodic;
         sendAt = lead + (staging ? DROP + STAGGER * count + .19f : 0);
-        chips = new TextureRegion[]{game.skin().getRegion("chip-red"), game.skin().getRegion("chip-blue"),
-                game.skin().getRegion("chip-green")};
-        spark = game.skin().getRegion("gold-spark");
+        chips = new TextureRegion[]{art("fichas/roja", "chip-red"),
+                art("fichas/azul", "chip-blue"), art("fichas/verde", "chip-green")};
+        spark = art("fichas/destello", "gold-spark");
         setTouchable(Touchable.disabled);
+    }
+
+    private TextureRegion art(String name, String fallback) {
+        TextureRegion nativeRegion = game.characterArt().region(name);
+        return nativeRegion == null ? game.skin().getRegion(fallback) : nativeRegion;
+    }
+
+    /** An anchor is evaluated after Scene2D layout, in actual Stage coordinates. */
+    public static Consumer<Vector2> anchor(Actor actor, float x, float y) {
+        return point -> actor.localToStageCoordinates(point.set(actor.getWidth() * x, actor.getHeight() * y));
     }
 
     @Override
@@ -87,6 +100,10 @@ public final class ChipFlight extends Actor {
 
     @Override
     public void draw(Batch batch, float parentAlpha) {
+        source.accept(from);
+        destination.accept(to);
+        getParent().stageToLocalCoordinates(from);
+        getParent().stageToLocalCoordinates(to);
         float previous = batch.getPackedColor();
         float particles = game.settings().get(Level.PARTICLES);
         boolean motion = game.ambientMotion();
@@ -102,8 +119,7 @@ public final class ChipFlight extends Actor {
                 }
                 float bounce = Interpolation.bounceOut.apply(MathUtils.clamp(drop, 0f, 1f));
                 y += motion ? (1f - bounce) * 72f : 0f;
-                float squash = motion ? Math.max(0f, 1f - Math.abs(drop - .73f) * 11f) * .24f : 0f;
-                drawChip(batch, chips[i % chips.length], x, y, 35f * (1f + squash), 35f * (1f - squash),
+                drawChip(batch, chips[i % chips.length], x, y, 35f,
                         motion ? -22f * (1f - bounce) : 0f, parentAlpha);
             } else if (local < FLIGHT) {
                 float t = local / FLIGHT;
@@ -111,21 +127,23 @@ public final class ChipFlight extends Actor {
                 x = MathUtils.lerp(x, to.x, travel);
                 y = MathUtils.lerp(y, to.y, travel) + (motion ? MathUtils.sin(t * MathUtils.PI) * (67f + i % 3 * 16f) : 0f);
                 float size = MathUtils.lerp(35, 21, travel);
-                drawChip(batch, chips[i % chips.length], x, y, size, size,
+                drawChip(batch, chips[i % chips.length], x, y, size,
                         motion ? t * (i % 2 == 0 ? 270 : -270) : 0, parentAlpha);
             } else if (motion && i % 3 == 0 && local < FLIGHT + .18f && particles > 0f) {
                 float fade = 1f - (local - FLIGHT) / .18f;
                 float size = 24f + 44f * (1f - fade);
-                drawChip(batch, spark, to.x, to.y, size, size, i * 19f, parentAlpha * fade * particles);
+                drawChip(batch, spark, to.x, to.y, size, i * 19f, parentAlpha * fade * particles);
             }
         }
         batch.setPackedColor(previous);
     }
 
-    private void drawChip(Batch batch, TextureRegion region, float x, float y, float width, float height,
+    private void drawChip(Batch batch, TextureRegion region, float x, float y, float size,
                           float angle, float alpha) {
         batch.setColor(1f, 1f, 1f, alpha);
-        batch.draw(region, getX() + x - width / 2f, getY() + y - height / 2f,
+        float width = size * Math.min(1f, region.getRegionWidth() / (float) region.getRegionHeight());
+        float height = size * Math.min(1f, region.getRegionHeight() / (float) region.getRegionWidth());
+        batch.draw(region, x - width / 2f, y - height / 2f,
                 width / 2f, height / 2f, width, height, 1f, 1f, angle);
     }
 }

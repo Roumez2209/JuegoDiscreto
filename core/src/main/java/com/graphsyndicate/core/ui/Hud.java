@@ -1,7 +1,9 @@
 package com.graphsyndicate.core.ui;
 
 import com.badlogic.gdx.math.Vector2;
+import java.util.function.Consumer;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.graphsyndicate.core.GraphSyndicateGame;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.graphsyndicate.core.ui.theme.Theme;
 import com.graphsyndicate.domain.GameState;
@@ -17,9 +19,14 @@ public class Hud extends Panel {
     private final Label oracle;
     private final TokenIndicator tokens;
     private final StreakIndicator streak;
+    private final CharacterEmotionWidget medallion;
+    private Integer shownBalance;
 
-    public Hud(Skin skin) {
-        super(skin, Look.DARK);
+    public Hud(GraphSyndicateGame game) {
+        super(game.skin(), Look.DARK);
+        Skin skin = game.skin();
+        var presentation = game.session() == null ? null : game.session().presentation();
+        medallion = new CharacterEmotionWidget(game, presentation, CharacterEmotionWidget.Mount.HUD);
         phase = UiText.accent("", skin);
         completed = UiText.muted("", skin);
         oracle = UiText.muted("", skin);
@@ -29,12 +36,19 @@ public class Hud extends Panel {
         add(phase).left().padRight(Theme.PAD_L);
         add(completed).expandX().left();
         add(oracle).padRight(Theme.PAD_L);
-        add(tokens).padRight(Theme.PAD_L);
-        add(streak);
+        Panel account = new Panel(skin, Look.DEFAULT);
+        account.pad(1, 4, 1, Theme.PAD_M);
+        account.add(tokens).padRight(Theme.PAD_M);
+        account.add(streak);
+        add(account);
     }
 
-    public Vector2 tokenCenter() {
-        return tokens.localToStageCoordinates(new Vector2(tokens.getWidth() / 2, tokens.getHeight() / 2));
+    public CharacterEmotionWidget medallion() {
+        return medallion;
+    }
+
+    public Consumer<Vector2> tokenAnchor() {
+        return tokens.chipAnchor();
     }
 
     public void updateOracleRoute(MoveOption oracleMove) {
@@ -50,6 +64,10 @@ public class Hud extends Panel {
     public void update(GameState state, RoundPhase roundPhase) {
         phase.setText(DisplayText.vertex(state.currentVertex()) + " · " + DisplayText.phase(roundPhase));
         completed.setText("Mesas completadas " + state.playedTables().size());
+        if (shownBalance != null && shownBalance != state.tokens()) {
+            medallion.signal();
+        }
+        shownBalance = state.tokens();
         tokens.setTokens(state.tokens());
         streak.setStreak(state.winStreak());
     }

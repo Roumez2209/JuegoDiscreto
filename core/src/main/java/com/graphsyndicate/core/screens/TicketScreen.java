@@ -4,7 +4,10 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
-import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Scaling;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.graphsyndicate.core.ui.ArtLayout;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -19,6 +22,9 @@ import com.graphsyndicate.core.audio.AudioManager.MusicMix;
 import com.graphsyndicate.core.audio.AvSettings.Level;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.ui.CasinoButton;
+import com.graphsyndicate.core.ui.CharacterEmotionWidget;
+import com.graphsyndicate.core.character.CharacterEmotion;
+import com.graphsyndicate.core.character.CatReaction;
 import com.graphsyndicate.core.ui.ChipFlight;
 import com.graphsyndicate.core.ui.DisplayText;
 import com.graphsyndicate.core.ui.UiText;
@@ -34,7 +40,7 @@ public final class TicketScreen extends BaseScreen {
     public record Admission(Vertex table, int price, int previousBalance, int balance) {}
 
     private static final float WIDTH = 1200f;
-    private static final float HEIGHT = 660f;
+    private static final float HEIGHT = 675f;
 
     private final boolean welcome;
     private final Admission admission;
@@ -45,9 +51,13 @@ public final class TicketScreen extends BaseScreen {
     private final Label receipt;
     private final CasinoButton advance;
     private final ChipFlight flight;
+    private final CharacterEmotionWidget medallion;
+    private boolean reactedToTransfer;
     private final float balanceScale;
     private final TextureRegion doorway;
     private final Booth booth = new Booth();
+    private final Image counter;
+    private final Rectangle fitted = new Rectangle();
     private boolean completed;
     private boolean soundedDebit;
     private boolean doorsReady;
@@ -59,8 +69,12 @@ public final class TicketScreen extends BaseScreen {
     public TicketScreen(GraphSyndicateGame game, Admission admission) {
         super(game);
         this.admission = admission;
-        TextureRegion salon = skin.getRegion("salon");
-        doorway = new TextureRegion(salon, salon.getRegionWidth() * 2 / 3, 36, 142, 248);
+        TextureRegion salon = game.characterArt().region("salon/arquitectura");
+        if (salon == null) {
+            salon = skin.getRegion("salon");
+        }
+        doorway = new TextureRegion(salon, salon.getRegionWidth() * 2 / 3, salon.getRegionHeight() / 10,
+                Math.round(salon.getRegionWidth() * .222f), Math.round(salon.getRegionHeight() * .689f));
         welcome = admission == null;
         finalBalance = welcome ? game.session().state().tokens() : admission.balance();
         initial = welcome ? 0 : admission.previousBalance();
@@ -69,12 +83,22 @@ public final class TicketScreen extends BaseScreen {
         root.center().pad(0);
         booth.setSize(WIDTH, HEIGHT);
         root.add(booth).size(WIDTH, HEIGHT);
+        counter = layer("counter", 359, 164, 482, 111);
+        Image meterChip = layer("chip-green", 940, 605, 29, 29);
         Label marquee = UiText.heading(welcome ? "TAQUILLA" : DisplayText.vertex(admission.table()).toUpperCase(Locale.ROOT), skin);
         centered(marquee, 350, 493, 500, 48);
         balance = UiText.heading("", skin);
         balanceScale = balance.getStyle().font.getData().scaleX;
-        centered(balance, 965, 594, 176, 48);
-        dialogue = UiText.body(welcome ? "Bienvenido a Graph Syndicate." : greeting(admission.table()), skin);
+        centered(balance, 973, 591, 179, 57);
+        var presentation = game.session().presentation();
+        trackCharacterActivity(presentation);
+        medallion = new CharacterEmotionWidget(game, presentation, CharacterEmotionWidget.Mount.BOOTH);
+        medallion.setBounds(925, 426, 238, 157);
+        booth.addActor(medallion);
+        var character = game.session().character();
+        String welcomeLine = character == null ? "Bienvenido a Graph Syndicate."
+                : "Te esperaba, " + character.name() + ". Pasa a mi casino.";
+        dialogue = UiText.body(welcome ? welcomeLine : greeting(admission.table()), skin);
         centered(dialogue, 290, 123, 620, 35);
         receipt = UiText.accent(welcome ? "" : "Entrada · " + amount + " fichas", skin);
         centered(receipt, 280, 66, 640, 43);
@@ -83,8 +107,8 @@ public final class TicketScreen extends BaseScreen {
         booth.addActor(advance);
         addDoorControl(152, 148);
         addDoorControl(907, 148);
-        Vector2 point = new Vector2(600, 274);
-        Vector2 hud = new Vector2(954, 620);
+        var point = ChipFlight.anchor(counter, .5f, .94f);
+        var hud = ChipFlight.anchor(meterChip, .5f, .5f);
         float lead = game.ambientMotion() ? 1.05f : .27f;
         flight = new ChipFlight(game, amount, welcome ? point : hud, welcome ? hud : point,
                 lead, welcome, welcome);
@@ -92,6 +116,17 @@ public final class TicketScreen extends BaseScreen {
             booth.addActor(flight);
         }
         setBalance(initial);
+    }
+
+    private Image layer(String region, float x, float y, float width, float height) {
+        TextureRegion nativeRegion = game.characterArt().region("taquilla/" + region);
+        Image image = new Image(nativeRegion != null ? nativeRegion : skin.getRegion(region));
+        image.setScaling(Scaling.fit);
+        image.setBounds(x, y, width, height);
+        image.setTouchable(Touchable.disabled);
+        image.setName(region);
+        booth.addActor(image);
+        return image;
     }
 
     private void addDoorControl(float x, float y) {
@@ -130,6 +165,8 @@ public final class TicketScreen extends BaseScreen {
         game.audio().play(Cue.CHARACTER, pitch, 0f);
         if (!welcome) {
             game.audio().play(Cue.PAYMENT, pitch, -.15f);
+            medallion.rest(game.session().character() != null && game.session().character().hasCat()
+                    ? CharacterEmotion.THOUGHTFUL : CharacterEmotion.CONFIDENT);
         }
     }
 
@@ -145,11 +182,15 @@ public final class TicketScreen extends BaseScreen {
         }
         if (!game.ambientMotion()) {
             if (time >= .7f) {
+                reactToTransfer();
                 complete();
             }
             return;
         }
         boolean transferring = flight.isTransferring();
+        if (transferring) {
+            reactToTransfer();
+        }
         game.audio().setMusicMix(transferring ? MusicMix.CHIPS : MusicMix.DIALOGUE);
         if (!welcome && transferring && !soundedDebit) {
             soundedDebit = true;
@@ -160,6 +201,19 @@ public final class TicketScreen extends BaseScreen {
                 * (moved / (double) Math.max(1, admission.price()))));
         if (flight.finished()) {
             complete();
+        }
+    }
+
+    private void reactToTransfer() {
+        if (reactedToTransfer) {
+            return;
+        }
+        reactedToTransfer = true;
+        var character = game.session().character();
+        if (character != null) {
+            medallion.react(character.hasCat() ? CharacterEmotion.FOCUSED : CharacterEmotion.CONFIDENT,
+                    CatReaction.TOUCH_CHIP);
+            game.audio().play(Cue.PROFILE_REACT);
         }
     }
 
@@ -232,17 +286,22 @@ public final class TicketScreen extends BaseScreen {
         protected void drawChildren(Batch batch, float alpha) {
             float before = batch.getPackedColor();
             float ambient = game.ambientMotion() ? time : 0f;
-            paint(batch, "booth", 0, 0, WIDTH, HEIGHT, 1, 1, 1, alpha);
+            TextureRegion architecture = game.characterArt().region("taquilla/arquitectura");
+            batch.setColor(1, 1, 1, alpha);
+            if (architecture != null) {
+                batch.flush();
+                if (clipBegin(0, 0, WIDTH, HEIGHT)) {
+                    ArtLayout.cover(batch, architecture, 0, 0, WIDTH, HEIGHT, .5f, .5f);
+                    batch.flush();
+                    clipEnd();
+                }
+            } else {
+                paint(batch, "booth", 0, 0, WIDTH, HEIGHT, 1, 1, 1, alpha);
+            }
             game.effects().draw(batch, skin.getRegion(Styles.WHITE), WIDTH, HEIGHT, ambient, false);
             float open = completed ? Interpolation.pow3Out.apply(MathUtils.clamp(doorTime / .68f, 0, 1)) : 0f;
-            if (open > 0f) {
-                batch.setColor(.74f, .61f, .54f, alpha * open);
-                batch.draw(doorway, 152, 148, 152, 274);
-                batch.draw(doorway, 1058, 148, -152, 274);
-            }
-            float panelWidth = 151f * (1f - .84f * open);
-            paint(batch, "door-leaf", 152, 148, panelWidth, 274, 1, 1, 1, alpha);
-            paint(batch, "door-leaf", 1058, 148, -panelWidth, 274, 1, 1, 1, alpha);
+            drawDoor(batch, 152, 148, open, false, alpha);
+            drawDoor(batch, 907, 148, open, true, alpha);
             float entry = game.ambientMotion() ? Interpolation.pow3Out.apply(MathUtils.clamp(time * 2.5f, 0, 1)) : 1f;
             float bob = 3.6f * MathUtils.sin(ambient * 3.5f);
             float lean = !completed ? MathUtils.sin(MathUtils.clamp((ambient - .55f) * 2.3f, 0, 1) * MathUtils.PI) * 11 : 0;
@@ -254,21 +313,19 @@ public final class TicketScreen extends BaseScreen {
                     portrait = "owner-show";
                 }
             }
-            paint(batch, portrait, 470 + lean, 236 + bob - 19 * (1 - entry), 260, 196, 1, 1, 1, alpha * entry);
+            paint(batch, portrait, 447 + lean, 236 + bob - 19 * (1 - entry), 306, 219, 1, 1, 1, alpha * entry);
             if (!welcome && game.ambientMotion() && time > .7f && !completed) {
                 float reach = Interpolation.sineOut.apply(MathUtils.clamp((time - .7f) / .4f, 0, 1));
                 paint(batch, "hand", 542 + reach * 22, 246 - reach * 17, 110, 79, 1, 1, 1, alpha * reach);
             }
-            paint(batch, "glass", 394 + MathUtils.sin(ambient * .9f) * 13, 257, 416, 160, .63f, .90f, 1f, alpha * .43f);
-            paint(batch, "counter", 362, 167, 476, 101, 1, 1, 1, alpha);
+            paint(batch, "glass", 394 + MathUtils.sin(ambient * .9f) * 13, 257, 416, 160, .63f, .90f, 1f, alpha * .12f);
             float light = .80f + .20f * MathUtils.sin(ambient * 3f);
             paint(batch, "sign", 424, 475, 352, 82, 1, light, .79f, alpha);
             paint(batch, "lamp", 318, 386, 64, 85, 1, light, .83f, alpha);
             paint(batch, "lamp", 817, 386, 64, 85, 1, light, .83f, alpha);
             batch.setColor(1f, 1f, 1f, alpha);
-            skin.getDrawable(Styles.PANEL_DARK).draw(batch, 934, 593, 215, 53);
+            skin.getDrawable(Styles.PANEL).draw(batch, 925, 584, 238, 71);
             skin.getDrawable(Styles.PANEL_DARK).draw(batch, 320, 63, 560, 98);
-            paint(batch, "chip-green", 939, 605, 29, 29, 1, 1, 1, alpha);
             float particles = game.settings().get(Level.PARTICLES);
             if (game.ambientMotion() && particles > 0) {
                 for (int i = 0; i < 19; i++) {
@@ -283,10 +340,42 @@ public final class TicketScreen extends BaseScreen {
             super.drawChildren(batch, alpha);
         }
 
-        private void paint(Batch batch, String region, float x, float y, float width, float height,
+        private void drawDoor(Batch batch, float x, float y, float open, boolean mirrored,
+                              float alpha) {
+            batch.flush();
+            if (!clipBegin(x, y, 151, 274)) {
+                return;
+            }
+            if (open > 0f) {
+                batch.setColor(.74f, .61f, .54f, alpha * open);
+                ArtLayout.cover(batch, doorway, x, y, 151, 274, .5f, .5f);
+            }
+            TextureRegion leaf = game.characterArt().region("taquilla/door-leaf");
+            if (leaf == null) {
+                leaf = skin.getRegion("door-leaf");
+            }
+            float shift = open * 139 * (mirrored ? 1 : -1);
+            Rectangle box = ArtLayout.fit(leaf, x + shift, y, 151, 274, fitted);
+            if (open < 1f && box.width < 146f) {
+                batch.setColor(.13f, .035f, .057f, alpha);
+                batch.draw(skin.getRegion(Styles.WHITE), x + shift, y, 151, 274);
+            }
+            batch.setColor(1, 1, 1, alpha);
+            batch.draw(leaf, mirrored ? box.x + box.width : box.x, box.y,
+                    mirrored ? -box.width : box.width, box.height);
+            batch.flush();
+            clipEnd();
+        }
+
+        private void paint(Batch batch, String name, float x, float y, float width, float height,
                            float r, float g, float b, float alpha) {
+            TextureRegion region = game.characterArt().region("taquilla/" + name);
+            if (region == null) {
+                region = skin.getRegion(name);
+            }
+            Rectangle box = ArtLayout.fit(region, x, y, width, height, fitted);
             batch.setColor(r, g, b, alpha);
-            batch.draw(skin.getRegion(region), x, y, width, height);
+            batch.draw(region, box.x, box.y, box.width, box.height);
         }
     }
 }

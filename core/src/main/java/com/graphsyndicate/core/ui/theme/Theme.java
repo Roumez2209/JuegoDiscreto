@@ -8,9 +8,12 @@ import com.badlogic.gdx.graphics.Color;
  */
 public final class Theme {
 
-    /** Virtual resolution. ExtendViewport keeps this area visible and extends it on other aspect ratios. */
-    public static final float VIRTUAL_WIDTH = 1280f;
-    public static final float VIRTUAL_HEIGHT = 720f;
+    /** Reference world shared by every scene. */
+    public static final int REFERENCE_WIDTH = 1920;
+    public static final int REFERENCE_HEIGHT = 1080;
+    public static final float MEDALLION_WIDTH = 266f;
+    public static final float MEDALLION_HEIGHT = 164f;
+    public static final float MEDALLION_TALL_HEIGHT = 181f;
 
     // Background and felt.
     public static final Color BACKGROUND = hex("101923");

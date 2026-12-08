@@ -1,5 +1,8 @@
 package com.graphsyndicate.core.session;
 
+import com.graphsyndicate.core.character.CatReaction;
+import com.graphsyndicate.core.character.CharacterDefinition;
+import com.graphsyndicate.core.character.CharacterSessionState;
 import com.graphsyndicate.domain.table.ActionOption;
 import com.graphsyndicate.domain.ActionResult;
 import com.graphsyndicate.domain.GameApi;
@@ -27,12 +30,31 @@ import java.util.Objects;
 public final class SessionController {
 
     private final GameApi api;
+    private final CharacterSessionState presentation;
+    private CatReaction catRoundReaction;
     private MoveStatus lastMoveStatus;
     private int acceptedEntryCost;
     private int lastPaidOut = UiStep.UNKNOWN_PAYOUT;
 
     public SessionController(GameApi api) {
+        this(api, null);
+    }
+
+    public SessionController(GameApi api, CharacterDefinition character) {
         this.api = Objects.requireNonNull(api, "api");
+        presentation = character == null ? null : new CharacterSessionState(character);
+    }
+
+    public CharacterDefinition character() {
+        return presentation == null ? null : presentation.character();
+    }
+
+    public CharacterSessionState presentation() {
+        return presentation;
+    }
+
+    public CatReaction catRoundReaction() {
+        return catRoundReaction;
     }
 
     // Read-only queries, delegated as they are.
@@ -79,6 +101,7 @@ public final class SessionController {
         MoveResult result = api.moveTo(option.destination());
         lastMoveStatus = result.status();
         if (result.success()) {
+            catRoundReaction = null;
             acceptedEntryCost = option.cost();
             lastPaidOut = UiStep.UNKNOWN_PAYOUT;
             return UiStep.openTable(result.message());
@@ -131,6 +154,9 @@ public final class SessionController {
             case ACCEPTED -> {
                 if (result.finished()) {
                     lastPaidOut = result.paidOut();
+                    if (presentation != null) {
+                        catRoundReaction = presentation.acceptOutcome(result.round().outcome(), result.round().table());
+                    }
                     yield UiStep.finished(result.round(), result.message(), result.paidOut());
                 }
                 yield UiStep.showRound(result.round(), result.message());

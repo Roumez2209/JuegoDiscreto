@@ -33,7 +33,10 @@ public final class AudioManager implements Disposable {
         CHIP, COLLISION, STACK, COUNT, WELCOME, DOOR, HOVER, PRESS, SELECT,
         TRANSITION, PAYMENT, VICTORY, LOSS, REFUND, CHARACTER, DIALOGUE,
         CHIP_SELECT, CHIP_REMOVE, BET_COMMIT, WHEEL_DRIVE, BALL_TICK, WHEEL_RESULT,
-        BALANCE_TICK, WINDOW_OPEN, WINDOW_CLOSE, ERROR
+        BALANCE_TICK, WINDOW_OPEN, WINDOW_CLOSE, ERROR,
+        PROFILE_SELECT, PROFILE_CONFIRM, PROFILE_WIN, PROFILE_LOSS, PROFILE_REACT,
+        CAT_MEOW, CAT_PURR, CAT_ANGRY, CAT_MIAU, CAT_DANCE, CAT_SLEEP, CAT_WAKE,
+        CAT_LAPTOP, CAT_DUMBBELL, CAT_CHIP, CAT_JUMP, CAT_TAP
     }
 
     private record Voice(Cue cue, Sound sound, long id, long expires, int priority, float level) {}
@@ -248,9 +251,10 @@ public final class AudioManager implements Disposable {
             voices.remove(repeated);
         }
         int priority = switch (cue) {
-            case ERROR, VICTORY, LOSS, WHEEL_RESULT -> 3;
+            case ERROR, VICTORY, LOSS, WHEEL_RESULT, PROFILE_WIN -> 3;
             case BET_COMMIT, PAYMENT, WHEEL_DRIVE, REFUND, WELCOME, DOOR, COLLISION, CHIP_REMOVE -> 2;
             case HOVER, BALANCE_TICK -> 0;
+            case CAT_DANCE, PROFILE_LOSS -> 2;
             default -> 1;
         };
         if (voices.size() >= MAX_VOICES) {
@@ -267,6 +271,8 @@ public final class AudioManager implements Disposable {
             voices.remove(quietest);
         }
         float level = switch (cue) {
+            case PROFILE_WIN -> .84f;
+            case PROFILE_LOSS -> .54f;
             case HOVER -> .16f;
             case BALANCE_TICK -> .23f;
             case PRESS -> .32f;
@@ -283,6 +289,11 @@ public final class AudioManager implements Disposable {
             int duration = switch (cue) {
                 case VICTORY, WELCOME -> 650;
                 case DOOR -> 500;
+                case CAT_DANCE -> 1850;
+                case CAT_PURR -> 650;
+                case PROFILE_WIN -> 680;
+                case PROFILE_LOSS -> 350;
+                case CAT_MIAU, CAT_SLEEP, PROFILE_CONFIRM -> 500;
                 case LOSS, REFUND -> 340;
                 case BALL_TICK, BALANCE_TICK, HOVER -> 85;
                 case COUNT, CHIP, COLLISION, PRESS, SELECT, DIALOGUE, CHIP_SELECT, CHIP_REMOVE -> 165;
