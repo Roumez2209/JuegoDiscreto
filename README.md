@@ -321,7 +321,7 @@ La arquitectura visual de `core` (navegación entre pantallas, pantalla base, te
 **Requisitos:** JDK **21**, Git y conexión a internet para descargar dependencias de Gradle en la primera ejecución. IntelliJ IDEA es opcional, pero es el entorno de desarrollo usado por el equipo.
 
 ```bash
-git clone [https://github.com/cepeda2209/JuegoDiscreto.git](https://github.com/cepeda2209/JuegoDiscreto.git)
+git clone https://github.com/Roumez2209/JuegoDiscreto.git
 cd JuegoDiscreto
 ```
 
@@ -405,10 +405,10 @@ Las convenciones detalladas se encuentran en [`CONTRIBUTING.md`](CONTRIBUTING.md
 
 | Componente | Situación |
 |---|---|
-| Configuración Gradle + LibGDX + módulos | Integrada en `main` ([PR #1](https://github.com/cepeda2209/JuegoDiscreto/pull/1), [PR #2](https://github.com/cepeda2209/JuegoDiscreto/pull/2)) |
-| Contratos `Table`, `PlayerAction`, `TurnResult` | Integrados en `main` ([PR #3](https://github.com/cepeda2209/JuegoDiscreto/pull/3)) |
-| `Vertex`, `Graph`, matriz W y pruebas | Integrados en `main` ([PR #4](https://github.com/cepeda2209/JuegoDiscreto/pull/4)) |
-| `Player`, `GameSession` básico, `GameState` y pruebas | Base integrada mediante el [PR #5](https://github.com/cepeda2209/JuegoDiscreto/pull/5) |
+| Configuración Gradle + LibGDX + módulos | Integrada en `main` ([PR #1](https://github.com/Roumez2209/JuegoDiscreto/pull/1), [PR #2](https://github.com/Roumez2209/JuegoDiscreto/pull/2)) |
+| Contratos `Table`, `PlayerAction`, `TurnResult` | Integrados en `main` ([PR #3](https://github.com/Roumez2209/JuegoDiscreto/pull/3)) |
+| `Vertex`, `Graph`, matriz W y pruebas | Integrados en `main` ([PR #4](https://github.com/Roumez2209/JuegoDiscreto/pull/4)) |
+| `Player`, `GameSession` básico, `GameState` y pruebas | Base integrada mediante el [PR #5](https://github.com/Roumez2209/JuegoDiscreto/pull/5) |
 | API Java entre `GameSession` y las pantallas | Implementada en S1-06, con demos temporales de las cinco mesas |
 | Reglas de Ruleta y catálogo de 49 apuestas | Implementados en el dominio. Queda pendiente integrarlos mediante una `RouletteTable` real. |
 | Mesas reales de Póker, Blackjack, SLOT y Oráculo | Pendientes de implementar e integrar |
@@ -423,7 +423,7 @@ Las convenciones detalladas se encuentran en [`CONTRIBUTING.md`](CONTRIBUTING.md
 
 - [Documento general ilustrado v0.4 — Juan y Ricardo (Google Docs)](https://docs.google.com/document/d/1eSowQ-JDRGCQDSpP3YRmvLgJXDIJTZ852XeDa4NlpOw/edit)
 - [Documentación en PDF (Google Drive)](https://drive.google.com/file/d/1PmG4TRLq64BhhoL1kjPgZ-4uWwo1Maz7/view)
-- [Repositorio del proyecto](https://github.com/cepeda2209/JuegoDiscreto)
+- [Repositorio del proyecto](https://github.com/Roumez2209/JuegoDiscreto)
 
 ChatGPT y Claude se utilizan como **herramientas de apoyo** para aprender, documentar, diseñar, probar y desarrollar componentes. El equipo revisa, comprende y valida cualquier aporte antes de incorporarlo. Todo el proyecto debe poder ser explicado y sustentado por sus integrantes. La arquitectura visual de `core` fue implementada con Claude Code a partir de un plan aprobado por el equipo; el detalle está en la sección de uso de IA de [`docs/FRONTEND_ARCHITECTURE.md`](docs/FRONTEND_ARCHITECTURE.md).
 
