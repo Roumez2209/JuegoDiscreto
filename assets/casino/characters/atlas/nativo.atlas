@@ -1,0 +1,709 @@
+nativo-sexpeda-hd.png
+size: 648, 1400
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/cuerpo
+  rotate: false
+  xy: 4, 4
+  size: 640, 1392
+  orig: 640, 1392
+  offset: 0, 0
+  index: -1
+
+nativo-sexpeda-caras-hd.png
+size: 1264, 1264
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/emocion/neutral
+  rotate: false
+  xy: 4, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/feliz
+  rotate: false
+  xy: 636, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/concentrado
+  rotate: false
+  xy: 4, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/frustrado
+  rotate: false
+  xy: 636, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+
+nativo-sexpeda-victoria-hd.png
+size: 1120, 1648
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/victoria
+  rotate: false
+  xy: 4, 4
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 0
+sexpeda/victoria
+  rotate: false
+  xy: 564, 4
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 1
+sexpeda/victoria
+  rotate: false
+  xy: 4, 828
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 2
+sexpeda/victoria
+  rotate: false
+  xy: 564, 828
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 3
+
+nativo-sexpeda-derrota-hd.png
+size: 1120, 1648
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/derrota
+  rotate: false
+  xy: 4, 4
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 0
+sexpeda/derrota
+  rotate: false
+  xy: 564, 4
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 1
+sexpeda/derrota
+  rotate: false
+  xy: 4, 828
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 2
+sexpeda/derrota
+  rotate: false
+  xy: 564, 828
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 3
+
+nativo-humo-hd.png
+size: 648, 1400
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/cuerpo
+  rotate: false
+  xy: 4, 4
+  size: 640, 1392
+  orig: 640, 1392
+  offset: 0, 0
+  index: -1
+
+nativo-humo-caras-hd.png
+size: 1264, 1264
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/emocion/neutral
+  rotate: false
+  xy: 4, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+humo/emocion/feliz
+  rotate: false
+  xy: 636, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+humo/emocion/concentrado
+  rotate: false
+  xy: 4, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+humo/emocion/frustrado
+  rotate: false
+  xy: 636, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+
+nativo-humo-victoria-hd.png
+size: 1120, 1648
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/victoria
+  rotate: false
+  xy: 4, 4
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 0
+humo/victoria
+  rotate: false
+  xy: 564, 4
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 1
+humo/victoria
+  rotate: false
+  xy: 4, 828
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 2
+humo/victoria
+  rotate: false
+  xy: 564, 828
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 3
+
+nativo-humo-derrota-hd.png
+size: 1120, 1648
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/derrota
+  rotate: false
+  xy: 4, 4
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 0
+humo/derrota
+  rotate: false
+  xy: 564, 4
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 1
+humo/derrota
+  rotate: false
+  xy: 4, 828
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 2
+humo/derrota
+  rotate: false
+  xy: 564, 828
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 3
+
+nativo-tato-hd.png
+size: 1232, 1232
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+tato/sentado
+  rotate: false
+  xy: 4, 4
+  size: 608, 608
+  orig: 608, 608
+  offset: 0, 0
+  index: -1
+tato/celebrar
+  rotate: false
+  xy: 620, 4
+  size: 608, 608
+  orig: 608, 608
+  offset: 0, 0
+  index: -1
+tato/pata
+  rotate: false
+  xy: 4, 620
+  size: 608, 608
+  orig: 608, 608
+  offset: 0, 0
+  index: -1
+tato/dormir
+  rotate: false
+  xy: 620, 620
+  size: 608, 608
+  orig: 608, 608
+  offset: 0, 0
+  index: -1
+
+nativo-luke-hd.png
+size: 1232, 1232
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+gato/reposo-nativo
+  rotate: false
+  xy: 4, 4
+  size: 608, 608
+  orig: 608, 608
+  offset: 0, 0
+  index: -1
+gato/salto-nativo
+  rotate: false
+  xy: 620, 4
+  size: 608, 608
+  orig: 608, 608
+  offset: 0, 0
+  index: -1
+gato/consolar
+  rotate: false
+  xy: 4, 620
+  size: 608, 608
+  orig: 608, 608
+  offset: 0, 0
+  index: -1
+gato/dormir-nativo
+  rotate: false
+  xy: 620, 620
+  size: 608, 608
+  orig: 608, 608
+  offset: 0, 0
+  index: -1
+
+nativo-owner-hd.png
+size: 1424, 1264
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+taquilla/owner
+  rotate: false
+  xy: 4, 4
+  size: 704, 624
+  orig: 704, 624
+  offset: 0, 0
+  index: -1
+taquilla/owner-show
+  rotate: false
+  xy: 716, 4
+  size: 704, 624
+  orig: 704, 624
+  offset: 0, 0
+  index: -1
+taquilla/owner-deal
+  rotate: false
+  xy: 4, 636
+  size: 704, 624
+  orig: 704, 624
+  offset: 0, 0
+  index: -1
+
+nativo-taquilla-hd.png
+size: 1680, 949
+format: RGBA8888
+filter: MipMapLinearLinear, Linear
+repeat: none
+taquilla/arquitectura
+  rotate: false
+  xy: 4, 4
+  size: 1672, 941
+  orig: 1672, 941
+  offset: 0, 0
+  index: -1
+
+nativo-sexpeda-caras-a-hd.png
+size: 1264, 1264
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/emocion/confiado
+  rotate: false
+  xy: 4, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/muy-feliz
+  rotate: false
+  xy: 636, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/pensativo
+  rotate: false
+  xy: 4, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/aburrido
+  rotate: false
+  xy: 636, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+
+nativo-sexpeda-caras-b-hd.png
+size: 1264, 1264
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/emocion/nervioso
+  rotate: false
+  xy: 4, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/sorprendido
+  rotate: false
+  xy: 636, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/triste
+  rotate: false
+  xy: 4, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/victorioso
+  rotate: false
+  xy: 636, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+
+nativo-sexpeda-caras-c-hd.png
+size: 1264, 1264
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/emocion/derrotado
+  rotate: false
+  xy: 4, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/preocupado
+  rotate: false
+  xy: 636, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/celebrando
+  rotate: false
+  xy: 4, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/parpadeo
+  rotate: false
+  xy: 636, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+
+nativo-sexpeda-seleccion-hd.png
+size: 1120, 1648
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/seleccion
+  rotate: false
+  xy: 4, 4
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 0
+sexpeda/seleccion
+  rotate: false
+  xy: 564, 4
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 1
+sexpeda/seleccion
+  rotate: false
+  xy: 4, 828
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 2
+sexpeda/seleccion
+  rotate: false
+  xy: 564, 828
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 3
+
+nativo-humo-caras-a-hd.png
+size: 1264, 1264
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/emocion/confiado
+  rotate: false
+  xy: 4, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+humo/emocion/muy-feliz
+  rotate: false
+  xy: 636, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+humo/emocion/pensativo
+  rotate: false
+  xy: 4, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+humo/emocion/aburrido
+  rotate: false
+  xy: 636, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+
+nativo-humo-caras-b-hd.png
+size: 1264, 1264
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/emocion/nervioso
+  rotate: false
+  xy: 4, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+humo/emocion/sorprendido
+  rotate: false
+  xy: 636, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+humo/emocion/triste
+  rotate: false
+  xy: 4, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+humo/emocion/victorioso
+  rotate: false
+  xy: 636, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+
+nativo-humo-caras-c-hd.png
+size: 1264, 1264
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/emocion/derrotado
+  rotate: false
+  xy: 4, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+humo/emocion/preocupado
+  rotate: false
+  xy: 636, 4
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+humo/emocion/celebrando
+  rotate: false
+  xy: 4, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+humo/emocion/parpadeo
+  rotate: false
+  xy: 636, 636
+  size: 624, 624
+  orig: 624, 624
+  offset: 0, 0
+  index: -1
+
+nativo-humo-seleccion-hd.png
+size: 1120, 1648
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/seleccion
+  rotate: false
+  xy: 4, 4
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 0
+humo/seleccion
+  rotate: false
+  xy: 564, 4
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 1
+humo/seleccion
+  rotate: false
+  xy: 4, 828
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 2
+humo/seleccion
+  rotate: false
+  xy: 564, 828
+  size: 552, 816
+  orig: 552, 816
+  offset: 0, 0
+  index: 3
+
+nativo-fichas-hd.png
+size: 848, 848
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+fichas/roja
+  rotate: false
+  xy: 4, 4
+  size: 416, 416
+  orig: 416, 416
+  offset: 0, 0
+  index: -1
+fichas/azul
+  rotate: false
+  xy: 428, 4
+  size: 416, 416
+  orig: 416, 416
+  offset: 0, 0
+  index: -1
+fichas/verde
+  rotate: false
+  xy: 4, 428
+  size: 416, 416
+  orig: 416, 416
+  offset: 0, 0
+  index: -1
+fichas/destello
+  rotate: false
+  xy: 428, 428
+  size: 416, 416
+  orig: 416, 416
+  offset: 0, 0
+  index: -1
+
+nativo-salon-hd.png
+size: 1680, 949
+format: RGBA8888
+filter: MipMapLinearLinear, Linear
+repeat: none
+salon/arquitectura
+  rotate: false
+  xy: 4, 4
+  size: 1672, 941
+  orig: 1672, 941
+  offset: 0, 0
+  index: -1
+
+nativo-taquilla-door-leaf.png
+size: 248, 453
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+taquilla/door-leaf
+  rotate: false
+  xy: 4, 4
+  size: 240, 445
+  orig: 240, 445
+  offset: 0, 0
+  index: -1
+
+nativo-taquilla-counter.png
+size: 1000, 258
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+taquilla/counter
+  rotate: false
+  xy: 4, 4
+  size: 992, 250
+  orig: 992, 250
+  offset: 0, 0
+  index: -1
+
+nativo-taquilla-lamp.png
+size: 228, 348
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+taquilla/lamp
+  rotate: false
+  xy: 4, 4
+  size: 220, 340
+  orig: 220, 340
+  offset: 0, 0
+  index: -1
+
+nativo-taquilla-glass.png
+size: 958, 233
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+taquilla/glass
+  rotate: false
+  xy: 4, 4
+  size: 950, 225
+  orig: 950, 225
+  offset: 0, 0
+  index: -1
+

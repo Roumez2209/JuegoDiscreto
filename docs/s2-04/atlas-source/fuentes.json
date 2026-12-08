@@ -1,0 +1,1616 @@
+[
+  {
+    "name": "sexpeda-retrato",
+    "columns": 2,
+    "rows": 1,
+    "cell": [
+      368,
+      368
+    ],
+    "anchor": "center",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "sexpeda/retrato"
+      }
+    ],
+    "source": "sexpeda-principal-mirada-natural",
+    "boxes": [
+      [
+        0,
+        0,
+        1080,
+        887
+      ],
+      [
+        1080,
+        0,
+        1774,
+        887
+      ]
+    ]
+  },
+  {
+    "name": "sexpeda-cuerpo",
+    "columns": 2,
+    "rows": 1,
+    "cell": [
+      288,
+      384
+    ],
+    "anchor": "base",
+    "regions": [
+      {
+        "slot": 1,
+        "name": "sexpeda/cuerpo"
+      }
+    ],
+    "source": "sexpeda-principal-mirada-natural",
+    "boxes": [
+      [
+        0,
+        0,
+        1080,
+        887
+      ],
+      [
+        1080,
+        0,
+        1774,
+        887
+      ]
+    ]
+  },
+  {
+    "name": "sexpeda-rostros",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      224,
+      224
+    ],
+    "anchor": "center",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "sexpeda/emocion/neutral",
+        "source": "sexpeda-principal-mirada-natural",
+        "box": [
+          0,
+          0,
+          1080,
+          887
+        ],
+        "scale_group": "sexpeda-neutral-abierto"
+      },
+      {
+        "slot": 1,
+        "name": "sexpeda/emocion/feliz"
+      },
+      {
+        "slot": 2,
+        "name": "sexpeda/emocion/muy-feliz"
+      },
+      {
+        "slot": 3,
+        "name": "sexpeda/emocion/confiado"
+      },
+      {
+        "slot": 4,
+        "name": "sexpeda/emocion/concentrado"
+      },
+      {
+        "slot": 5,
+        "name": "sexpeda/emocion/pensativo"
+      },
+      {
+        "slot": 6,
+        "name": "sexpeda/emocion/aburrido"
+      },
+      {
+        "slot": 7,
+        "name": "sexpeda/emocion/nervioso"
+      },
+      {
+        "slot": 8,
+        "name": "sexpeda/emocion/sorprendido"
+      },
+      {
+        "slot": 9,
+        "name": "sexpeda/emocion/frustrado"
+      },
+      {
+        "slot": 10,
+        "name": "sexpeda/emocion/triste"
+      },
+      {
+        "slot": 11,
+        "name": "sexpeda/emocion/victorioso"
+      },
+      {
+        "slot": 12,
+        "name": "sexpeda/emocion/derrotado"
+      },
+      {
+        "slot": 13,
+        "name": "sexpeda/emocion/preocupado"
+      },
+      {
+        "slot": 14,
+        "name": "sexpeda/emocion/celebrando"
+      },
+      {
+        "slot": 15,
+        "name": "sexpeda/emocion/parpadeo"
+      }
+    ]
+  },
+  {
+    "name": "sexpeda-movimiento",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      288,
+      384
+    ],
+    "anchor": "base",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "sexpeda/idle",
+        "scale_group": "sexpeda",
+        "index": 0
+      },
+      {
+        "slot": 1,
+        "name": "sexpeda/idle",
+        "scale_group": "sexpeda",
+        "index": 1
+      },
+      {
+        "slot": 2,
+        "name": "sexpeda/idle",
+        "scale_group": "sexpeda",
+        "index": 2
+      },
+      {
+        "slot": 3,
+        "name": "sexpeda/idle",
+        "scale_group": "sexpeda",
+        "index": 3
+      },
+      {
+        "slot": 4,
+        "name": "sexpeda/cruzar-brazos",
+        "scale_group": "sexpeda",
+        "index": 0
+      },
+      {
+        "slot": 5,
+        "name": "sexpeda/cruzar-brazos",
+        "scale_group": "sexpeda",
+        "index": 1
+      },
+      {
+        "slot": 6,
+        "name": "sexpeda/aburrimiento",
+        "scale_group": "sexpeda"
+      },
+      {
+        "slot": 7,
+        "name": "sexpeda/bostezo",
+        "scale_group": "sexpeda"
+      },
+      {
+        "slot": 8,
+        "name": "sexpeda/estirarse",
+        "scale_group": "sexpeda",
+        "index": 0
+      },
+      {
+        "slot": 9,
+        "name": "sexpeda/estirarse",
+        "scale_group": "sexpeda",
+        "index": 1
+      },
+      {
+        "slot": 10,
+        "name": "sexpeda/estirarse",
+        "scale_group": "sexpeda",
+        "index": 2
+      },
+      {
+        "slot": 11,
+        "name": "sexpeda/flexion",
+        "scale_group": "sexpeda"
+      },
+      {
+        "slot": 12,
+        "name": "sexpeda/pensar",
+        "scale_group": "sexpeda"
+      },
+      {
+        "slot": 13,
+        "name": "sexpeda/chaqueta",
+        "scale_group": "sexpeda",
+        "index": 0
+      },
+      {
+        "slot": 14,
+        "name": "sexpeda/chaqueta",
+        "scale_group": "sexpeda",
+        "index": 1
+      },
+      {
+        "slot": 15,
+        "name": "sexpeda/chaqueta",
+        "scale_group": "sexpeda",
+        "index": 2
+      }
+    ]
+  },
+  {
+    "name": "sexpeda-seleccion",
+    "columns": 3,
+    "rows": 2,
+    "cell": [
+      288,
+      384
+    ],
+    "anchor": "base",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "sexpeda/seleccion",
+        "scale_group": "sexpeda",
+        "index": 0
+      },
+      {
+        "slot": 1,
+        "name": "sexpeda/seleccion",
+        "scale_group": "sexpeda",
+        "index": 1
+      },
+      {
+        "slot": 2,
+        "name": "sexpeda/seleccion",
+        "scale_group": "sexpeda",
+        "index": 2
+      },
+      {
+        "slot": 3,
+        "name": "sexpeda/seleccion",
+        "scale_group": "sexpeda",
+        "index": 3
+      },
+      {
+        "slot": 4,
+        "name": "sexpeda/seleccion",
+        "scale_group": "sexpeda",
+        "index": 4
+      },
+      {
+        "slot": 5,
+        "name": "sexpeda/seleccion",
+        "scale_group": "sexpeda",
+        "index": 5
+      }
+    ]
+  },
+  {
+    "name": "sexpeda-resultados",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      288,
+      384
+    ],
+    "anchor": "base",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "sexpeda/victoria",
+        "scale_group": "sexpeda",
+        "index": 0
+      },
+      {
+        "slot": 1,
+        "name": "sexpeda/victoria",
+        "scale_group": "sexpeda",
+        "index": 1
+      },
+      {
+        "slot": 2,
+        "name": "sexpeda/victoria",
+        "scale_group": "sexpeda",
+        "index": 2
+      },
+      {
+        "slot": 3,
+        "name": "sexpeda/victoria",
+        "scale_group": "sexpeda",
+        "index": 3
+      },
+      {
+        "slot": 4,
+        "name": "sexpeda/victoria",
+        "scale_group": "sexpeda",
+        "index": 4
+      },
+      {
+        "slot": 5,
+        "name": "sexpeda/victoria",
+        "scale_group": "sexpeda",
+        "index": 5
+      },
+      {
+        "slot": 6,
+        "name": "sexpeda/victoria",
+        "scale_group": "sexpeda",
+        "index": 6
+      },
+      {
+        "slot": 7,
+        "name": "sexpeda/victoria",
+        "scale_group": "sexpeda",
+        "index": 7
+      },
+      {
+        "slot": 8,
+        "name": "sexpeda/derrota",
+        "scale_group": "sexpeda",
+        "index": 0
+      },
+      {
+        "slot": 9,
+        "name": "sexpeda/derrota",
+        "scale_group": "sexpeda",
+        "index": 1
+      },
+      {
+        "slot": 10,
+        "name": "sexpeda/derrota",
+        "scale_group": "sexpeda",
+        "index": 2
+      },
+      {
+        "slot": 11,
+        "name": "sexpeda/derrota",
+        "scale_group": "sexpeda",
+        "index": 3
+      },
+      {
+        "slot": 12,
+        "name": "sexpeda/derrota",
+        "scale_group": "sexpeda",
+        "index": 4
+      },
+      {
+        "slot": 13,
+        "name": "sexpeda/derrota",
+        "scale_group": "sexpeda",
+        "index": 5
+      },
+      {
+        "slot": 14,
+        "name": "sexpeda/derrota",
+        "scale_group": "sexpeda",
+        "index": 6
+      },
+      {
+        "slot": 15,
+        "name": "sexpeda/derrota",
+        "scale_group": "sexpeda",
+        "index": 7
+      }
+    ]
+  },
+  {
+    "name": "humo-retrato",
+    "columns": 2,
+    "rows": 1,
+    "cell": [
+      368,
+      368
+    ],
+    "anchor": "center",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "humo/retrato"
+      }
+    ],
+    "source": "humo-principal"
+  },
+  {
+    "name": "humo-cuerpo",
+    "columns": 2,
+    "rows": 1,
+    "cell": [
+      288,
+      384
+    ],
+    "anchor": "base",
+    "regions": [
+      {
+        "slot": 1,
+        "name": "humo/cuerpo"
+      }
+    ],
+    "source": "humo-principal"
+  },
+  {
+    "name": "humo-rostros",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      224,
+      224
+    ],
+    "anchor": "center",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "humo/emocion/neutral"
+      },
+      {
+        "slot": 1,
+        "name": "humo/emocion/feliz"
+      },
+      {
+        "slot": 2,
+        "name": "humo/emocion/muy-feliz"
+      },
+      {
+        "slot": 3,
+        "name": "humo/emocion/confiado"
+      },
+      {
+        "slot": 4,
+        "name": "humo/emocion/concentrado"
+      },
+      {
+        "slot": 5,
+        "name": "humo/emocion/pensativo"
+      },
+      {
+        "slot": 6,
+        "name": "humo/emocion/aburrido"
+      },
+      {
+        "slot": 7,
+        "name": "humo/emocion/nervioso"
+      },
+      {
+        "slot": 8,
+        "name": "humo/emocion/sorprendido"
+      },
+      {
+        "slot": 9,
+        "name": "humo/emocion/frustrado"
+      },
+      {
+        "slot": 10,
+        "name": "humo/emocion/triste"
+      },
+      {
+        "slot": 11,
+        "name": "humo/emocion/victorioso"
+      },
+      {
+        "slot": 12,
+        "name": "humo/emocion/derrotado"
+      },
+      {
+        "slot": 13,
+        "name": "humo/emocion/preocupado"
+      },
+      {
+        "slot": 14,
+        "name": "humo/emocion/celebrando"
+      },
+      {
+        "slot": 15,
+        "name": "humo/emocion/parpadeo"
+      }
+    ]
+  },
+  {
+    "name": "humo-movimiento",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      288,
+      384
+    ],
+    "anchor": "base",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "humo/idle",
+        "scale_group": "humo",
+        "index": 0
+      },
+      {
+        "slot": 1,
+        "name": "humo/idle",
+        "scale_group": "humo",
+        "index": 1
+      },
+      {
+        "slot": 2,
+        "name": "humo/idle",
+        "scale_group": "humo",
+        "index": 2
+      },
+      {
+        "slot": 3,
+        "name": "humo/idle",
+        "scale_group": "humo",
+        "index": 3
+      },
+      {
+        "slot": 4,
+        "name": "humo/gafas",
+        "scale_group": "humo",
+        "index": 0
+      },
+      {
+        "slot": 5,
+        "name": "humo/gafas",
+        "scale_group": "humo",
+        "index": 1
+      },
+      {
+        "slot": 6,
+        "name": "humo/gafas",
+        "scale_group": "humo",
+        "index": 2
+      },
+      {
+        "slot": 7,
+        "name": "humo/sonrisa",
+        "scale_group": "humo"
+      },
+      {
+        "slot": 8,
+        "name": "humo/portatil",
+        "scale_group": "humo",
+        "index": 0
+      },
+      {
+        "slot": 9,
+        "name": "humo/portatil",
+        "scale_group": "humo",
+        "index": 1
+      },
+      {
+        "slot": 10,
+        "name": "humo/portatil",
+        "scale_group": "humo",
+        "index": 2
+      },
+      {
+        "slot": 11,
+        "name": "humo/fichas",
+        "scale_group": "humo"
+      },
+      {
+        "slot": 12,
+        "name": "humo/estirarse",
+        "scale_group": "humo",
+        "index": 0
+      },
+      {
+        "slot": 13,
+        "name": "humo/estirarse",
+        "scale_group": "humo",
+        "index": 1
+      },
+      {
+        "slot": 14,
+        "name": "humo/acariciar",
+        "scale_group": "humo"
+      },
+      {
+        "slot": 15,
+        "name": "humo/estirarse",
+        "scale_group": "humo",
+        "index": 2
+      }
+    ],
+    "erase": [
+      [
+        [
+          694,
+          1336
+        ],
+        [
+          702,
+          1319
+        ],
+        [
+          719,
+          1313
+        ],
+        [
+          751,
+          1320
+        ],
+        [
+          789,
+          1350
+        ],
+        [
+          793,
+          1437
+        ],
+        [
+          695,
+          1437
+        ]
+      ]
+    ]
+  },
+  {
+    "name": "humo-seleccion",
+    "columns": 3,
+    "rows": 2,
+    "cell": [
+      288,
+      384
+    ],
+    "anchor": "base",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "humo/seleccion",
+        "scale_group": "humo",
+        "index": 0
+      },
+      {
+        "slot": 1,
+        "name": "humo/seleccion",
+        "scale_group": "humo",
+        "index": 1
+      },
+      {
+        "slot": 2,
+        "name": "humo/seleccion",
+        "scale_group": "humo",
+        "index": 2
+      },
+      {
+        "slot": 3,
+        "name": "humo/seleccion",
+        "scale_group": "humo",
+        "index": 3
+      },
+      {
+        "slot": 4,
+        "name": "humo/seleccion",
+        "scale_group": "humo",
+        "index": 4
+      },
+      {
+        "slot": 5,
+        "name": "humo/seleccion",
+        "scale_group": "humo",
+        "index": 5
+      }
+    ]
+  },
+  {
+    "name": "humo-resultados",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      288,
+      384
+    ],
+    "anchor": "base",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "humo/victoria",
+        "scale_group": "humo",
+        "index": 0
+      },
+      {
+        "slot": 1,
+        "name": "humo/victoria",
+        "scale_group": "humo",
+        "index": 1
+      },
+      {
+        "slot": 2,
+        "name": "humo/victoria",
+        "scale_group": "humo",
+        "index": 2
+      },
+      {
+        "slot": 3,
+        "name": "humo/victoria",
+        "scale_group": "humo",
+        "index": 3
+      },
+      {
+        "slot": 4,
+        "name": "humo/victoria",
+        "scale_group": "humo",
+        "index": 4
+      },
+      {
+        "slot": 5,
+        "name": "humo/victoria",
+        "scale_group": "humo",
+        "index": 5
+      },
+      {
+        "slot": 6,
+        "name": "humo/victoria",
+        "scale_group": "humo",
+        "index": 6
+      },
+      {
+        "slot": 7,
+        "name": "humo/victoria",
+        "scale_group": "humo",
+        "index": 7
+      },
+      {
+        "slot": 8,
+        "name": "humo/derrota",
+        "scale_group": "humo",
+        "index": 0
+      },
+      {
+        "slot": 9,
+        "name": "humo/derrota",
+        "scale_group": "humo",
+        "index": 1
+      },
+      {
+        "slot": 10,
+        "name": "humo/derrota",
+        "scale_group": "humo",
+        "index": 2
+      },
+      {
+        "slot": 11,
+        "name": "humo/derrota",
+        "scale_group": "humo",
+        "index": 3
+      },
+      {
+        "slot": 12,
+        "name": "humo/derrota",
+        "scale_group": "humo",
+        "index": 4
+      },
+      {
+        "slot": 13,
+        "name": "humo/derrota",
+        "scale_group": "humo",
+        "index": 5
+      },
+      {
+        "slot": 14,
+        "name": "humo/derrota",
+        "scale_group": "humo",
+        "index": 6
+      },
+      {
+        "slot": 15,
+        "name": "humo/derrota",
+        "scale_group": "humo",
+        "index": 7
+      }
+    ]
+  },
+  {
+    "name": "gato-reposo",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      192,
+      192
+    ],
+    "anchor": "base",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "gato/idle",
+        "scale_group": "gato",
+        "index": 0
+      },
+      {
+        "slot": 1,
+        "name": "gato/idle",
+        "scale_group": "gato",
+        "index": 1
+      },
+      {
+        "slot": 2,
+        "name": "gato/idle",
+        "scale_group": "gato",
+        "index": 2
+      },
+      {
+        "slot": 3,
+        "name": "gato/idle",
+        "scale_group": "gato",
+        "index": 3
+      },
+      {
+        "slot": 4,
+        "name": "gato/caminar",
+        "scale_group": "gato",
+        "index": 0
+      },
+      {
+        "slot": 5,
+        "name": "gato/caminar",
+        "scale_group": "gato",
+        "index": 1
+      },
+      {
+        "slot": 6,
+        "name": "gato/caminar",
+        "scale_group": "gato",
+        "index": 2
+      },
+      {
+        "slot": 7,
+        "name": "gato/caminar",
+        "scale_group": "gato",
+        "index": 3
+      },
+      {
+        "slot": 8,
+        "name": "gato/sentado",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 9,
+        "name": "gato/cola",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 10,
+        "name": "gato/dormir",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 11,
+        "name": "gato/despertar",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 12,
+        "name": "gato/estirar",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 13,
+        "name": "gato/bostezo",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 14,
+        "name": "gato/maullido",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 15,
+        "name": "gato/ronroneo",
+        "scale_group": "gato"
+      }
+    ]
+  },
+  {
+    "name": "gato-reacciones",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      192,
+      192
+    ],
+    "anchor": "base",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "gato/salto",
+        "scale_group": "gato",
+        "index": 0
+      },
+      {
+        "slot": 1,
+        "name": "gato/salto",
+        "scale_group": "gato",
+        "index": 1
+      },
+      {
+        "slot": 2,
+        "name": "gato/salto",
+        "scale_group": "gato",
+        "index": 2
+      },
+      {
+        "slot": 3,
+        "name": "gato/salto",
+        "scale_group": "gato",
+        "index": 3
+      },
+      {
+        "slot": 4,
+        "name": "gato/ficha",
+        "scale_group": "gato",
+        "index": 0
+      },
+      {
+        "slot": 5,
+        "name": "gato/ficha",
+        "scale_group": "gato",
+        "index": 1
+      },
+      {
+        "slot": 6,
+        "name": "gato/sorpresa",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 7,
+        "name": "gato/decepcion",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 8,
+        "name": "gato/pedir-atencion",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 9,
+        "name": "gato/mirar-izquierda",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 10,
+        "name": "gato/mirar-derecha",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 11,
+        "name": "gato/consolar",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 12,
+        "name": "gato/hombro",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 13,
+        "name": "gato/tocar-gafas",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 14,
+        "name": "gato/brazos",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 15,
+        "name": "gato/levantar",
+        "scale_group": "gato"
+      }
+    ],
+    "boxes": [
+      [
+        0,
+        0,
+        384,
+        285
+      ],
+      [
+        384,
+        0,
+        768,
+        285
+      ],
+      [
+        768,
+        0,
+        1152,
+        285
+      ],
+      [
+        1152,
+        0,
+        1536,
+        285
+      ],
+      [
+        0,
+        285,
+        384,
+        535
+      ],
+      [
+        384,
+        285,
+        768,
+        535
+      ],
+      [
+        768,
+        285,
+        1152,
+        535
+      ],
+      [
+        1152,
+        285,
+        1536,
+        535
+      ],
+      [
+        0,
+        535,
+        384,
+        770
+      ],
+      [
+        384,
+        535,
+        768,
+        770
+      ],
+      [
+        768,
+        535,
+        1152,
+        770
+      ],
+      [
+        1152,
+        535,
+        1536,
+        770
+      ],
+      [
+        0,
+        770,
+        384,
+        1024
+      ],
+      [
+        384,
+        770,
+        768,
+        1024
+      ],
+      [
+        768,
+        770,
+        1152,
+        1024
+      ],
+      [
+        1152,
+        770,
+        1536,
+        1024
+      ]
+    ]
+  },
+  {
+    "name": "gato-secretos",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      192,
+      192
+    ],
+    "anchor": "base",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "gato/secreto/cola",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 1,
+        "name": "gato/secreto/corazones",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 2,
+        "name": "gato/secreto/enfado",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 3,
+        "name": "gato/secreto/dr-miau",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 4,
+        "name": "gato/secreto/baile",
+        "scale_group": "gato",
+        "index": 0
+      },
+      {
+        "slot": 5,
+        "name": "gato/secreto/baile",
+        "scale_group": "gato",
+        "index": 1
+      },
+      {
+        "slot": 6,
+        "name": "gato/secreto/baile",
+        "scale_group": "gato",
+        "index": 2
+      },
+      {
+        "slot": 7,
+        "name": "gato/secreto/baile",
+        "scale_group": "gato",
+        "index": 3
+      },
+      {
+        "slot": 8,
+        "name": "gato/secreto/zzz",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 9,
+        "name": "gato/secreto/despertar",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 10,
+        "name": "gato/secreto/portatil",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 11,
+        "name": "gato/secreto/mancuerna",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 12,
+        "name": "gato/secreto/orejas",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 13,
+        "name": "gato/secreto/patas",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 14,
+        "name": "gato/secreto/gafas",
+        "scale_group": "gato"
+      },
+      {
+        "slot": 15,
+        "name": "gato/secreto/reverencia",
+        "scale_group": "gato"
+      }
+    ],
+    "boxes": [
+      [
+        0,
+        0,
+        384,
+        254
+      ],
+      [
+        384,
+        0,
+        768,
+        254
+      ],
+      [
+        768,
+        0,
+        1152,
+        254
+      ],
+      [
+        1152,
+        0,
+        1536,
+        254
+      ],
+      [
+        0,
+        254,
+        384,
+        510
+      ],
+      [
+        384,
+        254,
+        768,
+        510
+      ],
+      [
+        768,
+        254,
+        1152,
+        510
+      ],
+      [
+        1152,
+        254,
+        1536,
+        510
+      ],
+      [
+        0,
+        510,
+        384,
+        756
+      ],
+      [
+        384,
+        510,
+        768,
+        756
+      ],
+      [
+        768,
+        510,
+        1152,
+        756
+      ],
+      [
+        1152,
+        510,
+        1536,
+        756
+      ],
+      [
+        0,
+        756,
+        384,
+        1024
+      ],
+      [
+        384,
+        756,
+        768,
+        1024
+      ],
+      [
+        768,
+        756,
+        1152,
+        1024
+      ],
+      [
+        1152,
+        756,
+        1536,
+        1024
+      ]
+    ]
+  },
+  {
+    "name": "marcos-particulas",
+    "columns": 2,
+    "rows": 2,
+    "cell": [
+      320,
+      320
+    ],
+    "anchor": "center",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "marco/sexpeda"
+      },
+      {
+        "slot": 1,
+        "name": "marco/humo"
+      },
+      {
+        "slot": 2,
+        "name": "medallon/sexpeda"
+      },
+      {
+        "slot": 3,
+        "name": "medallon/humo"
+      }
+    ],
+    "boxes": [
+      [
+        0,
+        0,
+        512,
+        502
+      ],
+      [
+        512,
+        0,
+        1024,
+        502
+      ],
+      [
+        0,
+        502,
+        512,
+        1022
+      ],
+      [
+        512,
+        502,
+        1024,
+        1022
+      ]
+    ]
+  },
+  {
+    "name": "decoracion",
+    "columns": 5,
+    "rows": 4,
+    "cell": [
+      112,
+      112
+    ],
+    "anchor": "center",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "decoracion/ficha"
+      },
+      {
+        "slot": 1,
+        "name": "decoracion/atomo"
+      },
+      {
+        "slot": 2,
+        "name": "decoracion/orbita"
+      },
+      {
+        "slot": 3,
+        "name": "particulas/corazon-azul"
+      },
+      {
+        "slot": 4,
+        "name": "particulas/corazon-blanco"
+      },
+      {
+        "slot": 5,
+        "name": "particulas/corazon-naranja"
+      },
+      {
+        "slot": 6,
+        "name": "particulas/destello-blanco"
+      },
+      {
+        "slot": 7,
+        "name": "particulas/destello-naranja"
+      },
+      {
+        "slot": 8,
+        "name": "particulas/destello-azul"
+      },
+      {
+        "slot": 9,
+        "name": "particulas/destello-amarillo"
+      },
+      {
+        "slot": 10,
+        "name": "particulas/destello-pequeno"
+      },
+      {
+        "slot": 11,
+        "name": "particulas/chispa-roja"
+      },
+      {
+        "slot": 12,
+        "name": "particulas/chispa-amarilla"
+      },
+      {
+        "slot": 13,
+        "name": "particulas/zzz"
+      },
+      {
+        "slot": 14,
+        "name": "particulas/pi"
+      },
+      {
+        "slot": 15,
+        "name": "particulas/mas"
+      },
+      {
+        "slot": 16,
+        "name": "particulas/menos"
+      },
+      {
+        "slot": 17,
+        "name": "particulas/por"
+      },
+      {
+        "slot": 18,
+        "name": "particulas/division"
+      },
+      {
+        "slot": 19,
+        "name": "particulas/igual"
+      },
+      {
+        "slot": 20,
+        "name": "particulas/integral"
+      }
+    ],
+    "source": "marcos-particulas",
+    "boxes": [
+      [
+        1085,
+        31,
+        1454,
+        319
+      ],
+      [
+        1065,
+        319,
+        1260,
+        502
+      ],
+      [
+        1266,
+        317,
+        1495,
+        496
+      ],
+      [
+        1028,
+        549,
+        1137,
+        651
+      ],
+      [
+        1139,
+        551,
+        1251,
+        653
+      ],
+      [
+        1260,
+        549,
+        1372,
+        649
+      ],
+      [
+        1374,
+        539,
+        1485,
+        651
+      ],
+      [
+        1038,
+        655,
+        1145,
+        737
+      ],
+      [
+        1163,
+        657,
+        1249,
+        737
+      ],
+      [
+        1266,
+        651,
+        1370,
+        745
+      ],
+      [
+        1372,
+        655,
+        1464,
+        739
+      ],
+      [
+        1028,
+        750,
+        1141,
+        852
+      ],
+      [
+        1145,
+        752,
+        1266,
+        854
+      ],
+      [
+        1268,
+        750,
+        1393,
+        856
+      ],
+      [
+        1397,
+        752,
+        1491,
+        827
+      ],
+      [
+        1044,
+        848,
+        1108,
+        938
+      ],
+      [
+        1110,
+        848,
+        1174,
+        938
+      ],
+      [
+        1180,
+        848,
+        1253,
+        938
+      ],
+      [
+        1255,
+        848,
+        1325,
+        938
+      ],
+      [
+        1329,
+        850,
+        1399,
+        936
+      ],
+      [
+        1403,
+        829,
+        1495,
+        952
+      ]
+    ]
+  },
+  {
+    "name": "tato",
+    "columns": 3,
+    "rows": 2,
+    "cell": [
+      224,
+      224
+    ],
+    "anchor": "base",
+    "regions": [
+      {
+        "slot": 0,
+        "name": "tato/sentado"
+      },
+      {
+        "slot": 1,
+        "name": "tato/cola"
+      },
+      {
+        "slot": 2,
+        "name": "tato/asomar"
+      },
+      {
+        "slot": 3,
+        "name": "tato/dormir"
+      },
+      {
+        "slot": 4,
+        "name": "tato/pata"
+      },
+      {
+        "slot": 5,
+        "name": "tato/celebrar"
+      }
+    ]
+  }
+]

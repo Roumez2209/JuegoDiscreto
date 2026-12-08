@@ -1,0 +1,1445 @@
+sexpeda-retrato.png
+size: 372, 372
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/retrato
+  rotate: false
+  xy: 2, 2
+  size: 368, 368
+  orig: 368, 368
+  offset: 0, 0
+  index: -1
+
+sexpeda-cuerpo.png
+size: 292, 388
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/cuerpo
+  rotate: false
+  xy: 2, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: -1
+
+sexpeda-rostros.png
+size: 912, 912
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/emocion/neutral
+  rotate: false
+  xy: 2, 2
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/feliz
+  rotate: false
+  xy: 230, 2
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/muy-feliz
+  rotate: false
+  xy: 458, 2
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/confiado
+  rotate: false
+  xy: 686, 2
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/concentrado
+  rotate: false
+  xy: 2, 230
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/pensativo
+  rotate: false
+  xy: 230, 230
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/aburrido
+  rotate: false
+  xy: 458, 230
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/nervioso
+  rotate: false
+  xy: 686, 230
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/sorprendido
+  rotate: false
+  xy: 2, 458
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/frustrado
+  rotate: false
+  xy: 230, 458
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/triste
+  rotate: false
+  xy: 458, 458
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/victorioso
+  rotate: false
+  xy: 686, 458
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/derrotado
+  rotate: false
+  xy: 2, 686
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/preocupado
+  rotate: false
+  xy: 230, 686
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/celebrando
+  rotate: false
+  xy: 458, 686
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+sexpeda/emocion/parpadeo
+  rotate: false
+  xy: 686, 686
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+
+sexpeda-movimiento.png
+size: 1168, 1552
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/idle
+  rotate: false
+  xy: 2, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+sexpeda/idle
+  rotate: false
+  xy: 294, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+sexpeda/idle
+  rotate: false
+  xy: 586, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+sexpeda/idle
+  rotate: false
+  xy: 878, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 3
+sexpeda/cruzar-brazos
+  rotate: false
+  xy: 2, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+sexpeda/cruzar-brazos
+  rotate: false
+  xy: 294, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+sexpeda/aburrimiento
+  rotate: false
+  xy: 586, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: -1
+sexpeda/bostezo
+  rotate: false
+  xy: 878, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: -1
+sexpeda/estirarse
+  rotate: false
+  xy: 2, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+sexpeda/estirarse
+  rotate: false
+  xy: 294, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+sexpeda/estirarse
+  rotate: false
+  xy: 586, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+sexpeda/flexion
+  rotate: false
+  xy: 878, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: -1
+sexpeda/pensar
+  rotate: false
+  xy: 2, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: -1
+sexpeda/chaqueta
+  rotate: false
+  xy: 294, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+sexpeda/chaqueta
+  rotate: false
+  xy: 586, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+sexpeda/chaqueta
+  rotate: false
+  xy: 878, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+
+sexpeda-seleccion.png
+size: 876, 776
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/seleccion
+  rotate: false
+  xy: 2, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+sexpeda/seleccion
+  rotate: false
+  xy: 294, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+sexpeda/seleccion
+  rotate: false
+  xy: 586, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+sexpeda/seleccion
+  rotate: false
+  xy: 2, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 3
+sexpeda/seleccion
+  rotate: false
+  xy: 294, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 4
+sexpeda/seleccion
+  rotate: false
+  xy: 586, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 5
+
+sexpeda-resultados.png
+size: 1168, 1552
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+sexpeda/victoria
+  rotate: false
+  xy: 2, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+sexpeda/victoria
+  rotate: false
+  xy: 294, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+sexpeda/victoria
+  rotate: false
+  xy: 586, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+sexpeda/victoria
+  rotate: false
+  xy: 878, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 3
+sexpeda/victoria
+  rotate: false
+  xy: 2, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 4
+sexpeda/victoria
+  rotate: false
+  xy: 294, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 5
+sexpeda/victoria
+  rotate: false
+  xy: 586, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 6
+sexpeda/victoria
+  rotate: false
+  xy: 878, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 7
+sexpeda/derrota
+  rotate: false
+  xy: 2, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+sexpeda/derrota
+  rotate: false
+  xy: 294, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+sexpeda/derrota
+  rotate: false
+  xy: 586, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+sexpeda/derrota
+  rotate: false
+  xy: 878, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 3
+sexpeda/derrota
+  rotate: false
+  xy: 2, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 4
+sexpeda/derrota
+  rotate: false
+  xy: 294, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 5
+sexpeda/derrota
+  rotate: false
+  xy: 586, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 6
+sexpeda/derrota
+  rotate: false
+  xy: 878, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 7
+
+humo-retrato.png
+size: 372, 372
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/retrato
+  rotate: false
+  xy: 2, 2
+  size: 368, 368
+  orig: 368, 368
+  offset: 0, 0
+  index: -1
+
+humo-cuerpo.png
+size: 292, 388
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/cuerpo
+  rotate: false
+  xy: 2, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: -1
+
+humo-rostros.png
+size: 912, 912
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/emocion/neutral
+  rotate: false
+  xy: 2, 2
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/feliz
+  rotate: false
+  xy: 230, 2
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/muy-feliz
+  rotate: false
+  xy: 458, 2
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/confiado
+  rotate: false
+  xy: 686, 2
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/concentrado
+  rotate: false
+  xy: 2, 230
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/pensativo
+  rotate: false
+  xy: 230, 230
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/aburrido
+  rotate: false
+  xy: 458, 230
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/nervioso
+  rotate: false
+  xy: 686, 230
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/sorprendido
+  rotate: false
+  xy: 2, 458
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/frustrado
+  rotate: false
+  xy: 230, 458
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/triste
+  rotate: false
+  xy: 458, 458
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/victorioso
+  rotate: false
+  xy: 686, 458
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/derrotado
+  rotate: false
+  xy: 2, 686
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/preocupado
+  rotate: false
+  xy: 230, 686
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/celebrando
+  rotate: false
+  xy: 458, 686
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+humo/emocion/parpadeo
+  rotate: false
+  xy: 686, 686
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+
+humo-movimiento.png
+size: 1168, 1552
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/idle
+  rotate: false
+  xy: 2, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+humo/idle
+  rotate: false
+  xy: 294, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+humo/idle
+  rotate: false
+  xy: 586, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+humo/idle
+  rotate: false
+  xy: 878, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 3
+humo/gafas
+  rotate: false
+  xy: 2, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+humo/gafas
+  rotate: false
+  xy: 294, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+humo/gafas
+  rotate: false
+  xy: 586, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+humo/sonrisa
+  rotate: false
+  xy: 878, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: -1
+humo/portatil
+  rotate: false
+  xy: 2, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+humo/portatil
+  rotate: false
+  xy: 294, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+humo/portatil
+  rotate: false
+  xy: 586, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+humo/fichas
+  rotate: false
+  xy: 878, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: -1
+humo/estirarse
+  rotate: false
+  xy: 2, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+humo/estirarse
+  rotate: false
+  xy: 294, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+humo/acariciar
+  rotate: false
+  xy: 586, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: -1
+humo/estirarse
+  rotate: false
+  xy: 878, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+
+humo-seleccion.png
+size: 876, 776
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/seleccion
+  rotate: false
+  xy: 2, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+humo/seleccion
+  rotate: false
+  xy: 294, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+humo/seleccion
+  rotate: false
+  xy: 586, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+humo/seleccion
+  rotate: false
+  xy: 2, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 3
+humo/seleccion
+  rotate: false
+  xy: 294, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 4
+humo/seleccion
+  rotate: false
+  xy: 586, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 5
+
+humo-resultados.png
+size: 1168, 1552
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+humo/victoria
+  rotate: false
+  xy: 2, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+humo/victoria
+  rotate: false
+  xy: 294, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+humo/victoria
+  rotate: false
+  xy: 586, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+humo/victoria
+  rotate: false
+  xy: 878, 2
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 3
+humo/victoria
+  rotate: false
+  xy: 2, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 4
+humo/victoria
+  rotate: false
+  xy: 294, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 5
+humo/victoria
+  rotate: false
+  xy: 586, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 6
+humo/victoria
+  rotate: false
+  xy: 878, 390
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 7
+humo/derrota
+  rotate: false
+  xy: 2, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 0
+humo/derrota
+  rotate: false
+  xy: 294, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 1
+humo/derrota
+  rotate: false
+  xy: 586, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 2
+humo/derrota
+  rotate: false
+  xy: 878, 778
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 3
+humo/derrota
+  rotate: false
+  xy: 2, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 4
+humo/derrota
+  rotate: false
+  xy: 294, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 5
+humo/derrota
+  rotate: false
+  xy: 586, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 6
+humo/derrota
+  rotate: false
+  xy: 878, 1166
+  size: 288, 384
+  orig: 288, 384
+  offset: 0, 0
+  index: 7
+
+gato-reposo.png
+size: 784, 784
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+gato/idle
+  rotate: false
+  xy: 2, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 0
+gato/idle
+  rotate: false
+  xy: 198, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 1
+gato/idle
+  rotate: false
+  xy: 394, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 2
+gato/idle
+  rotate: false
+  xy: 590, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 3
+gato/caminar
+  rotate: false
+  xy: 2, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 0
+gato/caminar
+  rotate: false
+  xy: 198, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 1
+gato/caminar
+  rotate: false
+  xy: 394, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 2
+gato/caminar
+  rotate: false
+  xy: 590, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 3
+gato/sentado
+  rotate: false
+  xy: 2, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/cola
+  rotate: false
+  xy: 198, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/dormir
+  rotate: false
+  xy: 394, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/despertar
+  rotate: false
+  xy: 590, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/estirar
+  rotate: false
+  xy: 2, 590
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/bostezo
+  rotate: false
+  xy: 198, 590
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/maullido
+  rotate: false
+  xy: 394, 590
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/ronroneo
+  rotate: false
+  xy: 590, 590
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+
+gato-reacciones.png
+size: 784, 784
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+gato/salto
+  rotate: false
+  xy: 2, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 0
+gato/salto
+  rotate: false
+  xy: 198, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 1
+gato/salto
+  rotate: false
+  xy: 394, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 2
+gato/salto
+  rotate: false
+  xy: 590, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 3
+gato/ficha
+  rotate: false
+  xy: 2, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 0
+gato/ficha
+  rotate: false
+  xy: 198, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 1
+gato/sorpresa
+  rotate: false
+  xy: 394, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/decepcion
+  rotate: false
+  xy: 590, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/pedir-atencion
+  rotate: false
+  xy: 2, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/mirar-izquierda
+  rotate: false
+  xy: 198, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/mirar-derecha
+  rotate: false
+  xy: 394, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/consolar
+  rotate: false
+  xy: 590, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/hombro
+  rotate: false
+  xy: 2, 590
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/tocar-gafas
+  rotate: false
+  xy: 198, 590
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/brazos
+  rotate: false
+  xy: 394, 590
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/levantar
+  rotate: false
+  xy: 590, 590
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+
+gato-secretos.png
+size: 784, 784
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+gato/secreto/cola
+  rotate: false
+  xy: 2, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/corazones
+  rotate: false
+  xy: 198, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/enfado
+  rotate: false
+  xy: 394, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/dr-miau
+  rotate: false
+  xy: 590, 2
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/baile
+  rotate: false
+  xy: 2, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 0
+gato/secreto/baile
+  rotate: false
+  xy: 198, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 1
+gato/secreto/baile
+  rotate: false
+  xy: 394, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 2
+gato/secreto/baile
+  rotate: false
+  xy: 590, 198
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: 3
+gato/secreto/zzz
+  rotate: false
+  xy: 2, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/despertar
+  rotate: false
+  xy: 198, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/portatil
+  rotate: false
+  xy: 394, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/mancuerna
+  rotate: false
+  xy: 590, 394
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/orejas
+  rotate: false
+  xy: 2, 590
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/patas
+  rotate: false
+  xy: 198, 590
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/gafas
+  rotate: false
+  xy: 394, 590
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+gato/secreto/reverencia
+  rotate: false
+  xy: 590, 590
+  size: 192, 192
+  orig: 192, 192
+  offset: 0, 0
+  index: -1
+
+marcos-particulas.png
+size: 648, 648
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+marco/sexpeda
+  rotate: false
+  xy: 2, 2
+  size: 320, 320
+  orig: 320, 320
+  offset: 0, 0
+  index: -1
+marco/humo
+  rotate: false
+  xy: 326, 2
+  size: 320, 320
+  orig: 320, 320
+  offset: 0, 0
+  index: -1
+medallon/sexpeda
+  rotate: false
+  xy: 2, 326
+  size: 320, 320
+  orig: 320, 320
+  offset: 0, 0
+  index: -1
+medallon/humo
+  rotate: false
+  xy: 326, 326
+  size: 320, 320
+  orig: 320, 320
+  offset: 0, 0
+  index: -1
+
+decoracion.png
+size: 580, 580
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+decoracion/ficha
+  rotate: false
+  xy: 2, 2
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+decoracion/atomo
+  rotate: false
+  xy: 118, 2
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+decoracion/orbita
+  rotate: false
+  xy: 234, 2
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/corazon-azul
+  rotate: false
+  xy: 350, 2
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/corazon-blanco
+  rotate: false
+  xy: 466, 2
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/corazon-naranja
+  rotate: false
+  xy: 2, 118
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/destello-blanco
+  rotate: false
+  xy: 118, 118
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/destello-naranja
+  rotate: false
+  xy: 234, 118
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/destello-azul
+  rotate: false
+  xy: 350, 118
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/destello-amarillo
+  rotate: false
+  xy: 466, 118
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/destello-pequeno
+  rotate: false
+  xy: 2, 234
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/chispa-roja
+  rotate: false
+  xy: 118, 234
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/chispa-amarilla
+  rotate: false
+  xy: 234, 234
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/zzz
+  rotate: false
+  xy: 350, 234
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/pi
+  rotate: false
+  xy: 466, 234
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/mas
+  rotate: false
+  xy: 2, 350
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/menos
+  rotate: false
+  xy: 118, 350
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/por
+  rotate: false
+  xy: 234, 350
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/division
+  rotate: false
+  xy: 350, 350
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/igual
+  rotate: false
+  xy: 466, 350
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+particulas/integral
+  rotate: false
+  xy: 2, 466
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1
+
+tato.png
+size: 684, 456
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+tato/sentado
+  rotate: false
+  xy: 2, 2
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+tato/cola
+  rotate: false
+  xy: 230, 2
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+tato/asomar
+  rotate: false
+  xy: 458, 2
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+tato/dormir
+  rotate: false
+  xy: 2, 230
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+tato/pata
+  rotate: false
+  xy: 230, 230
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+tato/celebrar
+  rotate: false
+  xy: 458, 230
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+
