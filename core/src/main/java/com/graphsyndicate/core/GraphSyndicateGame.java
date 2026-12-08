@@ -30,6 +30,9 @@ import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.AmbientShader;
 import com.graphsyndicate.core.ui.theme.SkinFactory;
 import com.graphsyndicate.domain.GameApi;
+import com.graphsyndicate.domain.demo.DemoTableFactory;
+import com.graphsyndicate.domain.map.Graph;
+import com.graphsyndicate.domain.table.TableFactory;
 
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -45,6 +48,7 @@ public class GraphSyndicateGame extends Game {
 
     private final Supplier<GameApi> sessionFactory;
     private final RoundRenderers roundRenderers;
+    private final Graph graph;
 
     private SpriteBatch batch;
     private Skin skin;
@@ -61,12 +65,13 @@ public class GraphSyndicateGame extends Game {
 
     /** Uses the S1-06 demo tables. */
     public GraphSyndicateGame() {
-        this(GameApiFactories.demo());
+        this(new Graph(), new DemoTableFactory());
     }
 
-    /** @param sessionFactory creates one new {@link GameApi} for each game started from the menu */
-    public GraphSyndicateGame(Supplier<GameApi> sessionFactory) {
-        this.sessionFactory = Objects.requireNonNull(sessionFactory, "sessionFactory");
+    /** Custom tables use the same graph instance that the map draws. */
+    public GraphSyndicateGame(Graph graph, TableFactory tables) {
+        this.graph = Objects.requireNonNull(graph, "graph");
+        this.sessionFactory = GameApiFactories.withTables(this.graph, tables);
         this.roundRenderers = new RoundRenderers(new GenericRoundRenderer());
     }
 
@@ -240,6 +245,10 @@ public class GraphSyndicateGame extends Game {
     /** The current game's controller, or null when no game is running. */
     public SessionController session() {
         return session;
+    }
+
+    public Graph graph() {
+        return graph;
     }
 
     public CharacterArt characterArt() {

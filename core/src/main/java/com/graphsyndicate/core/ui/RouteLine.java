@@ -16,12 +16,19 @@ public class RouteLine extends Actor {
 
     private final TextureRegion pixel;
     private final boolean arrow;
+    private final boolean reverseArrow;
 
     /**
      * @param inset distance removed from both ends so the line stops at the node borders
      */
     public RouteLine(TextureRegion pixel, Vector2 from, Vector2 to, float inset, float thickness, Color color, boolean arrow) {
+        this(pixel, from, to, inset, thickness, color, arrow, false);
+    }
+
+    public RouteLine(TextureRegion pixel, Vector2 from, Vector2 to, float inset, float thickness,
+                     Color color, boolean arrow, boolean reverseArrow) {
         this.pixel = pixel;
+        this.reverseArrow = reverseArrow;
         this.arrow = arrow;
         Vector2 direction = new Vector2(to).sub(from);
         float length = Math.max(0f, direction.len() - 2f * inset);
@@ -45,9 +52,15 @@ public class RouteLine extends Actor {
             float radians = getRotation() * MathUtils.degreesToRadians;
             float x = getX() + MathUtils.cos(radians) * getWidth();
             float y = getY() + getOriginY() + MathUtils.sin(radians) * getWidth();
-            batch.draw(pixel, x, y - 2f, 0, 2f, 16f, 4f, 1, 1, getRotation() + 149f);
-            batch.draw(pixel, x, y - 2f, 0, 2f, 16f, 4f, 1, 1, getRotation() - 149f);
+            drawArrow(batch, x, y, getRotation());
+        }
+        if (reverseArrow && getWidth() > 16f) {
+            drawArrow(batch, getX(), getY() + getOriginY(), getRotation() + 180f);
         }
         batch.setPackedColor(previous);
+    }
+    private void drawArrow(Batch batch, float x, float y, float rotation) {
+        batch.draw(pixel, x, y - 2f, 0, 2f, 16f, 4f, 1, 1, rotation + 149f);
+        batch.draw(pixel, x, y - 2f, 0, 2f, 16f, 4f, 1, 1, rotation - 149f);
     }
 }
