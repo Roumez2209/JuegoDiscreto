@@ -21,6 +21,10 @@ public final class GameApiFactories {
      * when the real tables are available.
      */
     public static Supplier<GameApi> demo() {
-        return () -> new GameSession(new Graph(), new DemoTableFactory());
+        return demo(new Graph());
+    }
+
+    public static Supplier<GameApi> demo(Graph graph) {
+        return () -> new GameSession(graph, new DemoTableFactory());
     }
 }

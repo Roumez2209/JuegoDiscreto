@@ -30,6 +30,7 @@ import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.AmbientShader;
 import com.graphsyndicate.core.ui.theme.SkinFactory;
 import com.graphsyndicate.domain.GameApi;
+import com.graphsyndicate.domain.map.Graph;
 
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -45,6 +46,7 @@ public class GraphSyndicateGame extends Game {
 
     private final Supplier<GameApi> sessionFactory;
     private final RoundRenderers roundRenderers;
+    private final Graph graph;
 
     private SpriteBatch batch;
     private Skin skin;
@@ -61,11 +63,21 @@ public class GraphSyndicateGame extends Game {
 
     /** Uses the S1-06 demo tables. */
     public GraphSyndicateGame() {
-        this(GameApiFactories.demo());
+        this(new Graph());
+    }
+
+    private GraphSyndicateGame(Graph graph) {
+        this(GameApiFactories.demo(graph), graph);
     }
 
     /** @param sessionFactory creates one new {@link GameApi} for each game started from the menu */
     public GraphSyndicateGame(Supplier<GameApi> sessionFactory) {
+        this(sessionFactory, new Graph());
+    }
+
+    /** Supplies the topology used by the injected sessions. */
+    public GraphSyndicateGame(Supplier<GameApi> sessionFactory, Graph graph) {
+        this.graph = Objects.requireNonNull(graph, "graph");
         this.sessionFactory = Objects.requireNonNull(sessionFactory, "sessionFactory");
         this.roundRenderers = new RoundRenderers(new GenericRoundRenderer());
     }
@@ -240,6 +252,10 @@ public class GraphSyndicateGame extends Game {
     /** The current game's controller, or null when no game is running. */
     public SessionController session() {
         return session;
+    }
+
+    public Graph graph() {
+        return graph;
     }
 
     public CharacterArt characterArt() {
