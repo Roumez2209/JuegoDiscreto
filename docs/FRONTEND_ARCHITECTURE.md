@@ -33,7 +33,11 @@ com.graphsyndicate.core
 ├── screens
 │   ├── BaseScreen            DesignStage + ExtendViewport 1920×1080, fondo animado, entrada, ciclo de vida
 │   ├── MainMenuScreen        Nueva partida, continuar si hay sesión, configuración y salir
-│   ├── MapScreen (+MapLayout) Topología, selección, costes y animación en unidades de diseño
+│   ├── MapScreen              Composición, lecturas de sesión y entrega al crupier
+│   ├── MapLayout, MapCurve    Posiciones fijas y geometría de aristas dirigidas
+│   ├── MapBoard, MapViewMode  Tablero, selección y énfasis de jugador o matemático
+│   ├── MapDestinationPanel   Contexto del destino seleccionado y acción de viaje
+│   ├── MapMedallion          Montura de latón y sprite original de cada vértice
 │   ├── MapTravel             Bloqueo de confirmación y snapshots antes/después de la entrada
 │   ├── ResultScreen          Fin de partida (preparada; ver limitaciones)
 │   └── table
@@ -50,7 +54,6 @@ com.graphsyndicate.core
     ├── TokenIndicator, StreakIndicator, Hud, NavigationBar
     ├── AnimatedBackground, ScreenTransition, FeltPanel, TableIcon, ResultBanner
     ├── ViewItemWidget        Dibujo de un ViewItem (CARD, SYMBOL, NUMBER, LOGIC, TEXT)
-    ├── RouteLine             Arista del mapa dibujada con el píxel blanco del skin
     └── DisplayText           Etiquetas en español para los enums del dominio
 ```
 
@@ -70,7 +73,7 @@ com.graphsyndicate.core
 ## Flujo con la sesión
 
 1. **Menú → Nueva partida.** `startNewGame()` crea una `GameApi` nueva al confirmar el personaje y abre la taquilla o el mapa. Si ya hay partida, se pide confirmación.
-2. **Mapa.** Proyecta todas las aristas de `Graph` y usa `getAvailableMoves()` para resaltar los destinos voluntarios. Consulta `getGameStatus()` al abrirse y usa `getState()` y `getRoundPhase()` para el HUD. Al confirmar con **Entrar**, `MapTravel` bloquea la solicitud y el controlador ejecuta `moveTo()`. Un rechazo muestra el motivo localizado y redibuja desde la sesión. Tras la aceptación, el HUD recibe el estado confirmado y la ficha recorre el trazado local antes del traspaso al crupier.
+2. **Mapa.** Proyecta todas las aristas de `Graph` con una Bézier por sentido y usa `getAvailableMoves()` para resaltar destinos voluntarios. Los modos Jugador y Matemático ajustan la opacidad y las placas sobre los mismos actores. El HUD presenta `getState()`, `getRoundPhase()` y `getGameStatus()`. Al confirmar con **Viajar**, `MapTravel` bloquea la solicitud y el controlador ejecuta `moveTo()`. Un rechazo muestra el motivo localizado y vuelve a leer la sesión. Tras la aceptación, el HUD recibe el estado confirmado y la ficha sigue la misma curva del tablero antes del traspaso al crupier.
 3. **Mesa.** En `show()`, `SessionController.enterRound()` llama a `startRound()` solo si la fase es `READY`. En `ACTIVE` o `FINISHED` muestra la vista existente, de modo que volver al mapa y regresar no reinicia la ronda. `TABLE_ERROR` regresa al mapa con el mensaje.
 4. **Acción.** `playAction(option.action())`. Una acción aceptada actualiza la vista. Al terminar la ronda se muestran `outcome()`, la devolución de `paidOut()` y el saldo de `getState().tokens()`. Un rechazo mantiene la ronda y muestra el mensaje.
 5. **Abandonar partida.** Pide confirmación, descarta el `SessionController` y vuelve al menú. No simula una derrota del dominio.
@@ -88,7 +91,7 @@ El renderizador recibe la `RoundView` y un `Consumer<ActionOption>`. Solo presen
 ## Dirección visual
 
 - El menú coloca el logotipo en el lateral oscuro de un salón ilustrado. El fondo tiene un desplazamiento lento y partículas dibujadas por el batch compartido. **Configuración** guarda la preferencia para movimiento ambiental y transiciones mediante `Preferences`. **Continuar** recupera la sesión en memoria durante la ejecución.
-- Mapa y mesa comparten HUD, tapete repetido, esquinas de latón y paneles. Los iconos preservan su color de identidad y la selección se distingue mediante una marca independiente. La posición y las mesas completadas llevan etiquetas propias.
+- Mapa y mesa comparten HUD, tapete repetido, esquinas de latón y paneles. El tablero monta los sprites originales en medallones con luz localizada, marca la posición actual con doble anillo y etiqueta, y superpone indicadores de disponibilidad, bloqueo y mesa completada. El panel contextual monta el medallón emocional y la mascota existentes.
 - `SkinFactory` carga el atlas con filtrado `Nearest`. Usa NinePatch para el esmalte de los botones. El balance anima hacia el último valor recibido y termina exactamente en ese entero. Los efectos de Scene2D solo alteran la presentación.
 - El mundo base es 1920×1080 mediante `DesignStage` y `ExtendViewport`, con escala uniforme. Las pantallas usan tablas Scene2D para el encuadre y el renderizador genérico dispone de desplazamiento para listas extensas de elementos y acciones.
 - La taquilla superpone una iluminación GLSL y el usuario puede activar el filtro CRT con líneas de barrido suaves.
@@ -111,7 +114,7 @@ Los recursos, su procedencia y los prompts se detallan en [ASSET_MANIFEST.md](AS
 
 - `SessionControllerTest`: mapeo de cada resultado tipado a `UiStep` con una `GameApi` falsa. Comprueba que `startRound()` se llama una sola vez, que la acción enviada es exactamente el objeto almacenado y el tratamiento de `TABLE_ERROR`.
 - `DemoSessionFlowTest`: flujo mapa → mesa → acción → fin con la `GameSession` real y las mesas de demostración, y sesiones independientes por partida.
-- `MapIntegrationTest` compara la proyección con las aristas y pesos del grafo, y verifica el cargo, la posición, el rechazo y la entrega de una entrada única. [Validación S2-05](s2-05/README.md).
+- `MapIntegrationTest` compara cada sentido y peso con `Graph`, verifica bucles, tangentes, separación de placas y cruces, y comprueba el cargo, la posición, el rechazo y la confirmación única. [Validación del rediseño S2-05](s2-05/REDISENO-MAPA.md).
 - `RoundRenderersTest`: selección del renderizador especializado o del genérico.
 
 Los recorridos ejecutados y las capturas se registran en [FRONTEND_VALIDATION.md](FRONTEND_VALIDATION.md). La revisión humana queda pendiente.
