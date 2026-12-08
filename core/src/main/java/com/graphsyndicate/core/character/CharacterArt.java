@@ -66,22 +66,8 @@ public final class CharacterArt implements Disposable {
         return elapsed % 5.2f >= 5.08f;
     }
 
-    public TextureRegion idle(CharacterDefinition character, float elapsed) {
-        // Native standing art keeps the face legible while the actor animates its breathing.
-        if (nativeAtlas != null) {
-            TextureRegion standing = nativeAtlas.findRegion(character.id() + "/cuerpo");
-            if (standing != null) {
-                return standing;
-            }
-        }
-        // Frame 2 is a blink. Alternate the two open-eyed poses between blinks.
-        int index = isBlinking(elapsed) ? 2 : (int) (elapsed / .48f) % 2;
-        return frame(character.id() + "/idle", index, 1f, false);
-    }
-
     public TextureRegion portrait(CharacterDefinition character) {
-        TextureRegion portrait = nativeAtlas == null ? null : nativeAtlas.findRegion(character.id() + "/emocion/neutral");
-        return portrait != null ? portrait : region(character.id() + "/retrato");
+        return region(character.id() + "/emocion/neutral");
     }
 
     @Override

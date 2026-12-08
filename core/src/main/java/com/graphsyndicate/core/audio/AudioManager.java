@@ -36,7 +36,8 @@ public final class AudioManager implements Disposable {
         BALANCE_TICK, WINDOW_OPEN, WINDOW_CLOSE, ERROR,
         PROFILE_SELECT, PROFILE_CONFIRM, PROFILE_WIN, PROFILE_LOSS, PROFILE_REACT,
         CAT_MEOW, CAT_PURR, CAT_ANGRY, CAT_MIAU, CAT_DANCE, CAT_SLEEP, CAT_WAKE,
-        CAT_LAPTOP, CAT_DUMBBELL, CAT_CHIP, CAT_JUMP, CAT_TAP
+        CAT_LAPTOP, CAT_DUMBBELL, CAT_CHIP, CAT_JUMP, CAT_TAP,
+        TATO_PAW, TATO_TAIL, TATO_ALERT, TATO_SALUTE, TATO_DANCE, TATO_JACKPOT, TATO_COMFORT
     }
 
     private record Voice(Cue cue, Sound sound, long id, long expires, int priority, float level) {}
@@ -290,6 +291,8 @@ public final class AudioManager implements Disposable {
                 case VICTORY, WELCOME -> 650;
                 case DOOR -> 500;
                 case CAT_DANCE -> 1850;
+                case TATO_DANCE, TATO_JACKPOT -> 1100;
+                case TATO_SALUTE, TATO_COMFORT -> 600;
                 case CAT_PURR -> 650;
                 case PROFILE_WIN -> 680;
                 case PROFILE_LOSS -> 350;

@@ -12,6 +12,8 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.character.CatReaction;
+import com.graphsyndicate.core.character.CompanionReaction;
+import com.graphsyndicate.core.character.TatoReaction;
 import com.graphsyndicate.core.character.CharacterArt;
 import com.graphsyndicate.core.character.CharacterEmotion;
 import com.graphsyndicate.core.character.CharacterSessionState;
@@ -106,6 +108,9 @@ public final class CharacterEmotionWidget extends Group {
         if (cat != null) {
             cat.clearReaction();
         }
+        if (dog != null) {
+            dog.clearReaction();
+        }
     }
 
     public void signal() {
@@ -114,21 +119,26 @@ public final class CharacterEmotionWidget extends Group {
         }
     }
 
-    public void react(CharacterEmotion emotion, CatReaction companion) {
+    public void react(CharacterEmotion emotion, CompanionReaction companion) {
         signal();
         timer = 1.5f;
         change(emotion);
         if (dog != null) {
-            state.activity();
-            dog.react(switch (emotion) {
-                case HAPPY, VERY_HAPPY, VICTORIOUS, CELEBRATING -> "celebrar";
-                case SAD, DEFEATED, FRUSTRATED, WORRIED -> "pata";
-                default -> "asomar";
-            });
-        }
-        if (cat != null && companion != null) {
             state.wake();
-            cat.react(companion);
+            if (companion instanceof TatoReaction reaction) {
+                dog.react(reaction);
+            } else if (companion instanceof CatReaction context) {
+                dog.react(switch (context) {
+                    case TOUCH_CHIP -> TatoReaction.CHIPS;
+                    case TOUCH_CARD -> TatoReaction.CARDS;
+                    case TRACK_BALL -> TatoReaction.BALL;
+                    default -> TatoReaction.WATCH;
+                });
+            }
+        }
+        if (cat != null && companion instanceof CatReaction reaction) {
+            state.wake();
+            cat.react(reaction);
         }
     }
 
@@ -183,9 +193,12 @@ public final class CharacterEmotionWidget extends Group {
         }
         fade = Math.min(1f, fade + delta * 7f);
         timer -= delta;
-        CatReaction idle = state.advance(delta);
-        if (cat != null && idle != null) {
-            cat.react(idle);
+        CompanionReaction idle = state.advance(delta);
+        if (cat != null && idle instanceof CatReaction reaction) {
+            cat.react(reaction);
+        }
+        if (dog != null && idle instanceof TatoReaction reaction) {
+            dog.react(reaction);
         }
         if (timer <= 0f) {
             change(state.inactive() >= 14f ? (cat == null ? BORED : FOCUSED) : resting);

@@ -161,9 +161,9 @@ public final class TableScreen extends BaseScreen {
                 CharacterEmotion emotion = won
                         ? (character.hasCat() ? CharacterEmotion.HAPPY : CharacterEmotion.CELEBRATING)
                         : (character.hasCat() ? CharacterEmotion.DEFEATED : CharacterEmotion.FRUSTRATED);
-                hud.medallion().react(emotion, session.catRoundReaction());
+                hud.medallion().react(emotion, session.companionRoundReaction());
             }
-            overlay = new ResultReactionOverlay(game, view, character, session.catRoundReaction(),
+            overlay = new ResultReactionOverlay(game, view, character, session.companionRoundReaction(),
                     amount == UiStep.UNKNOWN_PAYOUT ? null : payoutText(outcome, amount),
                     session.state().tokens(), () -> closePresentation(amount, won), () -> goTo(ScreenId.MAP));
             stage.cancelTouchFocus();

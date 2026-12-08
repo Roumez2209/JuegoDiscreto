@@ -75,6 +75,6 @@ public final class TableCharacterPose extends Widget {
                 default -> art.frame(id + "/estirarse", cycle - 7f, .3f, false);
             };
         }
-        return art.idle(character, time);
+        return art.region(id + "/cuerpo");
     }
 }

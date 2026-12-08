@@ -1,6 +1,6 @@
 package com.graphsyndicate.core.session;
 
-import com.graphsyndicate.core.character.CatReaction;
+import com.graphsyndicate.core.character.CompanionReaction;
 import com.graphsyndicate.core.character.CharacterDefinition;
 import com.graphsyndicate.core.character.CharacterSessionState;
 import com.graphsyndicate.domain.table.ActionOption;
@@ -31,7 +31,7 @@ public final class SessionController {
 
     private final GameApi api;
     private final CharacterSessionState presentation;
-    private CatReaction catRoundReaction;
+    private CompanionReaction companionRoundReaction;
     private MoveStatus lastMoveStatus;
     private int acceptedEntryCost;
     private int lastPaidOut = UiStep.UNKNOWN_PAYOUT;
@@ -53,8 +53,8 @@ public final class SessionController {
         return presentation;
     }
 
-    public CatReaction catRoundReaction() {
-        return catRoundReaction;
+    public CompanionReaction companionRoundReaction() {
+        return companionRoundReaction;
     }
 
     // Read-only queries, delegated as they are.
@@ -101,7 +101,7 @@ public final class SessionController {
         MoveResult result = api.moveTo(option.destination());
         lastMoveStatus = result.status();
         if (result.success()) {
-            catRoundReaction = null;
+            companionRoundReaction = null;
             acceptedEntryCost = option.cost();
             lastPaidOut = UiStep.UNKNOWN_PAYOUT;
             return UiStep.openTable(result.message());
@@ -155,7 +155,7 @@ public final class SessionController {
                 if (result.finished()) {
                     lastPaidOut = result.paidOut();
                     if (presentation != null) {
-                        catRoundReaction = presentation.acceptOutcome(result.round().outcome(), result.round().table());
+                        companionRoundReaction = presentation.acceptOutcome(result.round().outcome(), result.round().table());
                     }
                     yield UiStep.finished(result.round(), result.message(), result.paidOut());
                 }

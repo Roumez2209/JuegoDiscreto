@@ -3,6 +3,7 @@ package com.graphsyndicate.core.ui;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -19,14 +20,21 @@ import com.graphsyndicate.core.character.CharacterSessionState;
 public final class CatCompanionActor extends Group {
     private final GraphSyndicateGame game;
     private final CharacterSessionState state;
+    private final boolean preview;
     private final CatInteractionController clicks = new CatInteractionController();
     private final Label title;
+    private final Rectangle petBounds = new Rectangle();
     private CatReaction reaction;
     private float clock;
     private float elapsed;
 
     public CatCompanionActor(GraphSyndicateGame game, CharacterSessionState state) {
+        this(game, state, false);
+    }
+
+    public CatCompanionActor(GraphSyndicateGame game, CharacterSessionState state, boolean preview) {
         this.game = game;
+        this.preview = preview;
         this.state = state;
         setName(state.character().companionName());
         title = UiText.small("Dr. Miau", game.skin());
@@ -100,7 +108,8 @@ public final class CatCompanionActor extends Group {
             batch.setColor(1, 1, 1, alpha);
             float breath = motion && reaction == null && region.equals("gato/reposo-nativo")
                     ? MathUtils.sin(clock * 3f) * 1.4f : 0f;
-            batch.draw(frame, getX(), getY() + jump + breath, getWidth(), getHeight());
+            ArtLayout.fit(frame, getX(), getY(), getWidth(), getHeight(), petBounds);
+            batch.draw(frame, petBounds.x, petBounds.y + jump + breath, petBounds.width, petBounds.height);
             if (reaction == CatReaction.TOUCH_CARD) {
                 batch.draw(game.skin().getRegion("card-back"), getX() + getWidth() * .78f, getY(),
                         getWidth() * .16f, getHeight() * .23f);
@@ -115,17 +124,19 @@ public final class CatCompanionActor extends Group {
 
     private String region() {
         if (reaction != null) {
+            if (preview && reaction == CatReaction.SLEEP) {
+                return "gato/dormir-nativo";
+            }
             if (reaction == CatReaction.PERCH && elapsed > .57f) {
                 return CatReaction.GLASSES.region();
             }
             return reaction.region();
         }
         if (state.sleeping()) {
-            return game.characterArt().region("gato/dormir-nativo") == null
-                    ? CatReaction.SLEEP.region() : "gato/dormir-nativo";
+            return "gato/dormir-nativo";
         }
-        if (!game.ambientMotion()) {
-            return "gato/sentado";
+        if (preview || !game.ambientMotion()) {
+            return "gato/reposo-nativo";
         }
         float cycle = clock % 19f;
         if (cycle > 17f) return "gato/estirar";
@@ -134,7 +145,7 @@ public final class CatCompanionActor extends Group {
         if (cycle > 9f && cycle < 10.5f) return "gato/mirar-izquierda";
         if (cycle > 11f) return "gato/caminar";
         if (cycle > 8f) return "gato/sentado";
-        return game.characterArt().region("gato/reposo-nativo") == null ? "gato/idle" : "gato/reposo-nativo";
+        return "gato/reposo-nativo";
     }
 
     private void drawDanceSparks(Batch batch, float alpha) {

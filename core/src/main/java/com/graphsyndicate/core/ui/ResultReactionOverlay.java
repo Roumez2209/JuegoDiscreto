@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
@@ -15,6 +16,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.audio.AvSettings.Level;
 import com.graphsyndicate.core.character.CatReaction;
+import com.graphsyndicate.core.character.CompanionReaction;
+import com.graphsyndicate.core.character.TatoReaction;
 import com.graphsyndicate.core.character.CharacterDefinition;
 import com.graphsyndicate.core.ui.theme.Styles;
 import com.graphsyndicate.core.ui.theme.Theme;
@@ -31,7 +34,7 @@ public final class ResultReactionOverlay extends Table {
     private float time;
 
     public ResultReactionOverlay(GraphSyndicateGame game, RoundView round, CharacterDefinition profile,
-                                 CatReaction companion, String payout, int balance,
+                                 CompanionReaction companion, String payout, int balance,
                                  Runnable details, Runnable continueToMap) {
         super(game.skin());
         if (round.outcome() != RoundOutcome.WON && round.outcome() != RoundOutcome.LOST) {
@@ -111,11 +114,12 @@ public final class ResultReactionOverlay extends Table {
 
     private final class Performance extends Widget {
         private final CharacterDefinition profile;
-        private final CatReaction companion;
+        private final CompanionReaction companion;
+        private final Rectangle petBounds = new Rectangle();
         private final TableType table;
         private final boolean won;
 
-        private Performance(CharacterDefinition profile, CatReaction companion, TableType table, boolean won) {
+        private Performance(CharacterDefinition profile, CompanionReaction companion, TableType table, boolean won) {
             this.profile = profile;
             this.companion = companion;
             this.table = table;
@@ -157,40 +161,32 @@ public final class ResultReactionOverlay extends Table {
         }
 
         private void drawPet(Batch batch, boolean motion, float alpha) {
-            TextureRegion sprite;
-            float lift = 0f;
-            if (profile.hasCat()) {
-                CatReaction pose = companion == null ? (won ? CatReaction.JUMP : CatReaction.COMFORT) : companion;
-                sprite = game.characterArt().frame(pose.region(), motion ? time : .18f, .15f, false);
-                String nativePose = won && (pose == CatReaction.JUMP || pose == CatReaction.CHASE)
-                        ? "gato/salto-nativo" : !won && pose == CatReaction.WATCH ? "gato/consolar" : null;
-                TextureRegion detailed = nativePose == null ? null : game.characterArt().region(nativePose);
-                if (detailed != null) {
-                    sprite = detailed;
-                } else if (sprite == null) {
-                    sprite = game.characterArt().region(pose.region());
-                }
+            float x = getX() + getWidth() * .52f;
+            float y = getY() + 22;
+            batch.setColor(1, 1, 1, alpha);
+            if (!profile.hasCat()) {
+                TatoReaction pose = companion instanceof TatoReaction reaction ? reaction
+                        : won ? TatoReaction.victory(table) : TatoReaction.WATCH;
+                TatoCompanionActor.drawReaction(game, batch, pose, time, x, y, 218, 218, petBounds);
+                return;
+            }
+            CatReaction pose = companion instanceof CatReaction reaction ? reaction
+                    : won ? CatReaction.JUMP : CatReaction.COMFORT;
+            TextureRegion sprite = game.characterArt().frame(pose.region(), motion ? time : .18f, .15f, false);
+            if (!won && pose == CatReaction.WATCH) {
+                sprite = game.characterArt().region("gato/consolar");
+            } else if (sprite == null) {
+                sprite = game.characterArt().region(pose.region());
+            }
+            if (sprite != null) {
+                float lift = 0f;
                 if (motion && (pose == CatReaction.JUMP || pose == CatReaction.CHASE)) {
                     lift = MathUtils.sin(MathUtils.PI * Math.min(1f, time / .66f)) * 63;
                 } else if (motion && pose == CatReaction.LIFT && time >= .55f && time < 1.12f) {
                     lift = MathUtils.sin(MathUtils.PI * (time - .55f) / .57f) * 120;
                 }
-            } else {
-                String pose = won ? "celebrar" : "pata";
-                if (motion && time < .16f) {
-                    pose = "sentado";
-                }
-                sprite = game.characterArt().region("tato/" + pose);
-                if (won && motion) {
-                    lift = MathUtils.sin(MathUtils.PI * Math.min(1f, time / .62f)) * 39;
-                }
-            }
-            if (sprite != null) {
-                float size = profile.hasCat() ? 191 : 218;
-                float x = getX() + getWidth() * .52f;
-                batch.setColor(1, 1, 1, alpha);
-                batch.draw(sprite, profile.hasCat() ? x : x + size, getY() + 22 + lift,
-                        profile.hasCat() ? size : -size, size);
+                ArtLayout.fit(sprite, x, y, 191, 191, petBounds);
+                batch.draw(sprite, petBounds.x, petBounds.y + lift, petBounds.width, petBounds.height);
             }
         }
 

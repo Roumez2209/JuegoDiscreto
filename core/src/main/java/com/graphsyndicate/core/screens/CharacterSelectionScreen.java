@@ -7,6 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.character.CatReaction;
+import com.graphsyndicate.core.character.TatoReaction;
 import com.graphsyndicate.core.character.CharacterCatalog;
 import com.graphsyndicate.core.character.CharacterSessionState;
 import com.graphsyndicate.core.ui.CatCompanionActor;
@@ -43,7 +44,7 @@ public final class CharacterSelectionScreen extends BaseScreen {
         composition.addActor(preview);
 
         previewState = new CharacterSessionState(CharacterCatalog.ALL.get(1));
-        cat = new CatCompanionActor(game, previewState);
+        cat = new CatCompanionActor(game, previewState, true);
         cat.setBounds(931, 35, 194, 194);
         composition.addActor(cat);
         trackCharacterActivity(previewState);
@@ -136,18 +137,21 @@ public final class CharacterSelectionScreen extends BaseScreen {
                 previewState.wake();
                 cat.react(CatReaction.JUMP);
             } else {
-                dogState.activity();
-                dog.react("asomar");
+                dogState.wake();
+                dog.react(TatoReaction.CARDS);
             }
         }
     }
 
     @Override
     public void render(float delta) {
+        float elapsed = Math.min(delta, 1f / 30f);
         if (selected.hasCat()) {
-            cat.react(previewState.advance(Math.min(delta, 1f / 30f)));
-        } else {
-            dogState.advance(Math.min(delta, 1f / 30f));
+            if (previewState.advance(elapsed) == CatReaction.SLEEP) {
+                cat.react(CatReaction.SLEEP);
+            }
+        } else if (dogState.advance(elapsed) instanceof TatoReaction reaction) {
+            dog.react(reaction);
         }
         super.render(delta);
     }

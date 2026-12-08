@@ -18,7 +18,7 @@ La taquilla conserva una escena diseñada a 16:9, con la arquitectura, las puert
 
 ## Arte y filtrado
 
-El atlas `nativo.atlas` aporta fondos, capas de taquilla, cuerpos, selecciones, victorias, derrotas, retratos y mascotas regenerados con ImageGen a partir del arte aprobado. Se dividieron las animaciones principales en hojas de cuatro fotogramas. El atlas anterior sigue disponible para las poses secundarias y los secretos existentes. El nuevo recorte conserva la proporción y nunca amplía píxeles de origen durante el empaquetado. Las páginas conservan cuatro píxeles de extrusión por borde.
+El atlas `nativo.atlas` aporta fondos, capas de taquilla, cuerpos, selecciones, victorias, derrotas, retratos y mascotas regenerados con ImageGen a partir del arte aprobado. Se dividieron las animaciones principales en hojas de cuatro fotogramas. `personajes.atlas` conserva las poses secundarias, los secretos y la decoración que siguen en uso. Sus regiones son distintas de las de `nativo.atlas`. El nuevo recorte conserva la proporción y nunca amplía píxeles de origen durante el empaquetado. Las páginas conservan cuatro píxeles de extrusión por borde.
 
 Los sprites mantienen Nearest. Los fondos nuevos usan mipmaps y filtrado lineal para evitar parpadeo al reducirlos. La máscara circular del medallón sigue recortando el retrato en el shader. El resultado a pantalla completa mantiene su fondo de iluminación renderizado directamente a la resolución del framebuffer.
 

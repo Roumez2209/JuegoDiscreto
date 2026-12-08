@@ -29,14 +29,17 @@ public final class CharacterSessionState {
         approached = false;
     }
 
-    public CatReaction advance(float delta) {
+    public CompanionReaction advance(float delta) {
         inactive += delta;
-        if (!character.hasCat() || sleeping) {
+        if (sleeping) {
             return null;
         }
         if (inactive >= 30f) {
             sleeping = true;
-            return CatReaction.SLEEP;
+            return character.hasCat() ? CatReaction.SLEEP : TatoReaction.SLEEP;
+        }
+        if (!character.hasCat()) {
+            return null;
         }
         if (inactive >= 21f && !soughtAttention) {
             soughtAttention = true;
@@ -59,17 +62,21 @@ public final class CharacterSessionState {
         activity();
     }
 
-    public CatReaction acceptOutcome(RoundOutcome outcome, TableType table) {
-        if (!character.hasCat()) {
-            return null;
-        }
+    public CompanionReaction acceptOutcome(RoundOutcome outcome, TableType table) {
         if (outcome == RoundOutcome.LOST) {
-            return ++consecutiveLosses == 3 ? CatReaction.COMFORT : CatReaction.WATCH;
+            boolean comfort = ++consecutiveLosses == 3;
+            if (character.hasCat()) {
+                return comfort ? CatReaction.COMFORT : CatReaction.WATCH;
+            }
+            return comfort ? TatoReaction.COMFORT : TatoReaction.WATCH;
         }
         if (outcome != RoundOutcome.PENDING) {
             consecutiveLosses = 0;
         }
         if (outcome == RoundOutcome.WON) {
+            if (!character.hasCat()) {
+                return TatoReaction.victory(table);
+            }
             if (++wins % 3 == 0) {
                 return CatReaction.DUMBBELL;
             }

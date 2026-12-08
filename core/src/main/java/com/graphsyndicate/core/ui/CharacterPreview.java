@@ -56,7 +56,9 @@ public final class CharacterPreview extends Widget {
         float base = getY() + 42;
         float height = (getHeight() - 72) * (.96f + .04f * progress);
         String id = character.id();
-        TextureRegion sprite = motion ? animatedFrame(id) : game.characterArt().region(id + "/cuerpo");
+        TextureRegion sprite = motion && reveal < REVEAL_SECONDS
+                ? game.characterArt().cinematicFrame(id + "/seleccion", reveal / REVEAL_SECONDS)
+                : game.characterArt().region(id + "/cuerpo");
         float idle = motion ? MathUtils.sin(time * 2f) * 4f : 0f;
         float haloY = getY() + getHeight() * .53f;
 
@@ -80,15 +82,4 @@ public final class CharacterPreview extends Widget {
         batch.setPackedColor(previous);
     }
 
-    private TextureRegion animatedFrame(String id) {
-        if (reveal < REVEAL_SECONDS) {
-            return game.characterArt().cinematicFrame(id + "/seleccion", reveal / REVEAL_SECONDS);
-        }
-        float cycle = time % 16f;
-        String pose = character.hasCat() ? "gafas" : "cruzar-brazos";
-        if (cycle >= 13f) {
-            return game.characterArt().frame(id + "/" + pose, cycle - 13f, .25f, false);
-        }
-        return game.characterArt().idle(character, time);
-    }
 }
