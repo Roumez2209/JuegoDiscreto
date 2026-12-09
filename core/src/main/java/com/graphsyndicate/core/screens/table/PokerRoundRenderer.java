@@ -7,7 +7,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.UiText;
-import com.graphsyndicate.core.ui.theme.Styles;
 import com.graphsyndicate.domain.games.poker.PokerAction;
 import com.graphsyndicate.domain.table.*;
 
@@ -163,7 +162,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
             else strip.add(seat).padRight(10);
             for (int i = 0; i < 3; i++) {
                 Table slot = new Table();
-                if (community) slot.setBackground(skin.getDrawable(Styles.BADGE));
+                // An unpublished slot leaves the felt visible. Only a published card gets an actor.
                 slot.pad(3);
                 String value = card(view, zone, i);
                 if (value != null) slot.add(new PokerCardActor(value, skin)).grow();

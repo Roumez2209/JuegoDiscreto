@@ -18,6 +18,11 @@ public final class PokerSceneChecks {
             ViewItem hidden = new ViewItem("house.card.0", "Casa", "HIDDEN", ViewKind.CARD);
             RoundView open = new RoundView(TableType.POKER, "Póker", "", false, RoundOutcome.PENDING,
                     List.of(hidden), List.of(fold));
+            RoundView initialDeal = new RoundView(TableType.POKER, "Póker", "", false, RoundOutcome.PENDING,
+                    List.of(hidden, new ViewItem("community.card.0", "", "QD", ViewKind.CARD),
+                            new ViewItem("community.card.1", "", "9C", ViewKind.CARD)), List.of(fold));
+            var initialBoard = new PokerRoundRenderer(() -> motion).render(initialDeal, skin, ignored -> {});
+            if (countFaces(initialBoard) != 2) throw new AssertionError("Both public cards must be face up");
             AtomicInteger calls = new AtomicInteger();
             var board = new PokerRoundRenderer(() -> motion).render(open, skin, choice -> {
                 if (choice != fold) throw new AssertionError("Option was replaced");
