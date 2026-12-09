@@ -1,5 +1,8 @@
 package com.graphsyndicate.core.screens.table;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.graphsyndicate.core.ui.CasinoButton;
@@ -48,9 +51,20 @@ public final class PokerRoundRenderer implements RoundRenderer {
         Board(RoundView view, Skin skin, Consumer<ActionOption> onAction, boolean motion) {
             this.motion = motion;
             this.skin = skin;
-            zone(view, "house", "Casa");
-            zone(view, "community", "Comunitarias");
-            zone(view, "player", "Tu mano");
+            Table felt = new Table();
+            // The shared skin owns the rail artwork for the lifetime of the game.
+            if (!skin.has("poker-table", Texture.class)) {
+                skin.add("poker-table", new Texture(Gdx.files.internal("casino/poker/table.png")));
+            }
+            var rail = new com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable(skin.getRegion("poker-table"));
+            rail.setMinWidth(0);
+            rail.setMinHeight(0);
+            felt.setBackground(rail);
+            felt.pad(0);
+            add(felt).minWidth(view.finished() ? 310 : 480).growX().row();
+            zone(felt, view, "house", "Casa");
+            zone(felt, view, "community", "Comunitarias");
+            zone(felt, view, "player", "Tu mano");
             for (ViewItem item : view.items()) {
                 if (item.kind() != ViewKind.CARD) {
                     add(UiText.wrap(UiText.body(item.label() + ": " + item.value(), skin))).growX().row();
@@ -134,26 +148,38 @@ public final class PokerRoundRenderer implements RoundRenderer {
             } else completed.run();
         }
 
-        private void zone(RoundView view, String zone, String title) {
+        private void zone(Table felt, RoundView view, String zone, String title) {
             Table strip = new Table();
             Table seat = new Table();
-            if (zone.equals("house")) {
-                var portrait = new com.badlogic.gdx.scenes.scene2d.ui.Image(skin.getRegion("dealer-poker"));
+            boolean community = zone.equals("community");
+            boolean house = zone.equals("house");
+            if (house) {
+                Image portrait = new Image(skin.getRegion("dealer-poker"));
                 portrait.setScaling(com.badlogic.gdx.utils.Scaling.fit);
-                seat.add(portrait).size(64, 48).left().row();
+                seat.add(portrait).size(52, 38).padRight(4);
             }
-            seat.add(UiText.accent(title, skin)).left();
-            strip.add(seat).width(view.finished() ? 140 : 175).left();
+            seat.add(UiText.accent(title, skin));
+            if (community) felt.add(seat).padTop(4).row();
+            else strip.add(seat).padRight(10);
             for (int i = 0; i < 3; i++) {
                 Table slot = new Table();
-                slot.setBackground(skin.getDrawable(Styles.BADGE));
+                if (community) slot.setBackground(skin.getDrawable(Styles.BADGE));
                 slot.pad(3);
                 String value = card(view, zone, i);
                 if (value != null) slot.add(new PokerCardActor(value, skin)).grow();
                 slots.add(new Slot(zone, i, slot, value));
-                strip.add(slot).size(view.finished() ? 62 : 80, view.finished() ? 74 : 96).pad(3);
+                float width = view.finished() ? 54 : 64;
+                var cell = strip.add(slot).size(width, view.finished() ? 70 : 83);
+                if (community) cell.pad(2);
+                else {
+                    // Fan the private cards at each seat while keeping their corner ranks visible.
+                    if (i > 0) cell.padLeft(-width * .27f);
+                    slot.setTransform(true);
+                    slot.setOrigin(width / 2, 5);
+                    slot.setRotation(7 - i * 7);
+                }
             }
-            add(strip).pad(1).row();
+            felt.add(strip).padTop(house ? 4 : 0).padBottom(community ? 5 : 2).row();
         }
     }
 
