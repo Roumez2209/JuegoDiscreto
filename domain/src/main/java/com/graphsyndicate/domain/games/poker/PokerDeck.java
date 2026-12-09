@@ -22,5 +22,13 @@ public class PokerDeck {
     public int remaining() {
         return deckCards.size();
     }
+    public PokerCard draw(){
+        if(deckCards.isEmpty()){
+            throw new IllegalStateException("The deck is Empty");
+            //We cant work with an empty deck
+        }
+        int index = random.nextInt(deckCards.size());
+        return deckCards.remove(index); //we return the card we just have deleted
+    }
 
 }
