@@ -28,10 +28,11 @@ public class MessageBanner extends Container<Label> {
     private static final float VISIBLE_SECONDS = 5f;
 
     public MessageBanner(Skin skin) {
-        super(new Label("", skin, Styles.LABEL_TINTABLE));
+        super(new Label("", skin, Styles.LABEL_SMALL));
         getActor().setAlignment(Align.center);
         getActor().setWrap(true);
         setBackground(skin.getDrawable(Styles.PANEL_DARK));
+        pad(4, 12, 4, 12);
         fillX();
         getColor().a = 0f;
     }

@@ -3,6 +3,7 @@ package com.graphsyndicate.core.screens.table;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.navigation.ScreenId;
@@ -10,8 +11,11 @@ import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.character.CatReaction;
 import com.graphsyndicate.core.character.CharacterEmotion;
 import com.graphsyndicate.core.ui.ResultReactionOverlay;
+import com.graphsyndicate.core.ui.ReplayControl;
 import com.graphsyndicate.core.ui.TableCharacterPose;
 import com.graphsyndicate.core.screens.BaseScreen;
+import com.graphsyndicate.core.screens.MapTravel;
+import com.graphsyndicate.core.screens.TicketScreen;
 import com.graphsyndicate.core.session.SessionController;
 import com.graphsyndicate.core.session.UiStep;
 import com.graphsyndicate.core.ui.CasinoButton;
@@ -26,10 +30,14 @@ import com.graphsyndicate.core.ui.Panel;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.core.ui.theme.Theme;
 import com.graphsyndicate.domain.RoundPhase;
+import com.graphsyndicate.domain.MoveStatus;
+import com.graphsyndicate.domain.map.Vertex;
 import com.graphsyndicate.domain.table.ActionOption;
 import com.graphsyndicate.domain.table.RoundView;
 import com.graphsyndicate.domain.table.RoundOutcome;
 import com.graphsyndicate.domain.table.TableType;
+
+import java.util.UUID;
 
 
 /**
@@ -49,29 +57,57 @@ public final class TableScreen extends BaseScreen {
     private final Cell<?> medallionCell;
     private final Cell<?> reactionCell;
     private boolean revealing;
+    private final MapTravel replay = new MapTravel();
+    private ReplayControl tableReplay;
+    private ReplayControl overlayReplay;
+    private RouletteRoundRenderer.Presentation roulette;
+    private final RouletteHistoryWidget history;
     private final Table roundBody = new Table();
 
     public TableScreen(GraphSyndicateGame game) {
         super(game);
         session = game.session();
+        boolean rouletteTable = session != null && session.state().currentVertex() == Vertex.ROULETTE;
+        if (rouletteTable) {
+            root.padTop(13).padBottom(12);
+            background.frontPalette("153e33", "ae7843");
+        }
 
         nav = new NavigationBar("Mesa", skin);
-        nav.addButton("Mapa", CasinoButton.Variant.SECONDARY, () -> goTo(ScreenId.MAP));
-        nav.addButton("Abandonar partida", CasinoButton.Variant.DANGER, this::confirmAbandon);
-        hud = new Hud(game);
+        nav.addButton("Mapa", CasinoButton.Variant.SECONDARY, () -> {
+            if (!revealing && !replay.locked()) goTo(ScreenId.MAP);
+        });
+        nav.addButton("Abandonar partida", CasinoButton.Variant.DANGER, () -> {
+            if (!revealing && !replay.locked()) confirmAbandon();
+        });
+        hud = new Hud(game, rouletteTable);
+        history = rouletteTable ? new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()) : null;
         var presentation = session == null ? null : session.presentation();
         trackCharacterActivity(presentation);
-        tablePose = presentation != null ? new TableCharacterPose(game, presentation) : null;
+        tablePose = presentation != null && !rouletteTable ? new TableCharacterPose(game, presentation) : null;
         banner = new MessageBanner(skin);
 
         boolean characterStage = presentation != null && game.characterArt().available();
         Panel panel = new FeltPanel(skin, !characterStage);
+        if (rouletteTable) panel.pad(9, 16, 9, 16);
         panel.top();
         roundMessage = UiText.wrap(UiText.body("", skin));
-        panel.add(roundMessage).growX().left().pad(2, 49, 0, 49).row();
+        if (!rouletteTable) panel.add(roundMessage).growX().left().pad(2, 49, 0, 49).row();
         Table content = new Table();
         content.add(roundBody).grow();
-        if (presentation != null) {
+        if (rouletteTable) {
+            reactionCell = null;
+            Panel footer = new Panel(skin, Panel.Look.DARK);
+            footer.pad(5, 9, 5, 14);
+            medallionCell = presentation == null ? null : footer.add(hud.medallion()).size(338, 157).padRight(20);
+            Table status = new Table();
+            status.add(UiText.muted("Estado de la ronda", skin)).left().row();
+            status.add(new Stack(roundMessage, banner)).growX().height(56);
+            footer.add(status).growX().minWidth(160).left();
+            footer.add(history).width(450).padLeft(12);
+            panel.add(content).grow().row();
+            panel.add(footer).growX().padTop(8);
+        } else if (presentation != null) {
             Table side = new Panel(skin, Panel.Look.DARK);
             side.pad(6);
             reactionCell = characterStage ? side.add(tablePose).size(174, 205) : null;
@@ -84,17 +120,17 @@ public final class TableScreen extends BaseScreen {
             medallionCell = null;
             reactionCell = null;
         }
-        panel.add(content).grow().padTop(Theme.PAD_M);
+        if (!rouletteTable) panel.add(content).grow().padTop(Theme.PAD_M);
 
         root.add(nav).growX().row();
         root.add(hud).growX().padTop(Theme.PAD_S).row();
-        root.add(banner).growX().minHeight(40).padTop(Theme.PAD_S).row();
+        if (!rouletteTable) root.add(banner).growX().minHeight(40).padTop(Theme.PAD_S).row();
         root.add(panel).grow().padTop(Theme.PAD_S);
     }
 
     @Override
     protected void layout(boolean tall) {
-        if (medallionCell != null) {
+        if (medallionCell != null && tablePose != null) {
             medallionCell.height(tall ? Theme.MEDALLION_TALL_HEIGHT : Theme.MEDALLION_HEIGHT);
             if (reactionCell != null) {
                 reactionCell.height(tall ? 242 : 205);
@@ -121,70 +157,121 @@ public final class TableScreen extends BaseScreen {
         if (revealing || game.navigator().hasPending()) {
             return;
         }
+        if (roulette != null) revealing = true;
         UiStep step = session.act(option);
         if (step.kind() != UiStep.Kind.ROUND_FINISHED) {
+            revealing = false;
+            if (roulette != null && step.kind() == UiStep.Kind.STAY) roulette.reject();
             apply(step);
             return;
         }
 
-        boolean roulette = step.round().table() == TableType.ROULETTE;
-        if (roulette) {
-            game.audio().play(Cue.CHIP_SELECT);
-            game.audio().play(Cue.BET_COMMIT);
-        }
-        if (roulette && game.ambientMotion()) {
-            revealing = true;
-            hud.medallion().react(CharacterEmotion.NERVOUS, CatReaction.TRACK_BALL);
-            roundBody.clearChildren();
-            roundBody.add(new RouletteReveal(skin, game.audio(), () -> showResolvedAction(step))).size(265);
-        } else {
-            if (roulette) {
-                game.audio().play(Cue.WHEEL_RESULT);
+        if (roulette != null) {
+            var winner = RouletteRoundRenderer.winningNumber(step.round());
+            if (winner.isPresent()) {
+                game.audio().play(Cue.BET_COMMIT);
+                hud.medallion().react(CharacterEmotion.NERVOUS, CatReaction.TRACK_BALL);
+                roundMessage.setText("Giro en curso");
+                boolean recorded = game.rouletteHistory().record(UUID.randomUUID(), step);
+                roulette.spinTo(winner.getAsInt(), game.ambientMotion(), () -> {
+                    if (recorded) history.reveal(game.rouletteHistory().numbers(), game.ambientMotion());
+                    showResolvedAction(step);
+                });
+                return;
             }
-            showResolvedAction(step);
+            revealing = false;
+            apply(step);
+            banner.show("La rueda no recibió un número válido. Consulta el resultado de la mesa.",
+                    MessageBanner.Tone.ERROR);
+            return;
         }
+        showResolvedAction(step);
     }
 
     private void showResolvedAction(UiStep step) {
         revealing = false;
         apply(step);
-        respondToResult(step.round(), step.paidOut());
+        RoundOutcome outcome = step.round().outcome();
+        if (outcome == RoundOutcome.WON || outcome == RoundOutcome.LOST) {
+            boolean won = outcome == RoundOutcome.WON;
+            reactToResult(won);
+            if (roulette == null) {
+                showResultOverlay(step.round(), step.paidOut(), won);
+            } else {
+                // Leave the winning pocket and the official balance visible before the overlay.
+                roundBody.addAction(Actions.sequence(Actions.delay(game.ambientMotion() ? 1.6f : .65f),
+                        Actions.run(() -> {
+                            if (!game.navigator().hasPending()) showResultOverlay(step.round(), step.paidOut(), won);
+                        })));
+            }
+        } else if (step.paidOut() > 0 && outcome != RoundOutcome.PENDING) {
+            game.audio().play(Cue.REFUND);
+            showPayout(step.paidOut(), false);
+        }
     }
 
-    private void respondToResult(RoundView view, int amount) {
-        RoundOutcome outcome = view.outcome();
-        boolean won = outcome == RoundOutcome.WON;
-        if (won || outcome == RoundOutcome.LOST) {
-            game.audio().play(won ? Cue.PROFILE_WIN : Cue.PROFILE_LOSS, 1f, 0f);
-            var character = session.character();
-            if (character != null) {
-                CharacterEmotion emotion = won
-                        ? (character.hasCat() ? CharacterEmotion.HAPPY : CharacterEmotion.CELEBRATING)
-                        : (character.hasCat() ? CharacterEmotion.DEFEATED : CharacterEmotion.FRUSTRATED);
-                hud.medallion().react(emotion, session.companionRoundReaction());
-            }
-            overlay = new ResultReactionOverlay(game, view, character, session.companionRoundReaction(),
-                    amount == UiStep.UNKNOWN_PAYOUT ? null : payoutText(outcome, amount),
-                    session.state().tokens(), () -> closePresentation(amount, won), () -> goTo(ScreenId.MAP));
-            stage.cancelTouchFocus();
-            stage.addActor(overlay);
-            stage.setKeyboardFocus(overlay);
-            stage.setScrollFocus(overlay);
-            return;
+    private void reactToResult(boolean won) {
+        game.audio().play(won ? Cue.PROFILE_WIN : Cue.PROFILE_LOSS, 1f, 0f);
+        var character = session.character();
+        if (character != null) {
+            CharacterEmotion emotion = won
+                    ? (character.hasCat() ? CharacterEmotion.HAPPY : CharacterEmotion.CELEBRATING)
+                    : (character.hasCat() ? CharacterEmotion.DEFEATED : CharacterEmotion.FRUSTRATED);
+            hud.medallion().react(emotion, session.companionRoundReaction());
         }
-        if (amount > 0 && outcome != RoundOutcome.PENDING) {
-            game.audio().play(Cue.REFUND);
-            showPayout(amount, false);
-        }
+    }
+
+    private void showResultOverlay(RoundView view, int amount, boolean won) {
+        String payout = amount == UiStep.UNKNOWN_PAYOUT ? null : roulette != null
+                ? "Premio bruto: " + amount + " fichas" : payoutText(view.outcome(), amount);
+        overlayReplay = roulette == null ? null : new ReplayControl(skin, this::playAgain);
+        refreshReplay(null);
+        overlay = new ResultReactionOverlay(game, view, session.character(), session.companionRoundReaction(),
+                payout, session.state().tokens(), () -> closePresentation(amount, won), () -> {
+                    if (!replay.locked()) goTo(ScreenId.MAP);
+                },
+                overlayReplay, roulette == null ? null : new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()));
+        stage.cancelTouchFocus();
+        stage.addActor(overlay);
+        stage.setKeyboardFocus(overlay);
+        stage.setScrollFocus(overlay);
     }
 
     private void closePresentation(int amount, boolean won) {
         if (overlay != null) {
+            if (replay.locked() || game.navigator().hasPending()) return;
+            stage.unfocus(overlay);
             overlay.remove();
             overlay = null;
+            overlayReplay = null;
             hud.medallion().finishReaction();
             showPayout(amount, won);
         }
+    }
+
+    private void playAgain() {
+        if (revealing || replay.locked() || game.navigator().hasPending()) return;
+        var option = MapTravel.repeatOption(session);
+        if (option == null || !option.enabled()) {
+            refreshReplay(null);
+            return;
+        }
+        MoveStatus status = replay.request(session, option);
+        if (status != MoveStatus.SUCCESS) {
+            refreshReplay(status);
+            game.audio().play(Cue.ERROR);
+            return;
+        }
+        var arrival = replay.finish();
+        refreshReplay(null);
+        game.openAcceptedTable(new TicketScreen.Admission(arrival.confirmed().currentVertex(),
+                arrival.charged(), arrival.before().tokens(), arrival.confirmed().tokens()));
+    }
+
+    private void refreshReplay(MoveStatus failure) {
+        var option = MapTravel.repeatOption(session);
+        if (tableReplay != null) tableReplay.update(option, failure, replay.locked());
+        if (overlayReplay != null) overlayReplay.update(option, failure, replay.locked());
     }
 
     private void showPayout(int amount, boolean won) {
@@ -231,11 +318,12 @@ public final class TableScreen extends BaseScreen {
                 // Not produced while a table is shown.
             }
         }
-        hud.update(session.state(), session.roundPhase());
+        hud.update(session.state(), session.roundPhase(), roulette == null || step.kind() != UiStep.Kind.ROUND_FINISHED);
+        hud.updateStatus(session.gameStatus());
     }
 
     private void showRound(RoundView view, int paidOut) {
-        nav.setTitle(view.title());
+        nav.setTitle(view.table() == TableType.ROULETTE ? "Ruleta" : view.title());
         if (tablePose != null) {
             tablePose.watch(view.table());
         }
@@ -244,7 +332,7 @@ public final class TableScreen extends BaseScreen {
         } else {
             boolean humo = session.character() != null && session.character().hasCat();
             hud.medallion().rest(switch (view.table()) {
-                case ROULETTE -> humo ? CharacterEmotion.FOCUSED : CharacterEmotion.NERVOUS;
+                case ROULETTE -> humo ? CharacterEmotion.THOUGHTFUL : CharacterEmotion.FOCUSED;
                 case POKER -> humo ? CharacterEmotion.THOUGHTFUL : CharacterEmotion.CONFIDENT;
                 case BLACKJACK -> CharacterEmotion.FOCUSED;
                 case ORACLE -> CharacterEmotion.THOUGHTFUL;
@@ -252,12 +340,25 @@ public final class TableScreen extends BaseScreen {
             });
         }
         nav.setIcon(new TableIcon(view.table(), skin));
-        roundMessage.setText(view.message());
-        roundBody.clearChildren();
         RoundRenderer renderer = game.roundRenderers().forTable(view.table());
-        roundBody.add(renderer.render(view, skin, this::onAction)).grow().row();
-        if (view.finished()) {
-            roundBody.add(resultPanel(view, paidOut)).padTop(Theme.PAD_M);
+        if (roulette == null || !view.finished() || RouletteRoundRenderer.winningNumber(view).isEmpty()) {
+            roundBody.clearChildren();
+            var board = renderer.render(view, skin, this::onAction);
+            roulette = board instanceof RouletteRoundRenderer.Presentation specialized ? specialized : null;
+            roundBody.add(board).grow().row();
+        }
+        if (roulette != null) {
+            roundMessage.setText(view.finished() ? "Resultado confirmado" : "Elige una apuesta y confirma el giro");
+            if (view.finished()) {
+                tableReplay = new ReplayControl(skin, this::playAgain);
+                refreshReplay(null);
+                roulette.showResult(view, paidOut, session.state().tokens(), () -> {
+                    if (!replay.locked()) goTo(ScreenId.MAP);
+                }, tableReplay);
+            }
+        } else {
+            roundMessage.setText(view.message());
+            if (view.finished()) roundBody.add(resultPanel(view, paidOut)).padTop(Theme.PAD_M);
         }
     }
 

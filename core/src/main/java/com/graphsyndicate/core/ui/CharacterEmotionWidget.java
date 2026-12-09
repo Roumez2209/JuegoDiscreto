@@ -42,7 +42,10 @@ public final class CharacterEmotionWidget extends Group {
     private final Group companionSlot;
     private final Label name;
     private final Label companionName;
-    private static final float FOOTER = 29f;
+    private static final float NAME_BOTTOM_INSET = 9f;
+    private static final float NAME_DIVIDER_GAP = 4f;
+    private final float nameHeight;
+    private final float footerHeight;
     private final Mount mount;
     private final Color trim;
     private final TextureRegion pixel;
@@ -91,6 +94,8 @@ public final class CharacterEmotionWidget extends Group {
         companionName = UiText.small(state == null ? "" : state.character().companionName(), game.skin());
         name.setAlignment(Align.center);
         companionName.setAlignment(Align.center);
+        nameHeight = Math.max(lineHeight(name), lineHeight(companionName));
+        footerHeight = NAME_BOTTOM_INSET + nameHeight + NAME_DIVIDER_GAP;
         name.setTouchable(Touchable.disabled);
         companionName.setTouchable(Touchable.disabled);
         addActor(name);
@@ -150,13 +155,18 @@ public final class CharacterEmotionWidget extends Group {
         }
     }
 
+    private static float lineHeight(Label label) {
+        var font = label.getStyle().font;
+        return Math.max(label.getPrefHeight(), font.getLineHeight() + Math.abs(font.getDescent()));
+    }
+
     @Override
     protected void sizeChanged() {
         float portrait = portraitSize();
         float available = Math.max(0f, getWidth() - portrait - 22f);
-        float height = Math.max(0f, getHeight() - FOOTER - 7f);
-        companionSlot.setBounds(portrait + 16f, FOOTER + 2f, available, height);
-        float pet = Math.min(available, height - 12f);
+        float height = Math.max(0f, getHeight() - footerHeight - 7f);
+        companionSlot.setBounds(portrait + 16f, footerHeight + 2f, available, height);
+        float pet = Math.min(available, Math.max(0f, height - 12f));
         float petX = (available - pet) / 2f;
         if (cat != null) {
             cat.setBounds(petX, 1, pet, pet);
@@ -164,12 +174,13 @@ public final class CharacterEmotionWidget extends Group {
         if (dog != null) {
             dog.setBounds(petX, 1, pet, pet);
         }
-        name.setBounds(8, 4, portrait, FOOTER - 8);
-        companionName.setBounds(portrait + 14, 4, available - 4, FOOTER - 8);
+        float nameWidth = Math.min(portrait + 12, Math.max(portrait, name.getPrefWidth()));
+        name.setBounds(8 + (portrait - nameWidth) / 2, NAME_BOTTOM_INSET, nameWidth, nameHeight);
+        companionName.setBounds(companionSlot.getX(), NAME_BOTTOM_INSET, available, nameHeight);
     }
 
     private float portraitSize() {
-        return Math.max(0f, Math.min(getHeight() - FOOTER - 10f, getWidth() * .59f));
+        return Math.max(0f, Math.min(getHeight() - footerHeight - 10f, getWidth() * .59f));
     }
 
     @Override
@@ -184,7 +195,7 @@ public final class CharacterEmotionWidget extends Group {
             pointer.set(Gdx.input.getX(), Gdx.input.getY());
             screenToLocalCoordinates(pointer);
             float radius = portraitSize();
-            pointer.sub(radius * .5f + 8f, radius * .5f + FOOTER);
+            pointer.sub(radius * .5f + 8f, radius * .5f + footerHeight);
             float range = 1f - MathUtils.clamp(pointer.len() / (radius * 4), 0f, 1f);
             pointer.limit(1f).scl(range);
             gaze.lerp(pointer, Math.min(1f, delta * 6f));
@@ -216,7 +227,7 @@ public final class CharacterEmotionWidget extends Group {
         alpha *= getColor().a;
         float size = portraitSize();
         float x = getX() + 8;
-        float y = getY() + FOOTER + 4;
+        float y = getY() + footerHeight + 4;
         if (size <= 0f) {
             return;
         }
@@ -258,9 +269,9 @@ public final class CharacterEmotionWidget extends Group {
         batch.setColor(light.r, light.g, light.b, alpha * (.48f + kick * .38f));
         batch.draw(pixel, left + 9, bottom + 3, width - 18, 2);
         batch.setColor(.035f, .035f, .045f, .85f * alpha);
-        batch.draw(pixel, left + size + 12, bottom + FOOTER - 6, width - size - 20, 7);
+        batch.draw(pixel, left + size + 12, bottom + footerHeight - 6, width - size - 20, 7);
         batch.setColor(light.r, light.g, light.b, .56f * alpha);
-        batch.draw(pixel, left + 10, bottom + FOOTER, width - 20, 1);
+        batch.draw(pixel, left + 10, bottom + footerHeight, width - 20, 1);
         batch.setPackedColor(color);
     }
 

@@ -10,7 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.graphsyndicate.core.ui.theme.Theme;
 
 /** Modal confirmation. Runs {@code onConfirm} only if the player accepts (button or Enter). */
-public class ConfirmDialog extends Dialog {
+public class ConfirmDialog extends ViewportDialog {
 
     private final Runnable onConfirm;
     private final CasinoButton.Feedback feedback;

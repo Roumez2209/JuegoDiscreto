@@ -3,10 +3,12 @@ package com.graphsyndicate.core.ui;
 import com.badlogic.gdx.math.Vector2;
 import java.util.function.Consumer;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.graphsyndicate.core.ui.theme.Theme;
 import com.graphsyndicate.domain.GameState;
+import com.graphsyndicate.domain.GameStatus;
 import com.graphsyndicate.domain.MoveOption;
 import com.graphsyndicate.domain.MoveStatus;
 import com.graphsyndicate.domain.RoundPhase;
@@ -14,7 +16,9 @@ import com.graphsyndicate.domain.RoundPhase;
 /** Compact readout shared by the map and every table. */
 public class Hud extends Panel {
 
+    private final Label location;
     private final Label phase;
+    private final Label status;
     private final Label completed;
     private final Label oracle;
     private final TokenIndicator tokens;
@@ -23,23 +27,41 @@ public class Hud extends Panel {
     private Integer shownBalance;
 
     public Hud(GraphSyndicateGame game) {
+        this(game, false);
+    }
+
+    public Hud(GraphSyndicateGame game, boolean map) {
         super(game.skin(), Look.DARK);
         Skin skin = game.skin();
         var presentation = game.session() == null ? null : game.session().presentation();
         medallion = new CharacterEmotionWidget(game, presentation, CharacterEmotionWidget.Mount.HUD);
-        phase = UiText.accent("", skin);
+        location = map ? UiText.heading("", skin) : null;
+        phase = map ? UiText.small("", skin) : UiText.accent("", skin);
+        status = UiText.small("", skin);
         completed = UiText.muted("", skin);
         oracle = UiText.muted("", skin);
         tokens = new TokenIndicator(skin);
         streak = new StreakIndicator(skin);
-        pad(7, Theme.PAD_M, 7, Theme.PAD_M);
-        add(phase).left().padRight(Theme.PAD_L);
-        add(completed).expandX().left();
-        add(oracle).padRight(Theme.PAD_L);
+        pad(4, Theme.PAD_M, 4, Theme.PAD_M);
+        if (map) {
+            Table session = new Table();
+            session.add(status).left().row();
+            session.add(phase).left();
+            add(location).left().padRight(Theme.PAD_L);
+            add(session).left().padRight(Theme.PAD_L);
+        } else {
+            add(phase).left().padRight(Theme.PAD_L);
+        }
+        Table progress = new Table();
+        progress.add(completed).left().row();
+        progress.add(oracle).left();
+        add(progress).expandX().left().padRight(Theme.PAD_M);
         Panel account = new Panel(skin, Look.DEFAULT);
-        account.pad(1, 4, 1, Theme.PAD_M);
-        account.add(tokens).padRight(Theme.PAD_M);
-        account.add(streak);
+        // The textured face has a three-unit border and a five-unit drop shadow.
+        // Reserve insets independently of the text width and keep both rows centered in the face.
+        account.pad(6, 12, 11, 12);
+        account.add(tokens).center().padRight(Theme.PAD_M);
+        account.add(streak).center();
         add(account);
     }
 
@@ -61,14 +83,28 @@ public class Hud extends Panel {
         }
     }
 
+    public void updateStatus(GameStatus gameStatus) {
+        status.setText(DisplayText.gameStatus(gameStatus));
+    }
+
     public void update(GameState state, RoundPhase roundPhase) {
-        phase.setText(DisplayText.vertex(state.currentVertex()) + " · " + DisplayText.phase(roundPhase));
+        update(state, roundPhase, true);
+    }
+
+    public void update(GameState state, RoundPhase roundPhase, boolean animateBalance) {
+        if (location != null) {
+            location.setText(DisplayText.vertex(state.currentVertex()));
+            phase.setText(DisplayText.phase(roundPhase));
+        } else {
+            phase.setText(DisplayText.vertex(state.currentVertex()) + " · " + DisplayText.phase(roundPhase));
+        }
         completed.setText("Mesas completadas " + state.playedTables().size());
         if (shownBalance != null && shownBalance != state.tokens()) {
             medallion.signal();
         }
         shownBalance = state.tokens();
-        tokens.setTokens(state.tokens());
+        if (animateBalance) tokens.setTokens(state.tokens());
+        else tokens.showConfirmed(state.tokens());
         streak.setStreak(state.winStreak());
     }
 }
