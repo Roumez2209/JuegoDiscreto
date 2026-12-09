@@ -122,7 +122,14 @@ public final class PokerRoundRenderer implements RoundRenderer {
 
         private void zone(RoundView view, String zone, String title) {
             Table strip = new Table();
-            strip.add(UiText.accent(title, skin)).width(175).left();
+            Table seat = new Table();
+            if (zone.equals("house")) {
+                var portrait = new com.badlogic.gdx.scenes.scene2d.ui.Image(skin.getRegion("dealer-poker"));
+                portrait.setScaling(com.badlogic.gdx.utils.Scaling.fit);
+                seat.add(portrait).size(64, 48).left().row();
+            }
+            seat.add(UiText.accent(title, skin)).left();
+            strip.add(seat).width(view.finished() ? 140 : 175).left();
             for (int i = 0; i < 3; i++) {
                 Table slot = new Table();
                 slot.setBackground(skin.getDrawable(Styles.BADGE));
