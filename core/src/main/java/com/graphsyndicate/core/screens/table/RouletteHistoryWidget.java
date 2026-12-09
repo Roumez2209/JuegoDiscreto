@@ -1,10 +1,13 @@
 package com.graphsyndicate.core.screens.table;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Container;
@@ -15,6 +18,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.graphsyndicate.core.ui.UiText;
+import com.graphsyndicate.core.ui.theme.Styles;
 import com.graphsyndicate.core.ui.theme.Theme;
 
 import java.util.List;
@@ -30,6 +34,7 @@ final class RouletteHistoryWidget extends Table {
 
     private final Skin skin;
     private final TextureRegion disk;
+    private final Rectangle[] digitInk;
     private final Table row = new Table();
     private final Label empty;
     private List<Integer> numbers;
@@ -40,6 +45,7 @@ final class RouletteHistoryWidget extends Table {
         this.skin = skin;
         numbers = List.copyOf(initial);
         disk = disk(skin);
+        digitInk = digitInk(skin);
         setName("Historial de ruleta");
         setTouchable(Touchable.disabled);
         left();
@@ -75,8 +81,7 @@ final class RouletteHistoryWidget extends Table {
                 case BLACK -> BLACK;
                 case ZERO -> ZERO;
             });
-            Label value = UiText.small(Integer.toString(number), skin);
-            value.setAlignment(Align.center);
+            Label value = new ChipNumber(Integer.toString(number), skin, digitInk);
             Stack chip = new Stack(border, new Container<>(fill).pad(i == 0 ? 3 : 2).fill(), value);
             chip.setName("Resultado " + number);
             row.add(chip).size(SIZE).padRight(i == count - 1 ? 0 : GAP);
@@ -86,6 +91,72 @@ final class RouletteHistoryWidget extends Table {
             }
         }
         if (count > 0) animateNext = false;
+    }
+
+    private static Rectangle[] digitInk(Skin skin) {
+        String key = "roulette-history-digit-ink";
+        if (skin.has(key, Rectangle[].class)) return skin.get(key, Rectangle[].class);
+
+        BitmapFont.BitmapFontData font = skin.get(Styles.LABEL_SMALL, Label.LabelStyle.class).font.getData();
+        Pixmap atlas = new Pixmap(Gdx.files.internal(font.getImagePath(0)));
+        Rectangle[] bounds = new Rectangle[10];
+        try {
+            for (char digit = '0'; digit <= '9'; digit++) {
+                BitmapFont.Glyph glyph = font.getGlyph(digit);
+                int left = glyph.width;
+                int top = glyph.height;
+                int right = 0;
+                int bottom = 0;
+                for (int y = 0; y < glyph.height; y++) {
+                    for (int x = 0; x < glyph.width; x++) {
+                        if ((atlas.getPixel(glyph.srcX + x, glyph.srcY + y) & 0xff) == 0) continue;
+                        left = Math.min(left, x);
+                        right = Math.max(right, x + 1);
+                        top = Math.min(top, y);
+                        bottom = Math.max(bottom, y + 1);
+                    }
+                }
+                bounds[digit - '0'] = new Rectangle(left, glyph.height - bottom, right - left, bottom - top);
+            }
+        } finally {
+            atlas.dispose();
+        }
+        skin.add(key, bounds, Rectangle[].class);
+        return bounds;
+    }
+
+    private static final class ChipNumber extends Label {
+        private final Rectangle[] digitInk;
+
+        ChipNumber(String text, Skin skin, Rectangle[] digitInk) {
+            super(text, skin, Styles.LABEL_SMALL);
+            this.digitInk = digitInk;
+        }
+
+        @Override public void layout() {
+            var cache = getBitmapFontCache();
+            cache.setUseIntegerPositions(false);
+            // The cache applies the font's baseline and glyph offsets. Its quads also include transparent atlas padding.
+            cache.setText(getText(), 0, 0);
+            float[] vertices = cache.getVertices();
+            float left = Float.POSITIVE_INFINITY;
+            float right = Float.NEGATIVE_INFINITY;
+            float bottom = Float.POSITIVE_INFINITY;
+            float top = Float.NEGATIVE_INFINITY;
+            float scaleX = cache.getFont().getScaleX();
+            float scaleY = cache.getFont().getScaleY();
+            for (int i = 0; i < getText().length(); i++) {
+                Rectangle ink = digitInk[getText().charAt(i) - '0'];
+                // Each cached glyph has four vertices of five floats, starting at the lower left.
+                float x = vertices[i * 20] + ink.x * scaleX;
+                float y = vertices[i * 20 + 1] + ink.y * scaleY;
+                left = Math.min(left, x);
+                right = Math.max(right, x + ink.width * scaleX);
+                bottom = Math.min(bottom, y);
+                top = Math.max(top, y + ink.height * scaleY);
+            }
+            cache.setText(getText(), (getWidth() - left - right) / 2, (getHeight() - bottom - top) / 2);
+        }
     }
 
     private static TextureRegion disk(Skin skin) {
