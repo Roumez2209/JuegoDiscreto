@@ -352,7 +352,8 @@ public final class TableScreen extends BaseScreen {
             var board = renderer.render(view, skin, this::onAction);
             poker = board instanceof PokerRoundRenderer.Board cards ? cards : null;
             roulette = board instanceof RouletteRoundRenderer.Presentation specialized ? specialized : null;
-            roundBody.add(board).grow().row();
+            roundBody.add(board).grow();
+            if (poker == null || !view.finished()) roundBody.row();
         }
         if (roulette != null) {
             roundMessage.setText(view.finished() ? "Resultado confirmado" : "Elige una apuesta y confirma el giro");
