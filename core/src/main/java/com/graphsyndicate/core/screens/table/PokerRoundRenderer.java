@@ -8,15 +8,24 @@ import com.graphsyndicate.core.ui.theme.Styles;
 import com.graphsyndicate.domain.games.poker.PokerAction;
 import com.graphsyndicate.domain.table.*;
 
+import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import java.util.function.BooleanSupplier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
 /** Draws public slots; an empty felt position is distinct from a dealt, face-down card. */
 public final class PokerRoundRenderer implements RoundRenderer {
+    private final BooleanSupplier motion;
+
+    public PokerRoundRenderer(BooleanSupplier motion) {
+        this.motion = motion;
+    }
+
     @Override
     public Board render(RoundView view, Skin skin, Consumer<ActionOption> onAction) {
-        return new Board(view, skin, onAction);
+        return new Board(view, skin, onAction, motion.getAsBoolean());
     }
 
     static String card(RoundView view, String zone, int index) {
@@ -31,7 +40,13 @@ public final class PokerRoundRenderer implements RoundRenderer {
         private final Skin skin;
         private final List<CasinoButton> buttons = new ArrayList<>();
 
-        Board(RoundView view, Skin skin, Consumer<ActionOption> onAction) {
+        private final List<Slot> slots = new ArrayList<>();
+        private final Gate gate = new Gate();
+        private final boolean motion;
+        private record Slot(String zone, int index, Table frame, String value) {}
+
+        Board(RoundView view, Skin skin, Consumer<ActionOption> onAction, boolean motion) {
+            this.motion = motion;
             this.skin = skin;
             zone(view, "house", "Casa");
             zone(view, "community", "Comunitarias");
@@ -45,11 +60,64 @@ public final class PokerRoundRenderer implements RoundRenderer {
             for (ActionOption option : view.actions()) {
                 CasinoButton.Variant style = option.action() == PokerAction.FOLD
                         ? CasinoButton.Variant.SECONDARY : CasinoButton.Variant.PRIMARY;
-                CasinoButton button = new CasinoButton(option.label(), style, skin, () -> onAction.accept(option));
+                CasinoButton button = new CasinoButton(option.label(), style, skin, () -> {
+                    if (gate.claim()) {
+                        enable(false);
+                        onAction.accept(option);
+                    }
+                });
                 buttons.add(button);
                 controls.add(button).minWidth(160).height(54).pad(5);
             }
             add(controls).padTop(4);
+            if (!view.finished()) {
+                if (motion) {
+                    enable(false);
+                    int dealt = 0;
+                    for (Slot slot : slots) {
+                        if (slot.value() != null) deal(slot.frame(), dealt++ * .065f);
+                    }
+                    addAction(Actions.sequence(Actions.delay(dealt * .065f + .26f), Actions.run(this::ready)));
+                } else ready();
+            }
+        }
+
+        private void enable(boolean enabled) {
+            for (CasinoButton button : buttons) button.enabled(enabled);
+        }
+
+        void ready() {
+            gate.open();
+            enable(true);
+        }
+
+        // Animate the content inside a fixed slot so layout and resizing still own the frame.
+        private static void deal(Table frame, float delay) {
+            var actor = frame.getChildren().first();
+            actor.getColor().a = 0;
+            actor.addAction(Actions.sequence(Actions.delay(delay), Actions.moveBy(-24, 35),
+                    Actions.parallel(Actions.fadeIn(.22f), Actions.moveBy(24, -35, .24f, Interpolation.fade))));
+        }
+
+        void finish(RoundView result, boolean fold, Runnable completed) {
+            // Replace only changed faces. Even a finished round may still publish HIDDEN.
+            int changed = 0;
+            for (Slot slot : slots) {
+                String next = card(result, slot.zone(), slot.index());
+                if (!java.util.Objects.equals(slot.value(), next)) {
+                    slot.frame().clearChildren();
+                    if (next != null) {
+                        slot.frame().add(new PokerCardActor(next, skin)).grow();
+                        if (motion) deal(slot.frame(), .12f * changed++);
+                    }
+                }
+                if (motion && fold && slot.zone().equals("player")) {
+                    slot.frame().addAction(Actions.parallel(Actions.fadeOut(.24f), Actions.moveBy(0, -12, .24f)));
+                }
+            }
+            if (motion) {
+                addAction(Actions.sequence(Actions.delay(.35f + .12f * changed), Actions.run(completed)));
+            } else completed.run();
         }
 
         private void zone(RoundView view, String zone, String title) {
@@ -61,9 +129,21 @@ public final class PokerRoundRenderer implements RoundRenderer {
                 slot.pad(3);
                 String value = card(view, zone, i);
                 if (value != null) slot.add(new PokerCardActor(value, skin)).grow();
+                slots.add(new Slot(zone, i, slot, value));
                 strip.add(slot).size(90, 116).pad(4);
             }
             add(strip).pad(3).row();
+        }
+    }
+
+    // A button press consumes the decision until the session explicitly rejects it.
+    static final class Gate {
+        private boolean ready;
+        void open() { ready = true; }
+        boolean claim() {
+            if (!ready) return false;
+            ready = false;
+            return true;
         }
     }
 }
