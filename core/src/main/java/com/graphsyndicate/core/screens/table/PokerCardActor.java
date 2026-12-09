@@ -40,6 +40,7 @@ final class PokerCardActor extends Table {
         pad(5, 8, 5, 8);
         var corner = UiText.heading(rank.equals("T") ? "10" : rank, skin);
         corner.setColor(ink);
+        corner.setFontScale(.85f);
         add(corner).left().expandX().row();
         TextureRegion pixel = skin.getRegion(Styles.WHITE);
         Actor pip = new Actor() {
@@ -57,6 +58,6 @@ final class PokerCardActor extends Table {
                 batch.setPackedColor(tint);
             }
         };
-        add(pip).size(42).expand().center();
+        add(pip).size(34).expand().center();
     }
 }

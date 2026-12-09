@@ -130,9 +130,9 @@ public final class PokerRoundRenderer implements RoundRenderer {
                 String value = card(view, zone, i);
                 if (value != null) slot.add(new PokerCardActor(value, skin)).grow();
                 slots.add(new Slot(zone, i, slot, value));
-                strip.add(slot).size(90, 116).pad(4);
+                strip.add(slot).size(view.finished() ? 62 : 80, view.finished() ? 74 : 96).pad(3);
             }
-            add(strip).pad(3).row();
+            add(strip).pad(1).row();
         }
     }
 

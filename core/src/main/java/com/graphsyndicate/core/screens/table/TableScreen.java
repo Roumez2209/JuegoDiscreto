@@ -364,7 +364,8 @@ public final class TableScreen extends BaseScreen {
                 }, tableReplay);
             }
         } else {
-            roundMessage.setText(view.message());
+            roundMessage.setText(poker == null ? view.message()
+                    : "Entrada: " + session.acceptedEntryCost() + " fichas   ·   " + view.message());
             if (view.finished()) roundBody.add(resultPanel(view, paidOut)).padTop(Theme.PAD_M);
         }
     }
