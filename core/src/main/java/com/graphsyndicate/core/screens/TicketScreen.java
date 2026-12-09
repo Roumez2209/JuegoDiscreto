@@ -1,6 +1,7 @@
 package com.graphsyndicate.core.screens;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
@@ -54,6 +55,7 @@ public final class TicketScreen extends BaseScreen {
     private final CharacterEmotionWidget medallion;
     private boolean reactedToTransfer;
     private final float balanceScale;
+    private final GlyphLayout balanceMeasure = new GlyphLayout();
     private final TextureRegion doorway;
     private final Booth booth = new Booth();
     private final Image counter;
@@ -222,12 +224,17 @@ public final class TicketScreen extends BaseScreen {
             return;
         }
         displayed = amount;
-        balance.setText(amount + " fichas");
+        String readout = amount + " fichas";
+        balance.setText(readout);
+        var font = balance.getStyle().font;
+        balanceMeasure.setText(font, readout);
+        float fit = Math.min(balanceScale, font.getScaleX() * (balance.getWidth() - 12f) / balanceMeasure.width);
+        balance.setFontScale(fit);
         if (game.ambientMotion()) {
             balance.clearActions();
             balance.setColor(Theme.GOLD_HOVER);
-            balance.setFontScale(balanceScale * 1.09f);
-            balance.addAction(Actions.sequence(Actions.delay(.065f), Actions.run(() -> balance.setFontScale(balanceScale)),
+            balance.setFontScale(Math.min(fit * 1.09f, font.getScaleX() * (balance.getWidth() - 8f) / balanceMeasure.width));
+            balance.addAction(Actions.sequence(Actions.delay(.065f), Actions.run(() -> balance.setFontScale(fit)),
                     Actions.color(Theme.CREAM, .18f)));
         }
     }

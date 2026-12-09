@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
@@ -35,7 +36,7 @@ public final class ResultReactionOverlay extends Table {
 
     public ResultReactionOverlay(GraphSyndicateGame game, RoundView round, CharacterDefinition profile,
                                  CompanionReaction companion, String payout, int balance,
-                                 Runnable details, Runnable continueToMap) {
+                                 Runnable details, Runnable continueToMap, ReplayControl replay, Actor history) {
         super(game.skin());
         if (round.outcome() != RoundOutcome.WON && round.outcome() != RoundOutcome.LOST) {
             throw new IllegalArgumentException("A result presentation requires WON or LOST");
@@ -50,17 +51,17 @@ public final class ResultReactionOverlay extends Table {
         setTouchable(Touchable.enabled);
         pad(Theme.PAD_L);
 
-        add(new Performance(profile, companion, round.table(), won)).size(570, 535).padRight(32);
-        Table copy = new Table();
-        copy.left().defaults().left();
-        Label tableName = UiText.heading(round.title(), game.skin());
+        add(new Performance(profile, companion, round.table(), won)).size(610, 552).padRight(24);
+        Table copy = new Panel(game.skin(), Panel.Look.DARK);
+        copy.pad(22, 22, 22, 22).left().defaults().left();
+        Label tableName = UiText.heading(round.table() == TableType.ROULETTE ? "Ruleta" : round.title(), game.skin());
         tableName.setColor(accent);
         copy.add(tableName).padBottom(12).row();
         Label title = UiText.title(won ? "¡GANASTE!" : "PERDISTE", game.skin());
         Label.LabelStyle titleStyle = new Label.LabelStyle(title.getStyle());
         titleStyle.fontColor = accent;
         title.setStyle(titleStyle);
-        title.setFontScale(4f);
+        title.setFontScale(1.35f);
         copy.add(title).padBottom(12).row();
 
         if (profile != null) {
@@ -71,11 +72,17 @@ public final class ResultReactionOverlay extends Table {
         }
         copy.add(UiText.body("Saldo actual: " + balance + " fichas", game.skin())).padBottom(25).row();
 
-        copy.add(new CasinoButton("Volver al mapa", CasinoButton.Variant.PRIMARY, game.skin(), continueToMap))
-                .size(300, Theme.BUTTON_HEIGHT).padBottom(9).row();
+        if (replay != null) copy.add(replay).width(366).padBottom(8).row();
+        copy.add(new CasinoButton("Volver al mapa", replay == null ? CasinoButton.Variant.PRIMARY
+                        : CasinoButton.Variant.SECONDARY, game.skin(), continueToMap))
+                .width(366).height(ReplayControl.BUTTON_HEIGHT).padBottom(8).row();
         copy.add(new CasinoButton("Ver mesa", CasinoButton.Variant.SECONDARY, game.skin(), details))
-                .size(300, Theme.BUTTON_HEIGHT);
+                .width(366).height(ReplayControl.BUTTON_HEIGHT);
         add(copy).width(460);
+        if (history != null) {
+            row();
+            add(history).width(450).height(70).colspan(2).padTop(5);
+        }
 
         addListener(new InputListener() {
             @Override
@@ -116,6 +123,7 @@ public final class ResultReactionOverlay extends Table {
         private final CharacterDefinition profile;
         private final CompanionReaction companion;
         private final Rectangle petBounds = new Rectangle();
+        private final Rectangle bodyBounds = new Rectangle();
         private final TableType table;
         private final boolean won;
 
@@ -149,11 +157,9 @@ public final class ResultReactionOverlay extends Table {
                 String animation = profile.id() + (won ? "/victoria" : "/derrota");
                 TextureRegion pose = game.characterArt().cinematicFrame(animation, moment / 1.12f);
                 if (pose != null) {
-                    float bodyHeight = h - 22;
-                    float bodyWidth = bodyHeight * pose.getRegionWidth() / pose.getRegionHeight();
+                    ArtLayout.fit(pose, x + 12, y + 12, w * .73f, h - 24, bodyBounds);
                     batch.setColor(1, 1, 1, alpha * (.35f + .65f * reveal));
-                    batch.draw(pose, x + w * .39f - bodyWidth / 2, y + 12 - 24 * (1 - reveal),
-                            bodyWidth, bodyHeight);
+                    batch.draw(pose, bodyBounds.x, bodyBounds.y, bodyBounds.width, bodyBounds.height);
                     drawPet(batch, motion, alpha);
                 }
             }

@@ -33,6 +33,7 @@ final class MapDestinationPanel extends Panel {
     private final Label funds;
     private final Label hint;
     private final Image lock;
+    private final Cell<Image> lockCell;
     private final CasinoButton action;
     private final Cell<?> medallion;
     private final Skin skin;
@@ -61,8 +62,8 @@ final class MapDestinationPanel extends Panel {
         Table access = new Table();
         lock = new Image(skin.getDrawable("lock"));
         status = UiText.small("", skin);
-        access.add(lock).size(16).padRight(5);
-        access.add(status);
+        lockCell = access.add(lock).size(16).padRight(5);
+        access.add(status).center();
         add(access).height(20).padBottom(4).row();
 
         Table details = new Table();
@@ -114,7 +115,7 @@ final class MapDestinationPanel extends Panel {
                 : destination == state.currentVertex() ? "Ubicación actual"
                 : destination == Vertex.SLOT ? "Solo como bonus" : "Sin acceso desde aquí";
         showDestination(destination, name, stateText, available ? Theme.SUCCESS : locked ? Theme.WARNING : Theme.CREAM);
-        lock.setVisible(locked);
+        setLockedIcon(locked);
         origin.setText(DisplayText.vertex(state.currentVertex()));
         cost.setText(move != null ? move.cost() + " fichas" : "—");
         funds.setText(state.tokens() + " fichas");
@@ -130,13 +131,19 @@ final class MapDestinationPanel extends Panel {
         option = null;
         returnToTable = false;
         showDestination(destination, DisplayText.vertex(destination), finished ? "Llegaste" : "En camino", Theme.GOLD);
-        lock.setVisible(false);
+        setLockedIcon(false);
         origin.setText(DisplayText.vertex(arrival.before().currentVertex()));
         cost.setText(arrival.charged() + " fichas");
         funds.setText(arrival.confirmed().tokens() + " fichas");
         hint.setText("Entrada confirmada.");
         action.setText("Entrada pagada");
         action.enabled(false);
+    }
+
+    private void setLockedIcon(boolean locked) {
+        lock.setVisible(locked);
+        lockCell.width(locked ? 16 : 0).padRight(locked ? 5 : 0);
+        lockCell.getTable().invalidateHierarchy();
     }
 
     private void showDestination(Vertex vertex, String name, String description, Color tint) {

@@ -4,6 +4,8 @@ import com.graphsyndicate.domain.GameApi;
 import com.graphsyndicate.domain.GameSession;
 import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.demo.DemoTableFactory;
+import com.graphsyndicate.domain.games.roulette.RouletteTable;
+import com.graphsyndicate.domain.table.TableType;
 import com.graphsyndicate.domain.table.TableFactory;
 
 import java.util.Objects;
@@ -28,6 +30,11 @@ public final class GameApiFactories {
 
     public static Supplier<GameApi> demo(Graph graph) {
         return withTables(graph, new DemoTableFactory());
+    }
+
+    public static TableFactory casinoTables() {
+        TableFactory demo = new DemoTableFactory();
+        return type -> type == TableType.ROULETTE ? new RouletteTable() : demo.create(type);
     }
 
     public static Supplier<GameApi> withTables(Graph graph, TableFactory tables) {

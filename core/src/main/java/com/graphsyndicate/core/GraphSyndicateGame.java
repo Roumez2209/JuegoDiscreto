@@ -2,6 +2,7 @@ package com.graphsyndicate.core;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.graphsyndicate.core.audio.AudioManager;
@@ -22,6 +23,7 @@ import com.graphsyndicate.core.screens.ResultScreen;
 import com.graphsyndicate.core.screens.TicketScreen;
 import com.graphsyndicate.core.screens.table.GenericRoundRenderer;
 import com.graphsyndicate.core.screens.table.RoundRenderers;
+import com.graphsyndicate.core.screens.table.RouletteRoundRenderer;
 import com.graphsyndicate.core.screens.table.TableScreen;
 import com.graphsyndicate.core.session.GameApiFactories;
 import com.graphsyndicate.core.session.SessionController;
@@ -30,7 +32,8 @@ import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.AmbientShader;
 import com.graphsyndicate.core.ui.theme.SkinFactory;
 import com.graphsyndicate.domain.GameApi;
-import com.graphsyndicate.domain.demo.DemoTableFactory;
+import com.graphsyndicate.core.history.RouletteHistory;
+import com.graphsyndicate.domain.table.TableType;
 import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.table.TableFactory;
 
@@ -60,24 +63,33 @@ public class GraphSyndicateGame extends Game {
     private AudioManager audio;
     private AmbientShader effects;
     private TicketScreen.Admission admission;
+    private RouletteHistory rouletteHistory;
     private float coverRemaining;
     private boolean exiting;
 
-    /** Uses the S1-06 demo tables. */
+    /** Uses the casino table factory for the desktop game. */
     public GraphSyndicateGame() {
-        this(new Graph(), new DemoTableFactory());
+        this(new Graph(), GameApiFactories.casinoTables());
     }
 
     /** Custom tables use the same graph instance that the map draws. */
     public GraphSyndicateGame(Graph graph, TableFactory tables) {
         this.graph = Objects.requireNonNull(graph, "graph");
         this.sessionFactory = GameApiFactories.withTables(this.graph, tables);
-        this.roundRenderers = new RoundRenderers(new GenericRoundRenderer());
+        this.roundRenderers = new RoundRenderers(new GenericRoundRenderer())
+                .register(TableType.ROULETTE, new RouletteRoundRenderer(this));
     }
 
     @Override
     public void create() {
         settings = new AvSettings(Gdx.app.getPreferences("graph-syndicate"));
+        Preferences historyStorage = null;
+        try {
+            historyStorage = Gdx.app.getPreferences("graph-syndicate-roulette-history");
+        } catch (RuntimeException failure) {
+            Gdx.app.error("Ruleta", "No se pudo abrir el historial local", failure);
+        }
+        rouletteHistory = new RouletteHistory(historyStorage, message -> Gdx.app.error("Ruleta", message));
         audio = new AudioManager();
         applyAudioLevels();
         effects = new AmbientShader();
@@ -192,6 +204,14 @@ public class GraphSyndicateGame extends Game {
         pendingNotice = null;
         admission = null;
         navigator.goTo(settings.get(Option.SKIP) ? ScreenId.MAP : ScreenId.TICKET);
+    }
+
+    public RouletteHistory rouletteHistory() {
+        return rouletteHistory;
+    }
+
+    public TicketScreen.Admission admission() {
+        return admission;
     }
 
     public void openAcceptedTable(TicketScreen.Admission confirmed) {

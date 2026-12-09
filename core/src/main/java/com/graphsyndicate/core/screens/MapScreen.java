@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Stack;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.utils.Align;
@@ -41,6 +42,7 @@ public final class MapScreen extends BaseScreen {
     private final MapBoard board;
     private final MapDestinationPanel destination;
     private final Label legend;
+    private final Cell<Stack> footerCell;
     private final CasinoButton player;
     private final CasinoButton mathematical;
     private final TextButtonStyle modeActive;
@@ -82,12 +84,29 @@ public final class MapScreen extends BaseScreen {
         banner = new MessageBanner(skin);
         legend = UiText.small("", skin);
         legend.setAlignment(Align.center);
-        Stack footer = new Stack(legend, banner);
+        Stack footer = new Stack(legend, banner) {
+            private float allocated = 42;
+
+            @Override public void act(float delta) {
+                super.act(delta);
+                boolean showing = banner.getColor().a > 0;
+                legend.setVisible(!showing);
+                float required = showing && banner.getActor().getWidth() > 0
+                        ? Math.max(42, banner.getActor().getPrefHeight() + banner.getPadTop() + banner.getPadBottom())
+                        : 42;
+                if (required != allocated) {
+                    allocated = required;
+                    footerCell.height(required);
+                    footerCell.getTable().invalidateHierarchy();
+                }
+            }
+        };
         footer.setTouchable(Touchable.disabled);
         board = new MapBoard(game, art, this::select);
         FeltPanel felt = new FeltPanel(skin);
+        felt.pad(9, 16, 9, 16);
         felt.add(board).size(MapLayout.WIDTH, MapLayout.HEIGHT).expandY().row();
-        felt.add(footer).growX().height(28);
+        footerCell = felt.add(footer).growX().height(42);
         destination = new MapDestinationPanel(skin, art, hud, session != null && session.presentation() != null,
                 this::onRoute, () -> goTo(ScreenId.TABLE));
 
@@ -147,7 +166,7 @@ public final class MapScreen extends BaseScreen {
     }
 
     private void updateHud(GameState confirmed, MoveOption oracle) {
-        hud.update(confirmed, session.roundPhase());
+        hud.update(confirmed, session.roundPhase(), false);
         hud.updateStatus(session.gameStatus());
         hud.updateOracleRoute(oracle);
     }
