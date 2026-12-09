@@ -107,9 +107,23 @@ public final class PokerRoundRenderer implements RoundRenderer {
                 if (!java.util.Objects.equals(slot.value(), next)) {
                     slot.frame().clearChildren();
                     if (next != null) {
-                        slot.frame().add(new PokerCardActor(next, skin)).grow();
-                        if (motion) deal(slot.frame(), .12f * changed++);
+                        boolean reveal = motion && slot.zone().equals("house") && PokerCardActor.hasFace(next);
+                        slot.frame().add(new PokerCardActor(reveal ? "HIDDEN" : next, skin)).grow();
+                        if (motion) {
+                            float delay = .12f * changed++;
+                            deal(slot.frame(), delay);
+                            if (reveal) {
+                                slot.frame().addAction(Actions.sequence(Actions.delay(delay + .27f), Actions.run(() -> {
+                                    slot.frame().clearChildren();
+                                    slot.frame().add(new PokerCardActor(next, skin)).grow();
+                                })));
+                            }
+                        }
                     }
+                }
+                if (motion && result.outcome() == com.graphsyndicate.domain.table.RoundOutcome.DRAW
+                        && slot.zone().equals("community") && next != null) {
+                    slot.frame().addAction(Actions.sequence(Actions.alpha(.6f), Actions.fadeIn(.3f)));
                 }
                 if (motion && fold && slot.zone().equals("player")) {
                     slot.frame().addAction(Actions.parallel(Actions.fadeOut(.24f), Actions.moveBy(0, -12, .24f)));
