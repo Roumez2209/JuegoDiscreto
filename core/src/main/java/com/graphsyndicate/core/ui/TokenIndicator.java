@@ -3,6 +3,9 @@ package com.graphsyndicate.core.ui;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Vector2;
 import java.util.function.Consumer;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
@@ -17,6 +20,8 @@ public class TokenIndicator extends Table {
 
     private static final float DURATION = 0.34f;
 
+    private final DecimalFormat format = new DecimalFormat("#,##0",
+            DecimalFormatSymbols.getInstance(Locale.forLanguageTag("es-CO")));
     private final Label value;
     private final Image chip;
     private final CasinoButton.Feedback feedback;
@@ -32,9 +37,9 @@ public class TokenIndicator extends Table {
         value = new Label("", skin, Styles.LABEL_TINTABLE);
         value.setColor(Theme.GOLD);
         chip = new Image(skin.getDrawable(Styles.CHIP));
-        add(chip).size(32).padRight(Theme.PAD_S);
-        add(value).minWidth(46).padRight(Theme.PAD_XS);
-        add(UiText.muted("fichas", skin));
+        add(chip).size(32).center().padRight(Theme.PAD_S);
+        add(value).minWidth(34).center().padRight(Theme.PAD_XS);
+        add(UiText.muted("fichas", skin)).center();
     }
 
     public Consumer<Vector2> chipAnchor() {
@@ -81,6 +86,6 @@ public class TokenIndicator extends Table {
 
     private void display(int tokens) {
         displayed = tokens;
-        value.setText(Integer.toString(tokens));
+        value.setText(format.format(tokens));
     }
 }

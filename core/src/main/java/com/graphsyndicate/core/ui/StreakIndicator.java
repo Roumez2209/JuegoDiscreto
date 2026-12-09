@@ -19,8 +19,8 @@ public class StreakIndicator extends Table {
         super(skin);
         icon = new Image(skin.getDrawable(Styles.STREAK));
         value = new Label("0", skin, Styles.LABEL_TINTABLE);
-        add(icon).size(30).padRight(Theme.PAD_S);
-        add(value).padRight(Theme.PAD_XS);
+        add(icon).size(30).center().padRight(Theme.PAD_S);
+        add(value).center().padRight(Theme.PAD_XS);
         add(UiText.muted("racha", skin)).center();
         previous = -1;
         setStreak(0);
