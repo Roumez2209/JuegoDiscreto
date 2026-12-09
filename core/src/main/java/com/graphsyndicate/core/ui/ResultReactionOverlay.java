@@ -71,12 +71,12 @@ public final class ResultReactionOverlay extends Table {
         }
         copy.add(UiText.body("Saldo actual: " + balance + " fichas", game.skin())).padBottom(25).row();
 
-        if (replay != null) copy.add(replay).width(366).padBottom(6).row();
+        if (replay != null) copy.add(replay).width(366).padBottom(8).row();
         copy.add(new CasinoButton("Volver al mapa", replay == null ? CasinoButton.Variant.PRIMARY
                         : CasinoButton.Variant.SECONDARY, game.skin(), continueToMap))
-                .width(366).height(44).padBottom(8).row();
+                .width(366).height(ReplayControl.BUTTON_HEIGHT).padBottom(8).row();
         copy.add(new CasinoButton("Ver mesa", CasinoButton.Variant.SECONDARY, game.skin(), details))
-                .width(366).height(44);
+                .width(366).height(ReplayControl.BUTTON_HEIGHT);
         add(copy).width(460);
 
         addListener(new InputListener() {

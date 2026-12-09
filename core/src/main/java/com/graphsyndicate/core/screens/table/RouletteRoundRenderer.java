@@ -186,10 +186,10 @@ public final class RouletteRoundRenderer implements RoundRenderer {
             leave = returnToMap;
             spin.setVisible(false);
             resultActions.clear();
-            resultActions.add(back).width(220).height(40).top().padRight(10);
+            resultActions.add(back).width(220).height(ReplayControl.BUTTON_HEIGHT).top().padRight(10);
             resultActions.add(replay).width(335).top();
             resultActions.setVisible(true);
-            actionCell.height(62);
+            actionCell.height(ReplayControl.BUTTON_HEIGHT + ReplayControl.DETAIL_HEIGHT);
             actionCell.getTable().invalidateHierarchy();
             setControls(false);
         }
