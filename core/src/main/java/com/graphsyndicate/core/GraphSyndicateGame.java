@@ -2,6 +2,7 @@ package com.graphsyndicate.core;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.graphsyndicate.core.audio.AudioManager;
@@ -31,6 +32,7 @@ import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.AmbientShader;
 import com.graphsyndicate.core.ui.theme.SkinFactory;
 import com.graphsyndicate.domain.GameApi;
+import com.graphsyndicate.core.history.RouletteHistory;
 import com.graphsyndicate.domain.table.TableType;
 import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.table.TableFactory;
@@ -61,6 +63,7 @@ public class GraphSyndicateGame extends Game {
     private AudioManager audio;
     private AmbientShader effects;
     private TicketScreen.Admission admission;
+    private RouletteHistory rouletteHistory;
     private float coverRemaining;
     private boolean exiting;
 
@@ -80,6 +83,13 @@ public class GraphSyndicateGame extends Game {
     @Override
     public void create() {
         settings = new AvSettings(Gdx.app.getPreferences("graph-syndicate"));
+        Preferences historyStorage = null;
+        try {
+            historyStorage = Gdx.app.getPreferences("graph-syndicate-roulette-history");
+        } catch (RuntimeException failure) {
+            Gdx.app.error("Ruleta", "No se pudo abrir el historial local", failure);
+        }
+        rouletteHistory = new RouletteHistory(historyStorage, message -> Gdx.app.error("Ruleta", message));
         audio = new AudioManager();
         applyAudioLevels();
         effects = new AmbientShader();
@@ -194,6 +204,10 @@ public class GraphSyndicateGame extends Game {
         pendingNotice = null;
         admission = null;
         navigator.goTo(settings.get(Option.SKIP) ? ScreenId.MAP : ScreenId.TICKET);
+    }
+
+    public RouletteHistory rouletteHistory() {
+        return rouletteHistory;
     }
 
     public TicketScreen.Admission admission() {

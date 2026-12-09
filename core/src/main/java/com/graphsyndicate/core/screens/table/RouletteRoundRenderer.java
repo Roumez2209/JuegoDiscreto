@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.graphsyndicate.core.GraphSyndicateGame;
+import com.graphsyndicate.core.history.RouletteHistory;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.DisplayText;
@@ -40,7 +41,7 @@ public final class RouletteRoundRenderer implements RoundRenderer {
     }
 
     static OptionalInt winningNumber(RoundView view) {
-        return integerItem(view, "result").stream().filter(n -> n >= 0 && n < RouletteRules.OUTCOMES).findFirst();
+        return RouletteHistory.confirmedNumber(view);
     }
 
     private static OptionalInt integerItem(RoundView view, String id) {

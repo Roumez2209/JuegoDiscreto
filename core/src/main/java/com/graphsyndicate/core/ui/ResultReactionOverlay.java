@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
@@ -35,7 +36,7 @@ public final class ResultReactionOverlay extends Table {
 
     public ResultReactionOverlay(GraphSyndicateGame game, RoundView round, CharacterDefinition profile,
                                  CompanionReaction companion, String payout, int balance,
-                                 Runnable details, Runnable continueToMap, ReplayControl replay) {
+                                 Runnable details, Runnable continueToMap, ReplayControl replay, Actor history) {
         super(game.skin());
         if (round.outcome() != RoundOutcome.WON && round.outcome() != RoundOutcome.LOST) {
             throw new IllegalArgumentException("A result presentation requires WON or LOST");
@@ -78,6 +79,10 @@ public final class ResultReactionOverlay extends Table {
         copy.add(new CasinoButton("Ver mesa", CasinoButton.Variant.SECONDARY, game.skin(), details))
                 .width(366).height(ReplayControl.BUTTON_HEIGHT);
         add(copy).width(460);
+        if (history != null) {
+            row();
+            add(history).width(450).height(70).colspan(2).padTop(5);
+        }
 
         addListener(new InputListener() {
             @Override

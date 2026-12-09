@@ -37,6 +37,8 @@ import com.graphsyndicate.domain.table.RoundView;
 import com.graphsyndicate.domain.table.RoundOutcome;
 import com.graphsyndicate.domain.table.TableType;
 
+import java.util.UUID;
+
 
 /**
  * Generic minigame screen. On show it asks the controller to enter the round (which calls
@@ -59,6 +61,7 @@ public final class TableScreen extends BaseScreen {
     private ReplayControl tableReplay;
     private ReplayControl overlayReplay;
     private RouletteRoundRenderer.Presentation roulette;
+    private final RouletteHistoryWidget history;
     private final Table roundBody = new Table();
 
     public TableScreen(GraphSyndicateGame game) {
@@ -78,6 +81,7 @@ public final class TableScreen extends BaseScreen {
             if (!revealing && !replay.locked()) confirmAbandon();
         });
         hud = new Hud(game, rouletteTable);
+        history = rouletteTable ? new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()) : null;
         var presentation = session == null ? null : session.presentation();
         trackCharacterActivity(presentation);
         tablePose = presentation != null && !rouletteTable ? new TableCharacterPose(game, presentation) : null;
@@ -98,8 +102,9 @@ public final class TableScreen extends BaseScreen {
             medallionCell = presentation == null ? null : footer.add(hud.medallion()).size(338, 157).padRight(20);
             Table status = new Table();
             status.add(UiText.muted("Estado de la ronda", skin)).left().row();
-            status.add(new Stack(roundMessage, banner)).growX().height(34);
-            footer.add(status).growX().left();
+            status.add(new Stack(roundMessage, banner)).growX().height(56);
+            footer.add(status).growX().minWidth(160).left();
+            footer.add(history).width(450).padLeft(12);
             panel.add(content).grow().row();
             panel.add(footer).growX().padTop(8);
         } else if (presentation != null) {
@@ -167,7 +172,11 @@ public final class TableScreen extends BaseScreen {
                 game.audio().play(Cue.BET_COMMIT);
                 hud.medallion().react(CharacterEmotion.NERVOUS, CatReaction.TRACK_BALL);
                 roundMessage.setText("Giro en curso");
-                roulette.spinTo(winner.getAsInt(), game.ambientMotion(), () -> showResolvedAction(step));
+                boolean recorded = game.rouletteHistory().record(UUID.randomUUID(), step);
+                roulette.spinTo(winner.getAsInt(), game.ambientMotion(), () -> {
+                    if (recorded) history.reveal(game.rouletteHistory().numbers(), game.ambientMotion());
+                    showResolvedAction(step);
+                });
                 return;
             }
             revealing = false;
@@ -221,7 +230,7 @@ public final class TableScreen extends BaseScreen {
                 payout, session.state().tokens(), () -> closePresentation(amount, won), () -> {
                     if (!replay.locked()) goTo(ScreenId.MAP);
                 },
-                overlayReplay);
+                overlayReplay, roulette == null ? null : new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()));
         stage.cancelTouchFocus();
         stage.addActor(overlay);
         stage.setKeyboardFocus(overlay);
