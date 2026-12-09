@@ -17,3 +17,19 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew clean :domain:test :core:test :lwjgl3:build --console=plain
+
+      - name: Verify poker interactions and render the table
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=$(find "$GITHUB_WORKSPACE/lwjgl3/build/libs" -name 'GraphSyndicate-*.jar' -print -quit)
+          out="$RUNNER_TEMP/poker-scene"
+          mkdir -p "$out"
+          javac -encoding UTF-8 -cp "$jar" -d "$out" tools/poker-visual-test/PokerCapture.java core/src/test/java/com/graphsyndicate/core/screens/table/PokerSceneChecks.java
+          cd assets
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a java "-Dcaptures=$RUNNER_TEMP/poker-captures" -cp "$out:$jar" PokerCapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: poker-desktop-captures
+          path: ${{ runner.temp }}/poker-captures/*.png
+          if-no-files-found: error
