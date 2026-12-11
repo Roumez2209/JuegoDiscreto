@@ -311,7 +311,7 @@ public final class TableScreen extends BaseScreen {
             }
             case ROUND_FINISHED -> {
                 showRound(step.round(), step.paidOut());
-                banner.show(step.message(), MessageBanner.Tone.INFO);
+                banner.show(poker == null ? step.message() : null, MessageBanner.Tone.INFO);
             }
             case STAY -> {
                 game.audio().play(Cue.ERROR);
@@ -369,9 +369,28 @@ public final class TableScreen extends BaseScreen {
             }
         } else {
             roundMessage.setText(poker == null ? view.message()
-                    : "Entrada: " + session.acceptedEntryCost() + " fichas   ·   " + view.message());
+                    : "Entrada: " + session.acceptedEntryCost() + " fichas   ·   "
+                    + (view.finished() ? "Mano terminada" : "Tu turno"));
             if (view.finished()) roundBody.add(resultPanel(view, paidOut)).padTop(Theme.PAD_M);
         }
+    }
+
+    private Table handColumn(RoundView view, boolean player) {
+        boolean winner = player ? view.outcome() == RoundOutcome.WON : view.outcome() == RoundOutcome.LOST;
+        Panel column = new Panel(skin, winner ? Panel.Look.HIGHLIGHT : Panel.Look.DARK);
+        column.pad(5);
+        column.add(UiText.accent(player ? "TU MANO" : "CASA", skin)).row();
+        Table faces = new Table();
+        for (String face : PokerHandCaption.faces(view, player)) {
+            var card = new PokerCardActor(face, skin, true);
+            faces.add(card).size(41, 48).pad(2);
+        }
+        column.add(faces).row();
+        var caption = UiText.wrap(UiText.small(PokerHandCaption.describe(view, player,
+                PokerHandCaption.category(view, player)), skin));
+        caption.setAlignment(com.badlogic.gdx.utils.Align.center);
+        column.add(caption).width(145).row();
+        return column;
     }
 
     private Table resultPanel(RoundView view, int paidOut) {
@@ -379,21 +398,30 @@ public final class TableScreen extends BaseScreen {
         if (game.ambientMotion()) {
             result.reveal();
         }
+        if (poker != null && (view.outcome() == RoundOutcome.WON || view.outcome() == RoundOutcome.LOST
+                || view.outcome() == RoundOutcome.DRAW)) {
+            Table comparison = new Table();
+            comparison.add(handColumn(view, true)).width(160).top().padRight(4);
+            comparison.add(handColumn(view, false)).width(160).top().padLeft(4);
+            result.add(comparison).padBottom(5).row();
+            result.add(UiText.wrap(UiText.body(PokerHandCaption.reason(view), skin))).width(322).padBottom(6).row();
+        }
         if (paidOut != UiStep.UNKNOWN_PAYOUT) {
             result.add(UiText.accent(payoutText(view.outcome(), paidOut), skin)).row();
         }
         result.add(UiText.body("Saldo actual: " + session.state().tokens() + " fichas", skin)).padBottom(Theme.PAD_M).row();
+        Table choices = poker == null ? result : new Table();
         if (poker != null) {
-            result.add(new PokerControl("Ver resumen", CasinoButton.Variant.PRIMARY, skin, () -> {
+            choices.add(new PokerControl("Ver resumen", CasinoButton.Variant.PRIMARY, skin, () -> {
                 var summary = new com.graphsyndicate.core.ui.PokerSummaryDialog(view, paidOut, session.state().tokens(), skin);
                 summary.show(stage, null);
-            })).minWidth(Theme.BUTTON_MIN_WIDTH).height(Theme.BUTTON_HEIGHT).padBottom(5).row();
+            })).minWidth(142).height(48).padRight(4);
         }
         CasinoButton map = poker == null
                 ? new CasinoButton("Volver al mapa", CasinoButton.Variant.PRIMARY, skin, () -> goTo(ScreenId.MAP))
                 : new PokerControl("Volver al mapa", CasinoButton.Variant.SECONDARY, skin, () -> goTo(ScreenId.MAP));
-        result.add(map)
-                .minWidth(Theme.BUTTON_MIN_WIDTH).height(Theme.BUTTON_HEIGHT);
+        choices.add(map).minWidth(poker == null ? Theme.BUTTON_MIN_WIDTH : 142).height(poker == null ? Theme.BUTTON_HEIGHT : 48);
+        if (poker != null) result.add(choices);
         return result;
     }
 }

@@ -136,11 +136,12 @@ public final class PokerRoundRenderer implements RoundRenderer {
 
                 if (item.kind() != ViewKind.CARD
                         && !item.id().equals("payout")
+                        && !item.id().endsWith(".best.category")
                         && !isBestCardMarker(item.id())) {
 
                     add(
                             UiText.wrap(
-                                    detailLabel(view, item)
+                                    UiText.body(item.label() + ": " + item.value(), skin)
                             )
                     ).growX().row();
                 }
@@ -357,23 +358,6 @@ public final class PokerRoundRenderer implements RoundRenderer {
         private static int emphasis(RoundOutcome outcome, boolean player) {
             if (outcome == RoundOutcome.DRAW) return 5;
             return (player ? outcome == RoundOutcome.WON : outcome == RoundOutcome.LOST) ? 7 : 2;
-        }
-
-        private com.badlogic.gdx.scenes.scene2d.ui.Label detailLabel(RoundView view, ViewItem item) {
-            boolean player = item.id().equals("player.best.category");
-            if (!player && !item.id().equals("house.best.category")) {
-                return UiText.body(item.label() + ": " + item.value(), skin);
-            }
-            String owner = player ? "Tu mano (abajo)" : "Casa (arriba)";
-            String result = switch (view.outcome()) {
-                case DRAW -> " · empate";
-                case WON -> player ? " · ganadora" : "";
-                case LOST -> player ? "" : " · ganadora";
-                default -> "";
-            };
-            var label = UiText.body(owner + result + " · " + PokerHandCaption.describe(view, player, item.value()), skin);
-            label.setColor(player ? PLAYER_MARK : HOUSE_MARK);
-            return label;
         }
 
         //Create a group of three card positions
