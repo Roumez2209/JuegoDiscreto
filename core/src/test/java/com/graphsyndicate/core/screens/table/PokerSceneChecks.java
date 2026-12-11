@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /** Desktop checks: run with the real skin after LWJGL has initialized its graphics context. */
 public final class PokerSceneChecks {
     public static void run(Skin skin) {
+        checkSharedCardEmphasis(skin);
         for (boolean motion : List.of(true, false)) {
             ActionOption fold = new ActionOption(PokerAction.FOLD, "Retirarse");
             ViewItem hidden = new ViewItem("house.card.0", "Casa", "HIDDEN", ViewKind.CARD);
@@ -54,6 +55,35 @@ public final class PokerSceneChecks {
             if (countFaces(board) != 0 || countFaces(next) != 3) throw new AssertionError("Published faces");
 
         }
+    }
+
+    // A single shared community card must retain both owners' marks after showdown.
+    private static void checkSharedCardEmphasis(Skin skin) {
+        var items = List.of(new ViewItem("community.card.0", "", "AH", ViewKind.CARD),
+                new ViewItem("player.best.0", "", "community.card.0", ViewKind.TEXT),
+                new ViewItem("house.best.0", "", "community.card.0", ViewKind.TEXT));
+        for (RoundOutcome outcome : List.of(RoundOutcome.WON, RoundOutcome.LOST, RoundOutcome.DRAW)) {
+            var view = new RoundView(TableType.POKER, "Póker", "", true, outcome, items, List.of());
+            var board = new PokerRoundRenderer(() -> false).render(view, skin, ignored -> {});
+            var frame = findCardFrame(board);
+            if (frame == null || frame.getPadBottom() <= 0 || frame.getPadTop() <= 0) {
+                throw new AssertionError("Missing shared-card bands");
+            }
+            int comparison = Float.compare(frame.getPadBottom(), frame.getPadTop());
+            int expected = outcome == RoundOutcome.WON ? 1 : outcome == RoundOutcome.LOST ? -1 : 0;
+            if (comparison != expected) throw new AssertionError("Incorrect emphasis for " + outcome);
+        }
+    }
+
+    private static com.badlogic.gdx.scenes.scene2d.ui.Table findCardFrame(Group group) {
+        for (Actor actor : group.getChildren()) {
+            if (actor instanceof PokerCardActor) return (com.badlogic.gdx.scenes.scene2d.ui.Table) group;
+            if (actor instanceof Group child) {
+                var frame = findCardFrame(child);
+                if (frame != null) return frame;
+            }
+        }
+        return null;
     }
 
     private static int countFaces(Group group) {
