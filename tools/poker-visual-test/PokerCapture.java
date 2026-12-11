@@ -58,7 +58,18 @@ public final class PokerCapture extends GraphSyndicateGame {
                 var stage = (Stage) Gdx.input.getInputProcessor();
                 if (stage.getRoot().findActor("Escenario de personaje y mascota") == null)
                     throw new AssertionError("Missing poker result performance");
-                capture(1280, 720, "resumen.png");
+                var overlay = (Group) stage.getRoot().findActor("Presentación de resultado");
+                Actor reason = overlay.findActor("Explicación de la mano");
+                if (reason.getColor().a != (ambientMotion() ? 0f : 1f))
+                    throw new AssertionError("Incorrect initial comparison timing");
+                click("Volver a las cartas");
+                if (overlay.getStage() != null) throw new AssertionError("Early dismissal failed");
+                click("Ver resumen");
+                overlay = stage.getRoot().findActor("Presentación de resultado");
+                reason = overlay.findActor("Explicación de la mano");
+                capture(1280, 720, "resumen-entrada.png", 7);
+                capture(1280, 720, "resumen.png", 90);
+                if (reason.getColor().a != 1f) throw new AssertionError("Explanation never appeared");
             }
             click("Volver a las cartas");
             for (int i = 0; i < 40; i++) getScreen().render(1f / 30);
@@ -100,15 +111,15 @@ public final class PokerCapture extends GraphSyndicateGame {
     }
 
     private void capture(int width, int height) {
-        capture(width, height, (finished ? "final-" : "") + width + "x" + height + ".png");
+        capture(width, height, (finished ? "final-" : "") + width + "x" + height + ".png", 90);
     }
 
-    private void capture(int width, int height, String filename) {
+    private void capture(int width, int height, String filename, int frames) {
         FrameBuffer buffer = new FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
         buffer.begin();
         try {
             getScreen().resize(width, height);
-            for (int frame = 0; frame < 90; frame++) getScreen().render(1f / 30);
+            for (int frame = 0; frame < frames; frame++) getScreen().render(1f / 30);
             Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, width, height);
             PixmapIO.PNG png = new PixmapIO.PNG();
             try {
