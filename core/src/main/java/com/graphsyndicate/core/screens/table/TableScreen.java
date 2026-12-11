@@ -200,7 +200,9 @@ public final class TableScreen extends BaseScreen {
         if (outcome == RoundOutcome.WON || outcome == RoundOutcome.LOST) {
             boolean won = outcome == RoundOutcome.WON;
             reactToResult(won);
-            if (roulette == null) {
+            if (poker != null) {
+                if (won) showPayout(step.paidOut(), true);
+            } else if (roulette == null) {
                 showResultOverlay(step.round(), step.paidOut(), won);
             } else {
                 // Leave the winning pocket and the official balance visible before the overlay.
@@ -380,6 +382,12 @@ public final class TableScreen extends BaseScreen {
             result.add(UiText.accent(payoutText(view.outcome(), paidOut), skin)).row();
         }
         result.add(UiText.body("Saldo actual: " + session.state().tokens() + " fichas", skin)).padBottom(Theme.PAD_M).row();
+        if (poker != null) {
+            result.add(new CasinoButton("Ver resumen", CasinoButton.Variant.PRIMARY, skin, () -> {
+                var summary = new com.graphsyndicate.core.ui.PokerSummaryDialog(view, paidOut, session.state().tokens(), skin);
+                summary.show(stage, null);
+            })).minWidth(Theme.BUTTON_MIN_WIDTH).height(Theme.BUTTON_HEIGHT).padBottom(5).row();
+        }
         result.add(new CasinoButton("Volver al mapa", CasinoButton.Variant.PRIMARY, skin, () -> goTo(ScreenId.MAP)))
                 .minWidth(Theme.BUTTON_MIN_WIDTH).height(Theme.BUTTON_HEIGHT);
         return result;
