@@ -51,8 +51,6 @@ public final class PokerCapture extends GraphSyndicateGame {
         if (finished) {
             var before = controller.state();
             var view = controller.roundView();
-            if (present("Volver a las cartas") || present("Ver mesa")) throw new AssertionError("Automatic modal");
-            click("Ver resumen");
             if (view.outcome() == com.graphsyndicate.domain.table.RoundOutcome.WON
                     || view.outcome() == com.graphsyndicate.domain.table.RoundOutcome.LOST) {
                 var stage = (Stage) Gdx.input.getInputProcessor();
@@ -60,16 +58,20 @@ public final class PokerCapture extends GraphSyndicateGame {
                     throw new AssertionError("Missing poker result performance");
                 var overlay = (Group) stage.getRoot().findActor("Presentación de resultado");
                 Actor reason = overlay.findActor("Explicación de la mano");
-                if (reason.getColor().a != (ambientMotion() ? 0f : 1f))
-                    throw new AssertionError("Incorrect initial comparison timing");
+                if (reason.getColor().a != 1f) throw new AssertionError("Automatic result did not settle");
                 click("Volver a las cartas");
                 if (overlay.getStage() != null) throw new AssertionError("Early dismissal failed");
                 click("Ver resumen");
                 overlay = stage.getRoot().findActor("Presentación de resultado");
                 reason = overlay.findActor("Explicación de la mano");
+                if (reason.getColor().a != (ambientMotion() ? 0f : 1f))
+                    throw new AssertionError("Incorrect initial comparison timing");
                 capture(1280, 720, "resumen-entrada.png", 7);
                 capture(1280, 720, "resumen.png", 90);
                 if (reason.getColor().a != 1f) throw new AssertionError("Explanation never appeared");
+            } else {
+                if (present("Volver a las cartas")) throw new AssertionError("Unexpected automatic receipt");
+                click("Ver resumen");
             }
             click("Volver a las cartas");
             for (int i = 0; i < 40; i++) getScreen().render(1f / 30);

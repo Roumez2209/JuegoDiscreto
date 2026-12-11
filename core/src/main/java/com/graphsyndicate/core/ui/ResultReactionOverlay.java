@@ -179,6 +179,8 @@ public final class ResultReactionOverlay extends Table {
             }
             CatReaction pose = companion instanceof CatReaction reaction ? reaction
                     : won ? CatReaction.JUMP : CatReaction.COMFORT;
+            // Give Luke a visible victory hop on the stage while preserving special reactions.
+            if (table == TableType.POKER && won && pose == CatReaction.PET) pose = CatReaction.JUMP;
             TextureRegion sprite = game.characterArt().frame(pose.region(), motion ? time : .18f, .15f, false);
             if (!won && pose == CatReaction.WATCH) {
                 sprite = game.characterArt().region("gato/consolar");

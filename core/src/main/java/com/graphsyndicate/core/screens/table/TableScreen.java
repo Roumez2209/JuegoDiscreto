@@ -203,9 +203,8 @@ public final class TableScreen extends BaseScreen {
         if (outcome == RoundOutcome.WON || outcome == RoundOutcome.LOST) {
             boolean won = outcome == RoundOutcome.WON;
             reactToResult(won);
-            if (poker != null) {
-                if (won) showPayout(step.paidOut(), true);
-            } else if (roulette == null) {
+            // Poker reaches this point after its final deal and hand reveal have finished.
+            if (roulette == null) {
                 showResultOverlay(step.round(), step.paidOut(), won);
             } else {
                 // Leave the winning pocket and the official balance visible before the overlay.
