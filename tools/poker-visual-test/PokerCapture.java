@@ -53,6 +53,13 @@ public final class PokerCapture extends GraphSyndicateGame {
             var view = controller.roundView();
             if (present("Volver a las cartas") || present("Ver mesa")) throw new AssertionError("Automatic modal");
             click("Ver resumen");
+            if (view.outcome() == com.graphsyndicate.domain.table.RoundOutcome.WON
+                    || view.outcome() == com.graphsyndicate.domain.table.RoundOutcome.LOST) {
+                var stage = (Stage) Gdx.input.getInputProcessor();
+                if (stage.getRoot().findActor("Escenario de personaje y mascota") == null)
+                    throw new AssertionError("Missing poker result performance");
+                capture(1280, 720, "resumen.png");
+            }
             click("Volver a las cartas");
             for (int i = 0; i < 40; i++) getScreen().render(1f / 30);
             if (present("Volver a las cartas") || !present("Ver resumen")) throw new AssertionError("Showdown lost");
@@ -93,6 +100,10 @@ public final class PokerCapture extends GraphSyndicateGame {
     }
 
     private void capture(int width, int height) {
+        capture(width, height, (finished ? "final-" : "") + width + "x" + height + ".png");
+    }
+
+    private void capture(int width, int height, String filename) {
         FrameBuffer buffer = new FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
         buffer.begin();
         try {
@@ -102,7 +113,6 @@ public final class PokerCapture extends GraphSyndicateGame {
             PixmapIO.PNG png = new PixmapIO.PNG();
             try {
                 png.setFlipY(true);
-                String filename = (finished ? "final-" : "") + width + "x" + height + ".png";
                 png.write(Gdx.files.absolute(System.getProperty("captures")).child(filename), pixels);
             } catch (IOException failure) {
                 throw new IllegalStateException("Could not save poker capture", failure);

@@ -8,11 +8,13 @@ Al continuar, el reparto muestra la tercera carta del jugador y la comunitaria. 
 
 La mesa conserva las cartas repartidas. La franja dorada inferior marca la selección del jugador y la celeste superior la de la casa. Una comunitaria puede llevar ambas. El panel junto al tapete reúne las tres cartas de cada participante, la categoría y el resultado. Las manos empatadas reciben el mismo énfasis. Al retirarse, la casa permanece cubierta.
 
-**Ver resumen** abre el recibo del premio y el saldo. **Volver a las cartas** cierra el recibo y **Volver al mapa** sale de la mesa. Estas acciones pertenecen a la presentación.
+**Ver resumen** muestra al personaje y su mascota celebrando la victoria o reaccionando a la derrota junto a las dos combinaciones, la explicación del resultado, el premio y el saldo. En empate o retirada abre el recibo. **Volver a las cartas** cierra el recibo y **Volver al mapa** sale de la mesa. Estas acciones pertenecen a la presentación.
 
 ![Ronda activa de Póker a 1280 × 720](mesa.png)
 
 ![Cartas reveladas y comparación a 1280 × 720](enfrentamiento.png)
+
+![Resumen de una victoria de Póker a 1280 × 720](resumen.png)
 
 ## Datos utilizados
 

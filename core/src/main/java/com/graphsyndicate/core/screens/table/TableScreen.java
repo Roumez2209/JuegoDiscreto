@@ -238,7 +238,7 @@ public final class TableScreen extends BaseScreen {
                 payout, session.state().tokens(), () -> closePresentation(amount, won), () -> {
                     if (!replay.locked()) goTo(ScreenId.MAP);
                 },
-                overlayReplay, roulette == null ? null : new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()));
+                poker == null ? null : pokerComparison(view), overlayReplay, roulette == null ? null : new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()));
         stage.cancelTouchFocus();
         stage.addActor(overlay);
         stage.setKeyboardFocus(overlay);
@@ -253,7 +253,7 @@ public final class TableScreen extends BaseScreen {
             overlay = null;
             overlayReplay = null;
             hud.medallion().finishReaction();
-            showPayout(amount, won);
+            if (poker == null) showPayout(amount, won);
         }
     }
 
@@ -393,6 +393,16 @@ public final class TableScreen extends BaseScreen {
         return column;
     }
 
+    // Both the felt and the cinematic read the same published cards and tie breaker.
+    private Table pokerComparison(RoundView view) {
+        Table comparison = new Table();
+        comparison.add(handColumn(view, true)).width(160).top().padRight(4);
+        comparison.add(handColumn(view, false)).width(160).top().padLeft(4).row();
+        comparison.add(UiText.wrap(UiText.body(PokerHandCaption.reason(view), skin)))
+                .colspan(2).width(322).padTop(5);
+        return comparison;
+    }
+
     private Table resultPanel(RoundView view, int paidOut) {
         ResultBanner result = new ResultBanner(view.outcome(), skin);
         if (game.ambientMotion()) {
@@ -400,11 +410,7 @@ public final class TableScreen extends BaseScreen {
         }
         if (poker != null && (view.outcome() == RoundOutcome.WON || view.outcome() == RoundOutcome.LOST
                 || view.outcome() == RoundOutcome.DRAW)) {
-            Table comparison = new Table();
-            comparison.add(handColumn(view, true)).width(160).top().padRight(4);
-            comparison.add(handColumn(view, false)).width(160).top().padLeft(4);
-            result.add(comparison).padBottom(5).row();
-            result.add(UiText.wrap(UiText.body(PokerHandCaption.reason(view), skin))).width(322).padBottom(6).row();
+            result.add(pokerComparison(view)).padBottom(6).row();
         }
         if (paidOut != UiStep.UNKNOWN_PAYOUT) {
             result.add(UiText.accent(payoutText(view.outcome(), paidOut), skin)).row();
@@ -413,6 +419,11 @@ public final class TableScreen extends BaseScreen {
         Table choices = poker == null ? result : new Table();
         if (poker != null) {
             choices.add(new PokerControl("Ver resumen", CasinoButton.Variant.PRIMARY, skin, () -> {
+                if (overlay != null) return;
+                if (view.outcome() == RoundOutcome.WON || view.outcome() == RoundOutcome.LOST) {
+                    showResultOverlay(view, paidOut, view.outcome() == RoundOutcome.WON);
+                    return;
+                }
                 var summary = new com.graphsyndicate.core.ui.PokerSummaryDialog(view, paidOut, session.state().tokens(), skin);
                 summary.show(stage, null);
             })).minWidth(142).height(48).padRight(4);
