@@ -13,10 +13,11 @@ import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.session.GameApiFactories;
 import com.graphsyndicate.core.session.SessionController;
+import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.map.Vertex;
 import java.io.IOException;
 
-/** Standalone test launcher. Capture the real TableScreen using the project's existing demo. */
+/** Standalone test launcher. Capture the real TableScreen with the production casino factory. */
 public final class PokerCapture extends GraphSyndicateGame {
     private static final int[][] SIZES = {
             {1024, 768}, {1280, 720}, {1366, 768}, {1920, 1080}, {1920, 1200}, {2560, 1440}
@@ -29,7 +30,9 @@ public final class PokerCapture extends GraphSyndicateGame {
     @Override public void create() {
         super.create();
         PokerSceneChecks.run(skin());
-        controller = new SessionController(GameApiFactories.demo().get(), CharacterCatalog.ALL.get(1));
+        controller = new SessionController(
+                GameApiFactories.withTables(new Graph(), GameApiFactories.casinoTables()).get(),
+                CharacterCatalog.ALL.get(1));
         travel(Vertex.ROULETTE);
         controller.enterRound();
         controller.act(controller.roundView().actions().get(0));
@@ -46,15 +49,29 @@ public final class PokerCapture extends GraphSyndicateGame {
     @Override public void render() {
         for (int[] size : SIZES) capture(size[0], size[1]);
         if (finished) {
+            var before = controller.state();
+            var view = controller.roundView();
+            if (present("Volver a las cartas") || present("Ver mesa")) throw new AssertionError("Automatic modal");
+            click("Ver resumen");
+            click("Volver a las cartas");
+            for (int i = 0; i < 40; i++) getScreen().render(1f / 30);
+            if (present("Volver a las cartas") || !present("Ver resumen")) throw new AssertionError("Showdown lost");
+            if (!before.equals(controller.state()) || !view.equals(controller.roundView()))
+                throw new AssertionError("Presentation changed the session");
             click("Volver al mapa");
             navigator().applyPending();
             if (navigator().current() != ScreenId.MAP) throw new AssertionError("Map navigation failed");
             Gdx.app.exit();
         } else {
-            click("Retirarse");
+            click("Continuar");
             if (!controller.roundView().finished()) throw new AssertionError("Poker action was not accepted");
             finished = true;
         }
+    }
+
+    private boolean present(String label) {
+        var stage = (Stage) Gdx.input.getInputProcessor();
+        return find(stage.getRoot(), label) != null;
     }
 
     private void click(String label) {
