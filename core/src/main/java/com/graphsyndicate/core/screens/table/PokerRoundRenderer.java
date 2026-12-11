@@ -5,6 +5,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Align;
+import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -31,7 +34,14 @@ public final class PokerRoundRenderer implements RoundRenderer {
 
     private final BooleanSupplier motion;
 
+    private final Consumer<Cue> sound;
+
     public PokerRoundRenderer(BooleanSupplier motion) {
+        this(motion, ignored -> {});
+    }
+
+    public PokerRoundRenderer(BooleanSupplier motion, Consumer<Cue> sound) {
+        this.sound = sound;
         this.motion = motion;
     }
 
@@ -45,7 +55,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
                 view,
                 skin,
                 onAction,
-                motion.getAsBoolean()
+                motion.getAsBoolean(), sound
         );
     }
 
@@ -69,6 +79,8 @@ public final class PokerRoundRenderer implements RoundRenderer {
         private static final Color HOUSE_MARK = Color.valueOf("61CDE1");
 
         private final Skin skin;
+        private final Consumer<Cue> sound;
+        private Image dealer;
         private final List<CasinoButton> buttons = new ArrayList<>();
         private final List<Slot> slots = new ArrayList<>();
         private final Table controls = new Table();
@@ -87,9 +99,10 @@ public final class PokerRoundRenderer implements RoundRenderer {
                 RoundView view,
                 Skin skin,
                 Consumer<ActionOption> onAction,
-                boolean motion
+                boolean motion, Consumer<Cue> sound
         ) {
             this.motion = motion;
+            this.sound = sound;
             this.skin = skin;
 
             Table felt = new Table();
@@ -187,19 +200,19 @@ public final class PokerRoundRenderer implements RoundRenderer {
 
                     int dealt = 0;
 
-                    for (Slot slot : slots) {
-                        if (slot.value() != null) {
-                            deal(
-                                    slot.frame(),
-                                    dealt++ * .065f
-                            );
+                    // Deal around the table before starting the next pass.
+                    for (int index = 0; index < 3; index++) {
+                        for (Slot slot : slots) {
+                            if (slot.index() == index && slot.value() != null) {
+                                deal(slot.frame(), dealt++ * .13f);
+                            }
                         }
                     }
 
                     addAction(
                             Actions.sequence(
                                     Actions.delay(
-                                            dealt * .065f + .26f
+                                            dealt * .13f + .45f
                                     ),
                                     Actions.run(this::ready)
                             )
@@ -224,28 +237,30 @@ public final class PokerRoundRenderer implements RoundRenderer {
             enable(true);
         }
 
-        //Animate the cards without changing their slots
-        private static void deal(Table frame, float delay) {
-
-            var actor = frame.getChildren().first();
-
-            actor.getColor().a = 0;
-
-            actor.addAction(
-                    Actions.sequence(
-                            Actions.delay(delay),
-                            Actions.moveBy(-24, 35),
-                            Actions.parallel(
-                                    Actions.fadeIn(.22f),
-                                    Actions.moveBy(
-                                            24,
-                                            -35,
-                                            .24f,
-                                            Interpolation.fade
-                                    )
-                            )
-                    )
-            );
+        // Fly the back from the dealer. The published face appears only when the card lands.
+        private void deal(Table frame, float delay) {
+            var face = frame.getChildren().first();
+            face.setVisible(false);
+            var back = new Image(skin.getRegion(Styles.CARD_BACK));
+            frame.addActor(back);
+            back.setVisible(false);
+            back.addAction(Actions.sequence(Actions.delay(delay), Actions.run(() -> {
+                frame.validate();
+                Vector2 from = dealer.localToActorCoordinates(frame,
+                        new Vector2(dealer.getWidth() / 2, dealer.getHeight() / 2));
+                back.setSize(face.getWidth(), face.getHeight());
+                back.setOrigin(Align.center);
+                back.setPosition(from.x, from.y, Align.center);
+                back.setScale(.45f);
+                back.setRotation(-24);
+                back.setVisible(true);
+                sound.accept(Cue.CARD_SLIDE);
+                back.addAction(Actions.sequence(Actions.parallel(
+                        Actions.moveTo(face.getX(), face.getY(), .34f, Interpolation.pow3Out),
+                        Actions.rotateTo(0, .34f, Interpolation.sineOut),
+                        Actions.scaleTo(1, 1, .34f, Interpolation.sineOut)),
+                        Actions.run(() -> face.setVisible(true)), Actions.removeActor()));
+            })));
         }
 
         //Update the cards after CONTINUE or FOLD
@@ -293,7 +308,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
             } else if (fold) {
                 addAction(Actions.sequence(Actions.delay(.28f), Actions.run(done)));
             } else {
-                addAction(Actions.sequence(Actions.delay(1.42f), Actions.run(() -> {
+                addAction(Actions.sequence(Actions.delay(1.54f), Actions.run(() -> {
                     highlightBestCards(result);
                     if (result.outcome() != RoundOutcome.DEMO) {
                         controls.add(UiText.accent("Comparando las manos", skin)).padLeft(12);
@@ -305,11 +320,12 @@ public final class PokerRoundRenderer implements RoundRenderer {
 
         private void flipHouseCard(Slot slot, String face) {
             Table frame = slot.frame();
-            frame.addAction(Actions.sequence(Actions.delay(.58f + .18f * slot.index()),
+            frame.addAction(Actions.sequence(Actions.delay(.72f + .18f * slot.index()),
                     Actions.scaleTo(.04f, 1.05f, .14f, Interpolation.sineIn),
                     Actions.run(() -> {
                         frame.clearChildren();
                         frame.add(new PokerCardActor(face, skin)).grow();
+                        sound.accept(Cue.CARD_FLIP);
                     }),
                     Actions.scaleTo(1f, 1f, .18f, Interpolation.sineOut)));
         }
@@ -375,15 +391,15 @@ public final class PokerRoundRenderer implements RoundRenderer {
 
             if (house) {
 
-                Image portrait = new Image(
+                dealer = new Image(
                         skin.getRegion("dealer-poker")
                 );
 
-                portrait.setScaling(
+                dealer.setScaling(
                         com.badlogic.gdx.utils.Scaling.fit
                 );
 
-                seat.add(portrait)
+                seat.add(dealer)
                         .size(52, 38)
                         .padRight(4);
             }

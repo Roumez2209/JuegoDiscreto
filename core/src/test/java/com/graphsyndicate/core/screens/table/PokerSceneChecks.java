@@ -22,8 +22,13 @@ public final class PokerSceneChecks {
             RoundView initialDeal = new RoundView(TableType.POKER, "Póker", "", false, RoundOutcome.PENDING,
                     List.of(hidden, new ViewItem("community.card.0", "", "QD", ViewKind.CARD),
                             new ViewItem("community.card.1", "", "9C", ViewKind.CARD)), List.of(fold));
-            var initialBoard = new PokerRoundRenderer(() -> motion).render(initialDeal, skin, ignored -> {});
+            var cues = new java.util.ArrayList<com.graphsyndicate.core.audio.AudioManager.Cue>();
+            var initialBoard = new PokerRoundRenderer(() -> motion, cues::add).render(initialDeal, skin, ignored -> {});
             if (countFaces(initialBoard) != 2) throw new AssertionError("Both public cards must be face up");
+            for (int i = 0; i < 90; i++) initialBoard.act(1f / 60f);
+            // Each published slot gets one swish. Empty slots and reduced motion stay quiet.
+            if (java.util.Collections.frequency(cues, com.graphsyndicate.core.audio.AudioManager.Cue.CARD_SLIDE)
+                    != (motion ? 3 : 0)) throw new AssertionError("Deal sound timing");
             AtomicInteger calls = new AtomicInteger();
             var board = new PokerRoundRenderer(() -> motion).render(open, skin, choice -> {
                 if (choice != fold) throw new AssertionError("Option was replaced");
