@@ -156,8 +156,8 @@ public final class PokerRoundRenderer implements RoundRenderer {
                                 ? CasinoButton.Variant.SECONDARY
                                 : CasinoButton.Variant.PRIMARY;
 
-                CasinoButton button = new CasinoButton(
-                        option.label(),
+                CasinoButton button = new PokerControl(
+                        option.action() == PokerAction.FOLD ? "Retirarse" : option.action() == PokerAction.CONTINUE ? "Continuar" : option.label(),
                         style,
                         skin,
                         () -> {
@@ -262,7 +262,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
             };
             controls.clearChildren();
             if (motion && !fold) {
-                controls.add(new CasinoButton("Saltar reparto", CasinoButton.Variant.SECONDARY, skin, done))
+                controls.add(new PokerControl("Saltar reparto", CasinoButton.Variant.SECONDARY, skin, done))
                         .height(48).pad(5);
             }
 
@@ -292,7 +292,12 @@ public final class PokerRoundRenderer implements RoundRenderer {
             } else if (fold) {
                 addAction(Actions.sequence(Actions.delay(.28f), Actions.run(done)));
             } else {
-                addAction(Actions.sequence(Actions.delay(1.42f), Actions.run(() -> highlightBestCards(result)),
+                addAction(Actions.sequence(Actions.delay(1.42f), Actions.run(() -> {
+                    highlightBestCards(result);
+                    if (result.outcome() != RoundOutcome.DEMO) {
+                        controls.add(UiText.accent("Comparando las manos", skin)).padLeft(12);
+                    }
+                }),
                         Actions.delay(.5f), Actions.run(done)));
             }
         }

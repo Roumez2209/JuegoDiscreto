@@ -28,7 +28,18 @@ final class PokerCardActor extends Table {
         return value != null && value.matches("(?:[2-9TJQKA]|10)[SHDC]");
     }
 
+    private final TextureRegion shadowPixel;
+
+    @Override public void draw(Batch batch, float parentAlpha) {
+        float saved = batch.getPackedColor();
+        batch.setColor(.03f, .05f, .05f, .42f * parentAlpha * getColor().a);
+        batch.draw(shadowPixel, getX() + 2, getY() - 3, getWidth(), getHeight());
+        batch.setPackedColor(saved);
+        super.draw(batch, parentAlpha);
+    }
+
     PokerCardActor(String value, Skin skin) {
+        shadowPixel = skin.getRegion(Styles.WHITE);
         if (!hasFace(value)) {
             add(new Image(skin.getRegion(Styles.CARD_BACK))).grow();
             return;

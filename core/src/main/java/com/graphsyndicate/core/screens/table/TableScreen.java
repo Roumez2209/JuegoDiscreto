@@ -384,12 +384,15 @@ public final class TableScreen extends BaseScreen {
         }
         result.add(UiText.body("Saldo actual: " + session.state().tokens() + " fichas", skin)).padBottom(Theme.PAD_M).row();
         if (poker != null) {
-            result.add(new CasinoButton("Ver resumen", CasinoButton.Variant.PRIMARY, skin, () -> {
+            result.add(new PokerControl("Ver resumen", CasinoButton.Variant.PRIMARY, skin, () -> {
                 var summary = new com.graphsyndicate.core.ui.PokerSummaryDialog(view, paidOut, session.state().tokens(), skin);
                 summary.show(stage, null);
             })).minWidth(Theme.BUTTON_MIN_WIDTH).height(Theme.BUTTON_HEIGHT).padBottom(5).row();
         }
-        result.add(new CasinoButton("Volver al mapa", CasinoButton.Variant.PRIMARY, skin, () -> goTo(ScreenId.MAP)))
+        CasinoButton map = poker == null
+                ? new CasinoButton("Volver al mapa", CasinoButton.Variant.PRIMARY, skin, () -> goTo(ScreenId.MAP))
+                : new PokerControl("Volver al mapa", CasinoButton.Variant.SECONDARY, skin, () -> goTo(ScreenId.MAP));
+        result.add(map)
                 .minWidth(Theme.BUTTON_MIN_WIDTH).height(Theme.BUTTON_HEIGHT);
         return result;
     }
