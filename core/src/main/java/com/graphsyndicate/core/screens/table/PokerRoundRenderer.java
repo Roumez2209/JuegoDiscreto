@@ -135,6 +135,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
             for (ViewItem item : view.items()) {
 
                 if (item.kind() != ViewKind.CARD
+                        && !item.id().equals("payout")
                         && !isBestCardMarker(item.id())) {
 
                     add(
@@ -365,7 +366,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
                 case LOST -> player ? "" : " · ganadora";
                 default -> "";
             };
-            var label = UiText.body(owner + result + ": " + item.value(), skin);
+            var label = UiText.body(owner + result + " · " + PokerHandCaption.describe(view, player, item.value()), skin);
             label.setColor(player ? PLAYER_MARK : HOUSE_MARK);
             return label;
         }
