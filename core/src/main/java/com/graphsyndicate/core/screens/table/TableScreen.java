@@ -57,6 +57,7 @@ public final class TableScreen extends BaseScreen {
     private final Cell<?> medallionCell;
     private final Cell<?> reactionCell;
     private boolean revealing;
+    private PokerRoundRenderer.Board poker;
     private final MapTravel replay = new MapTravel();
     private ReplayControl tableReplay;
     private ReplayControl overlayReplay;
@@ -157,10 +158,11 @@ public final class TableScreen extends BaseScreen {
         if (revealing || game.navigator().hasPending()) {
             return;
         }
-        if (roulette != null) revealing = true;
+        if (roulette != null || poker != null) revealing = true;
         UiStep step = session.act(option);
         if (step.kind() != UiStep.Kind.ROUND_FINISHED) {
             revealing = false;
+            if (poker != null && step.kind() == UiStep.Kind.STAY) poker.ready();
             if (roulette != null && step.kind() == UiStep.Kind.STAY) roulette.reject();
             apply(step);
             return;
@@ -185,7 +187,10 @@ public final class TableScreen extends BaseScreen {
                     MessageBanner.Tone.ERROR);
             return;
         }
-        showResolvedAction(step);
+        if (poker != null) {
+            poker.finish(step.round(), option.action() == com.graphsyndicate.domain.games.poker.PokerAction.FOLD,
+                    () -> showResolvedAction(step));
+        } else showResolvedAction(step);
     }
 
     private void showResolvedAction(UiStep step) {
@@ -284,6 +289,7 @@ public final class TableScreen extends BaseScreen {
     }
 
     private String payoutText(RoundOutcome outcome, int paidOut) {
+        if (poker != null) return "Premio bruto: " + paidOut + " fichas";
         if (outcome == RoundOutcome.WON) {
             long gain = (long) paidOut - session.acceptedEntryCost();
             return gain > 0 ? "Ganancia neta: +" + gain + " fichas" : "Premio: " + paidOut + " fichas";
@@ -344,8 +350,10 @@ public final class TableScreen extends BaseScreen {
         if (roulette == null || !view.finished() || RouletteRoundRenderer.winningNumber(view).isEmpty()) {
             roundBody.clearChildren();
             var board = renderer.render(view, skin, this::onAction);
+            poker = board instanceof PokerRoundRenderer.Board cards ? cards : null;
             roulette = board instanceof RouletteRoundRenderer.Presentation specialized ? specialized : null;
-            roundBody.add(board).grow().row();
+            roundBody.add(board).grow();
+            if (poker == null || !view.finished()) roundBody.row();
         }
         if (roulette != null) {
             roundMessage.setText(view.finished() ? "Resultado confirmado" : "Elige una apuesta y confirma el giro");
@@ -357,7 +365,8 @@ public final class TableScreen extends BaseScreen {
                 }, tableReplay);
             }
         } else {
-            roundMessage.setText(view.message());
+            roundMessage.setText(poker == null ? view.message()
+                    : "Entrada: " + session.acceptedEntryCost() + " fichas   ·   " + view.message());
             if (view.finished()) roundBody.add(resultPanel(view, paidOut)).padTop(Theme.PAD_M);
         }
     }
