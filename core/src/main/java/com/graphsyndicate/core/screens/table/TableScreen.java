@@ -188,6 +188,7 @@ public final class TableScreen extends BaseScreen {
             return;
         }
         if (poker != null) {
+            roundMessage.setText("Mesa de Póker");
             poker.finish(step.round(), option.action() == com.graphsyndicate.domain.games.poker.PokerAction.FOLD,
                     () -> showResolvedAction(step));
         } else showResolvedAction(step);

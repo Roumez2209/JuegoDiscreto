@@ -71,6 +71,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
         private final Skin skin;
         private final List<CasinoButton> buttons = new ArrayList<>();
         private final List<Slot> slots = new ArrayList<>();
+        private final Table controls = new Table();
         private final Gate gate = new Gate();
         private final boolean motion;
 
@@ -144,7 +145,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
                 }
             }
 
-            Table controls = new Table();
+
 
             //Create the available action buttons
             for (ActionOption option : view.actions()) {
@@ -251,114 +252,59 @@ public final class PokerRoundRenderer implements RoundRenderer {
                 boolean fold,
                 Runnable completed
         ) {
-            int changed = 0;
+            // Completing the animation only publishes the existing receipt to the screen.
+            // The gate also covers a skip on the same frame as natural completion.
+            Gate completion = new Gate();
+            completion.open();
+            Runnable done = () -> {
+                if (completion.claim()) completed.run();
+            };
+            controls.clearChildren();
+            if (motion && !fold) {
+                controls.add(new CasinoButton("Saltar reparto", CasinoButton.Variant.SECONDARY, skin, done))
+                        .height(48).pad(5);
+            }
 
-            //Only replace cards whose visible values changed
             for (Slot slot : slots) {
-
-                String next = card(
-                        result,
-                        slot.zone(),
-                        slot.index()
-                );
-
+                String next = card(result, slot.zone(), slot.index());
+                boolean house = slot.zone().equals("house");
                 if (!Objects.equals(slot.value(), next)) {
-
+                    boolean flip = motion && house && PokerCardActor.hasFace(next);
                     slot.frame().clearChildren();
-
                     if (next != null) {
-
-                        boolean reveal =
-                                motion
-                                        && slot.zone().equals("house")
-                                        && PokerCardActor.hasFace(next);
-
-                        slot.frame().add(
-                                new PokerCardActor(
-                                        reveal ? "HIDDEN" : next,
-                                        skin
-                                )
-                        ).grow();
-
-                        if (motion) {
-
-                            float delay = .12f * changed++;
-
+                        var card = new PokerCardActor(flip ? "HIDDEN" : next, skin);
+                        slot.frame().add(card).grow();
+                        if (motion && slot.value() == null) {
+                            float delay = house ? .28f : slot.zone().equals("player") ? 0f : .14f;
                             deal(slot.frame(), delay);
-
-                            //Reveal only cards authorized by the backend
-                            if (reveal) {
-                                slot.frame().addAction(
-                                        Actions.sequence(
-                                                Actions.delay(delay + .27f),
-                                                Actions.run(() -> {
-                                                    slot.frame().clearChildren();
-
-                                                    slot.frame().add(
-                                                            new PokerCardActor(
-                                                                    next,
-                                                                    skin
-                                                            )
-                                                    ).grow();
-                                                })
-                                        )
-                                );
-                            }
                         }
+                        if (flip) flipHouseCard(slot, next);
                     }
                 }
-
-                //Keep the existing community-card draw animation
-                if (motion
-                        && result.outcome() == RoundOutcome.DRAW
-                        && slot.zone().equals("community")
-                        && next != null) {
-
-                    slot.frame().addAction(
-                            Actions.sequence(
-                                    Actions.alpha(.6f),
-                                    Actions.fadeIn(.3f)
-                            )
-                    );
-                }
-
-                //Animate the player's cards when folding
-                if (motion
-                        && fold
-                        && slot.zone().equals("player")) {
-
-                    slot.frame().addAction(
-                            Actions.parallel(
-                                    Actions.fadeOut(.24f),
-                                    Actions.moveBy(
-                                            0,
-                                            -12,
-                                            .24f
-                                    )
-                            )
-                    );
+                if (motion && fold && slot.zone().equals("player")) {
+                    slot.frame().addAction(Actions.parallel(Actions.fadeOut(.24f), Actions.moveBy(0, -12, .24f)));
                 }
             }
-
-            //Highlight the best cards after the reveal animation
-            if (motion) {
-
-                addAction(
-                        Actions.sequence(
-                                Actions.delay(
-                                        .35f + .12f * changed
-                                ),
-                                Actions.run(() -> {
-                                    highlightBestCards(result);
-                                    completed.run();
-                                })
-                        )
-                );
-
-            } else {
+            if (!motion) {
                 highlightBestCards(result);
-                completed.run();
+                done.run();
+            } else if (fold) {
+                addAction(Actions.sequence(Actions.delay(.28f), Actions.run(done)));
+            } else {
+                addAction(Actions.sequence(Actions.delay(1.42f), Actions.run(() -> highlightBestCards(result)),
+                        Actions.delay(.5f), Actions.run(done)));
             }
+        }
+
+        private void flipHouseCard(Slot slot, String face) {
+            Table frame = slot.frame();
+            frame.addAction(Actions.sequence(Actions.delay(.58f + .18f * slot.index()),
+                    Actions.scaleTo(.04f, 1.05f, .14f, Interpolation.sineIn),
+                    Actions.run(() -> {
+                        frame.clearChildren();
+                        frame.add(new PokerCardActor(face, skin)).grow();
+                    }),
+                    Actions.scaleTo(1f, 1f, .18f, Interpolation.sineOut)));
         }
 
         //Check if an item identifies a card in a best hand
