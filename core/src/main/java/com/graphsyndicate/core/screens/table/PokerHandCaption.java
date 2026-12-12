@@ -48,7 +48,7 @@ final class PokerHandCaption {
         return switch (category) {
             case "TRIPS" -> "Trío de " + name;
             case "PAIR" -> "Pareja de " + name + " · desempate: "
-                    + display(ranks.get(0).equals(middle) ? ranks.get(2) : ranks.get(0));
+                    + display(kicker(ranks));
             case "HIGH_CARD" -> "Carta alta · " + display(String.join(" · ", ranks));
             default -> category;
         };
@@ -70,10 +70,18 @@ final class PokerHandCaption {
             if (!win.get(1).equals(lose.get(1))) return shortName(category) + " de "
                     + NAMES.get(RANKS.indexOf(win.get(1))) + " sobre " + NAMES.get(RANKS.indexOf(lose.get(1))) + ".";
         }
+        if ("PAIR".equals(category)) {
+            return "Desempate: " + display(kicker(win)) + " supera a " + display(kicker(lose)) + ".";
+        }
         for (int i = 0; i < 3; i++) {
             if (!win.get(i).equals(lose.get(i))) return "Desempate: " + display(win.get(i)) + " supera a " + display(lose.get(i)) + ".";
         }
         return view.message();
+    }
+
+    //The middle card belongs to the pair. Take the rank from the other end.
+    private static String kicker(List<String> ranks) {
+        return ranks.get(0).equals(ranks.get(1)) ? ranks.get(2) : ranks.get(0);
     }
 
     private static String shortName(String category) {

@@ -93,19 +93,19 @@ public final class PokerTable implements InspectableTable {
 
         if (!started) {
             return new TurnResult(
-                    false, false, "The round has not started"
+                    false, false, "La ronda aún no ha comenzado."
             );
         }
 
         if (finished) {
             return new TurnResult(
-                    false, true, "The round has already finished"
+                    false, true, "La ronda ya terminó."
             );
         }
 
         if (!(action instanceof PokerAction pokerAction)) {
             return new TurnResult(
-                    false, false, "Invalid poker action"
+                    false, false, "Acción de póker inválida."
             );
         }
 
@@ -116,7 +116,7 @@ public final class PokerTable implements InspectableTable {
             finished = true;
 
             return new TurnResult(
-                    true, true, "You folded"
+                    true, true, "Te retiraste."
             );
         }
 
@@ -153,9 +153,9 @@ public final class PokerTable implements InspectableTable {
         finished = true;
 
         String message = switch (outcome) {
-            case WON -> "You won!";
-            case LOST -> "You lost!";
-            case DRAW -> "It's a tie!";
+            case WON -> "¡Ganaste!";
+            case LOST -> "Perdiste.";
+            case DRAW -> "¡Empate!";
             default -> throw new IllegalStateException(
                     "Unexpected poker outcome"
             );
@@ -179,7 +179,7 @@ public final class PokerTable implements InspectableTable {
 
         if (!started) {
             throw new IllegalStateException(
-                    "The round has not started"
+                    "La ronda aún no ha comenzado."
             );
         }
 
@@ -200,7 +200,7 @@ public final class PokerTable implements InspectableTable {
         if (finished) {
             items.add(new ViewItem(
                     "payout",
-                    "Gross reward",
+                    "Premio bruto",
                     Integer.toString(finalPayout),
                     ViewKind.NUMBER
             ));
@@ -216,19 +216,19 @@ public final class PokerTable implements InspectableTable {
                 ? List.of()
                 : List.of(
                 new ActionOption(
-                        PokerAction.CONTINUE, "Continue"
+                        PokerAction.CONTINUE, "Continuar"
                 ),
                 new ActionOption(
-                        PokerAction.FOLD, "Fold"
+                        PokerAction.FOLD, "Retirarse"
                 )
         );
 
         String message = switch (outcome) {
-            case PENDING -> "Continue or fold";
-            case WON -> "You won!";
-            case LOST -> "You lost!";
-            case DRAW -> "It's a tie!";
-            case FOLD -> "You folded";
+            case PENDING -> "Continúa o retírate.";
+            case WON -> "¡Ganaste!";
+            case LOST -> "Perdiste.";
+            case DRAW -> "¡Empate!";
+            case FOLD -> "Te retiraste.";
             default -> throw new IllegalStateException(
                     "Unexpected poker outcome"
             );
@@ -236,7 +236,7 @@ public final class PokerTable implements InspectableTable {
 
         return new RoundView(
                 type(),
-                "Poker",
+                "Póker",
                 message,
                 finished,
                 outcome,
@@ -252,10 +252,15 @@ public final class PokerTable implements InspectableTable {
             List<PokerCard> cards,
             boolean visible
     ) {
+        String label = switch (owner) {
+            case "player" -> "Carta del jugador ";
+            case "house" -> "Carta de la casa ";
+            default -> "Carta comunitaria ";
+        };
         for (int i = 0; i < cards.size(); i++) {
             items.add(new ViewItem(
                     owner + ".card." + i,
-                    owner + " card " + (i + 1),
+                    label + (i + 1),
                     visible ? cardCode(cards.get(i)) : "HIDDEN",
                     ViewKind.CARD
             ));
@@ -270,7 +275,7 @@ public final class PokerTable implements InspectableTable {
     ) {
         items.add(new ViewItem(
                 owner + ".best.category",
-                "Best hand",
+                "Mejor mano",
                 best.value().category().name(),
                 ViewKind.TEXT
         ));
@@ -285,7 +290,7 @@ public final class PokerTable implements InspectableTable {
 
             items.add(new ViewItem(
                     owner + ".best." + i,
-                    "Best card " + (i + 1),
+                    "Carta seleccionada " + (i + 1),
                     cardId,
                     ViewKind.TEXT
             ));
