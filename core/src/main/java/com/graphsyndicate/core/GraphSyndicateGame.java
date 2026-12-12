@@ -23,6 +23,7 @@ import com.graphsyndicate.core.screens.ResultScreen;
 import com.graphsyndicate.core.screens.TicketScreen;
 import com.graphsyndicate.core.screens.table.GenericRoundRenderer;
 import com.graphsyndicate.core.screens.table.PokerRoundRenderer;
+import com.graphsyndicate.core.screens.table.BlackjackRenderer;
 import com.graphsyndicate.core.screens.table.RoundRenderers;
 import com.graphsyndicate.core.screens.table.RouletteRoundRenderer;
 import com.graphsyndicate.core.screens.table.TableScreen;
@@ -78,6 +79,7 @@ public class GraphSyndicateGame extends Game {
         this.graph = Objects.requireNonNull(graph, "graph");
         this.sessionFactory = GameApiFactories.withTables(this.graph, tables);
         this.roundRenderers = new RoundRenderers(new GenericRoundRenderer())
+                .register(TableType.BLACKJACK, new BlackjackRenderer(this::ambientMotion, cue -> audio.play(cue)))
                 .register(TableType.POKER, new PokerRoundRenderer(this::ambientMotion, cue -> audio.play(cue)))
                 .register(TableType.ROULETTE, new RouletteRoundRenderer(this));
     }
