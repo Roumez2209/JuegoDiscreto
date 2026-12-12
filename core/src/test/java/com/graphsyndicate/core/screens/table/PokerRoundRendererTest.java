@@ -1,11 +1,26 @@
 package com.graphsyndicate.core.screens.table;
 
-import com.graphsyndicate.domain.table.*;
-import org.junit.jupiter.api.Test;
+import com.graphsyndicate.domain.table.RoundOutcome;
+import com.graphsyndicate.domain.table.RoundView;
+import com.graphsyndicate.domain.table.TableType;
+import com.graphsyndicate.domain.table.ViewItem;
+import com.graphsyndicate.domain.table.ViewKind;
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PokerRoundRendererTest {
+    @Test void showsThePublishedDescriptionAndReason() {
+        var view = new RoundView(TableType.POKER, "", "", true, RoundOutcome.WON, List.of(
+                new ViewItem("player.best.description", "", "Pareja de nueves · desempate: A", ViewKind.TEXT),
+                new ViewItem("showdown.reason", "", "Desempate: A supera a 7.", ViewKind.TEXT)), List.of());
+        assertEquals("Pareja de nueves · desempate: A", PokerHandCaption.describe(view, true));
+        assertEquals("Desempate: A supera a 7.", PokerHandCaption.reason(view));
+    }
+
     @Test void recognizesEveryFaceAndKeepsUnknownValuesCovered() {
         for (String rank : List.of("2","3","4","5","6","7","8","9","10","J","Q","K","A")) {
             for (char suit : "SHDC".toCharArray()) assertTrue(PokerCardActor.hasFace(rank + suit));

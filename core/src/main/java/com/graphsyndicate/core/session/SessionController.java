@@ -124,22 +124,31 @@ public final class SessionController {
     }
 
     private UiStep startRound() {
-        boolean roulette = api.getState().currentVertex() == Vertex.ROULETTE;
+        Vertex table = api.getState().currentVertex();
+        boolean roulette = table == Vertex.ROULETTE;
         StartResult start = api.startRound();
         if (start.success()) {
             return UiStep.showRound(start.round(), null);
         }
+        String reason = table == Vertex.POKER ? switch (start.status()) {
+            case TABLE_ERROR -> "No se pudo iniciar el póker. Se devolvió la entrada.";
+            case TABLE_UNAVAILABLE -> "La mesa de póker no está disponible.";
+            case ROUND_ALREADY_ACTIVE -> "La ronda de póker ya comenzó.";
+            case ROUND_ALREADY_FINISHED -> "La ronda de póker ya terminó.";
+            case NOT_AT_TABLE -> "No hay una mesa de póker preparada.";
+            case STARTED -> start.message();
+        } : start.message();
         if (start.status() == StartStatus.TABLE_ERROR || start.status() == StartStatus.TABLE_UNAVAILABLE) {
-            String message = !roulette ? start.message() : start.status() == StartStatus.TABLE_ERROR
+            String message = !roulette ? reason : start.status() == StartStatus.TABLE_ERROR
                     ? "No se pudo iniciar la ruleta. Se devolvió la entrada." : "La mesa de ruleta no está disponible.";
             return UiStep.returnToMap(message);
         }
         RoundView current = api.getRoundView();
         if (current == null || current.finished()) {
             // There is no active round view to draw after the rejected start.
-            return UiStep.returnToMap(start.message());
+            return UiStep.returnToMap(reason);
         }
-        return UiStep.showRound(current, start.message());
+        return UiStep.showRound(current, reason);
     }
 
     private UiStep currentViewOrMap(boolean finished) {
@@ -153,15 +162,24 @@ public final class SessionController {
     /** Action button clicked: sends exactly the action object stored in the option. */
     public UiStep act(ActionOption option) {
         Objects.requireNonNull(option, "option");
-        boolean roulette = api.getState().currentVertex() == Vertex.ROULETTE;
+        Vertex table = api.getState().currentVertex();
         ActionResult result = api.playAction(option.action());
-        String message = !roulette ? result.message() : switch (result.status()) {
+        String message = table != Vertex.ROULETTE ? result.message() : switch (result.status()) {
             case ACCEPTED -> null;
             case INVALID_ACTION -> "Acción de ruleta inválida.";
             case REJECTED_BY_TABLE -> "La ruleta rechazó esta acción.";
             case NO_ACTIVE_ROUND -> "No hay una ronda de ruleta activa.";
             case TABLE_ERROR -> "Falló la ruleta. Se devolvió la entrada.";
         };
+        if (table == Vertex.POKER) {
+            message = switch (result.status()) {
+                case ACCEPTED -> result.message();
+                case INVALID_ACTION -> "Acción de póker inválida.";
+                case REJECTED_BY_TABLE -> "La mesa de póker rechazó esta acción.";
+                case NO_ACTIVE_ROUND -> "No hay una ronda de póker activa.";
+                case TABLE_ERROR -> "Falló la mesa de póker. Se devolvió la entrada.";
+            };
+        }
         return switch (result.status()) {
             case ACCEPTED -> {
                 if (result.finished()) {

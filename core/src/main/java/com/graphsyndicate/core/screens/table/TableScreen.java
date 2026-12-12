@@ -188,6 +188,7 @@ public final class TableScreen extends BaseScreen {
             return;
         }
         if (poker != null) {
+            roundMessage.setText("Mesa de Póker");
             poker.finish(step.round(), option.action() == com.graphsyndicate.domain.games.poker.PokerAction.FOLD,
                     () -> showResolvedAction(step));
         } else showResolvedAction(step);
@@ -200,6 +201,7 @@ public final class TableScreen extends BaseScreen {
         if (outcome == RoundOutcome.WON || outcome == RoundOutcome.LOST) {
             boolean won = outcome == RoundOutcome.WON;
             reactToResult(won);
+            // Poker reaches this point after its final deal and hand reveal have finished.
             if (roulette == null) {
                 showResultOverlay(step.round(), step.paidOut(), won);
             } else {
@@ -235,7 +237,7 @@ public final class TableScreen extends BaseScreen {
                 payout, session.state().tokens(), () -> closePresentation(amount, won), () -> {
                     if (!replay.locked()) goTo(ScreenId.MAP);
                 },
-                overlayReplay, roulette == null ? null : new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()));
+                poker == null ? null : PokerComparison.create(skin, view, game.ambientMotion()), overlayReplay, roulette == null ? null : new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()));
         stage.cancelTouchFocus();
         stage.addActor(overlay);
         stage.setKeyboardFocus(overlay);
@@ -250,7 +252,7 @@ public final class TableScreen extends BaseScreen {
             overlay = null;
             overlayReplay = null;
             hud.medallion().finishReaction();
-            showPayout(amount, won);
+            if (poker == null) showPayout(amount, won);
         }
     }
 
@@ -308,7 +310,7 @@ public final class TableScreen extends BaseScreen {
             }
             case ROUND_FINISHED -> {
                 showRound(step.round(), step.paidOut());
-                banner.show(step.message(), MessageBanner.Tone.INFO);
+                banner.show(poker == null ? step.message() : null, MessageBanner.Tone.INFO);
             }
             case STAY -> {
                 game.audio().play(Cue.ERROR);
@@ -366,7 +368,8 @@ public final class TableScreen extends BaseScreen {
             }
         } else {
             roundMessage.setText(poker == null ? view.message()
-                    : "Entrada: " + session.acceptedEntryCost() + " fichas   ·   " + view.message());
+                    : "Entrada: " + session.acceptedEntryCost() + " fichas   ·   "
+                    + (view.finished() ? "Mano terminada" : "Tu turno"));
             if (view.finished()) roundBody.add(resultPanel(view, paidOut)).padTop(Theme.PAD_M);
         }
     }
@@ -376,12 +379,31 @@ public final class TableScreen extends BaseScreen {
         if (game.ambientMotion()) {
             result.reveal();
         }
+        if (poker != null && (view.outcome() == RoundOutcome.WON || view.outcome() == RoundOutcome.LOST
+                || view.outcome() == RoundOutcome.DRAW)) {
+            result.add(PokerComparison.create(skin, view, false)).padBottom(6).row();
+        }
         if (paidOut != UiStep.UNKNOWN_PAYOUT) {
             result.add(UiText.accent(payoutText(view.outcome(), paidOut), skin)).row();
         }
         result.add(UiText.body("Saldo actual: " + session.state().tokens() + " fichas", skin)).padBottom(Theme.PAD_M).row();
-        result.add(new CasinoButton("Volver al mapa", CasinoButton.Variant.PRIMARY, skin, () -> goTo(ScreenId.MAP)))
-                .minWidth(Theme.BUTTON_MIN_WIDTH).height(Theme.BUTTON_HEIGHT);
+        Table choices = poker == null ? result : new Table();
+        if (poker != null) {
+            choices.add(new PokerControl("Ver resumen", CasinoButton.Variant.PRIMARY, skin, () -> {
+                if (overlay != null) return;
+                if (view.outcome() == RoundOutcome.WON || view.outcome() == RoundOutcome.LOST) {
+                    showResultOverlay(view, paidOut, view.outcome() == RoundOutcome.WON);
+                    return;
+                }
+                var summary = new com.graphsyndicate.core.ui.PokerSummaryDialog(view, paidOut, session.state().tokens(), skin);
+                summary.show(stage, null);
+            })).minWidth(142).height(48).padRight(4);
+        }
+        CasinoButton map = poker == null
+                ? new CasinoButton("Volver al mapa", CasinoButton.Variant.PRIMARY, skin, () -> goTo(ScreenId.MAP))
+                : new PokerControl("Volver al mapa", CasinoButton.Variant.SECONDARY, skin, () -> goTo(ScreenId.MAP));
+        choices.add(map).minWidth(poker == null ? Theme.BUTTON_MIN_WIDTH : 142).height(poker == null ? Theme.BUTTON_HEIGHT : 48);
+        if (poker != null) result.add(choices);
         return result;
     }
 }
