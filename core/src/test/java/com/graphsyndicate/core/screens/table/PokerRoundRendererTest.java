@@ -1,9 +1,16 @@
 package com.graphsyndicate.core.screens.table;
 
-import com.graphsyndicate.domain.table.*;
-import org.junit.jupiter.api.Test;
+import com.graphsyndicate.domain.table.RoundOutcome;
+import com.graphsyndicate.domain.table.RoundView;
+import com.graphsyndicate.domain.table.TableType;
+import com.graphsyndicate.domain.table.ViewItem;
+import com.graphsyndicate.domain.table.ViewKind;
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PokerRoundRendererTest {
     @Test void showsThePublishedDescriptionAndReason() {

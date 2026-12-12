@@ -2,14 +2,20 @@ package com.graphsyndicate.domain;
 
 import com.graphsyndicate.domain.games.poker.PokerAction;
 import com.graphsyndicate.domain.games.poker.PokerTable;
-import com.graphsyndicate.domain.table.*;
-import org.junit.jupiter.api.Test;
-
+import com.graphsyndicate.domain.table.RoundOutcome;
+import com.graphsyndicate.domain.table.RoundView;
+import com.graphsyndicate.domain.table.TableType;
+import com.graphsyndicate.domain.table.ViewItem;
+import com.graphsyndicate.domain.table.ViewKind;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PokerTableTest {
     @Test void foldPaysTenAndKeepsHouseCardsCovered() {

@@ -3,7 +3,6 @@ package com.graphsyndicate.core.screens.table;
 import com.graphsyndicate.core.session.GameApiFactories;
 import com.graphsyndicate.core.session.SessionController;
 import com.graphsyndicate.core.session.UiStep;
-import com.graphsyndicate.domain.RoundPhase;
 import com.graphsyndicate.domain.games.poker.PokerTable;
 import com.graphsyndicate.domain.games.roulette.RouletteAction;
 import com.graphsyndicate.domain.games.roulette.RouletteBet;
@@ -12,17 +11,24 @@ import com.graphsyndicate.domain.games.roulette.RouletteRules;
 import com.graphsyndicate.domain.games.roulette.RouletteTable;
 import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.map.Vertex;
+import com.graphsyndicate.domain.RoundPhase;
 import com.graphsyndicate.domain.table.ActionOption;
 import com.graphsyndicate.domain.table.PlayerAction;
 import com.graphsyndicate.domain.table.RoundOutcome;
 import com.graphsyndicate.domain.table.TableType;
 import com.graphsyndicate.domain.table.TurnResult;
-import org.junit.jupiter.api.Test;
-
 import java.util.HashSet;
 import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RouletteIntegrationTest {
     private static final long SEED = 42;

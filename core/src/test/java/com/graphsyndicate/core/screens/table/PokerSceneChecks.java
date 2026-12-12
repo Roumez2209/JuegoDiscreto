@@ -1,14 +1,21 @@
 package com.graphsyndicate.core.screens.table;
 
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Group;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener.ChangeEvent;
 import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.domain.games.poker.PokerAction;
-import com.graphsyndicate.domain.table.*;
-import java.util.List;
+import com.graphsyndicate.domain.table.ActionOption;
+import com.graphsyndicate.domain.table.RoundOutcome;
+import com.graphsyndicate.domain.table.RoundView;
+import com.graphsyndicate.domain.table.Table;
+import com.graphsyndicate.domain.table.TableType;
+import com.graphsyndicate.domain.table.ViewItem;
+import com.graphsyndicate.domain.table.ViewKind;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.List;
+
 
 /** Desktop checks: run with the real skin after LWJGL has initialized its graphics context. */
 public final class PokerSceneChecks {

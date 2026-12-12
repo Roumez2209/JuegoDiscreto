@@ -1,8 +1,15 @@
 
 package com.graphsyndicate.domain.games.poker;
 
-import com.graphsyndicate.domain.table.*;
-
+import com.graphsyndicate.domain.table.ActionOption;
+import com.graphsyndicate.domain.table.InspectableTable;
+import com.graphsyndicate.domain.table.PlayerAction;
+import com.graphsyndicate.domain.table.RoundOutcome;
+import com.graphsyndicate.domain.table.RoundView;
+import com.graphsyndicate.domain.table.TableType;
+import com.graphsyndicate.domain.table.TurnResult;
+import com.graphsyndicate.domain.table.ViewItem;
+import com.graphsyndicate.domain.table.ViewKind;
 import java.util.ArrayList;
 import java.util.List;
 
