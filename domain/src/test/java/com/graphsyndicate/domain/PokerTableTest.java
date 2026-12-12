@@ -29,12 +29,14 @@ class PokerTableTest {
         assertClosed(table, view);
     }
 
+    // Seed 42 shares A/K/10 as the best three ranks on both sides.
     @Test void showdownPublishesNineCardsAndBothBestCombinations() {
         var table = new PokerTable();
         table.start(25, 42);
         assertTrue(table.act(PokerAction.CONTINUE).accepted());
         var view = table.view();
-        assertTrue(Set.of(RoundOutcome.WON, RoundOutcome.DRAW, RoundOutcome.LOST).contains(view.outcome()));
+        assertEquals(RoundOutcome.DRAW, view.outcome());
+        assertEquals(25, table.payout());
         var cards = view.items().stream().filter(item -> item.kind() == ViewKind.CARD)
                 .collect(Collectors.toMap(ViewItem::id, ViewItem::value));
         assertEquals(9, cards.size());
@@ -53,6 +55,57 @@ class PokerTableTest {
             }
         }
         assertClosed(table, view);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "3,CONTINUE,WON,50",    // Pair of sixes with an ace beats fours with a king.
+            "42,CONTINUE,DRAW,25",  // A/K/10 ties A/K/10.
+            "0,CONTINUE,LOST,0",    // K/7/6 loses to A/K/Q.
+            "42,FOLD,FOLD,10"
+    })
+    void sessionSettlesEachDealOnce(long seed, PokerAction action, RoundOutcome outcome, int payout) {
+        var demo = new com.graphsyndicate.domain.demo.DemoTableFactory();
+        var session = new GameSession(new com.graphsyndicate.domain.map.Graph(),
+                type -> type == TableType.POKER ? new PokerTable() : demo.create(type), () -> seed);
+        session.moveTo(com.graphsyndicate.domain.map.Vertex.ROULETTE);
+        session.startRound();
+        session.playAction(com.graphsyndicate.domain.demo.DemoAction.BET_RED);
+        int before = session.getState().tokens();
+        session.moveTo(com.graphsyndicate.domain.map.Vertex.POKER);
+        session.startRound();
+        assertEquals(before - 25, session.getState().tokens());
+        var result = session.playAction(action);
+        assertEquals(outcome, result.round().outcome());
+        assertEquals(payout, result.paidOut());
+        assertEquals(before - 25 + payout, session.getState().tokens());
+        if (action == PokerAction.CONTINUE) {
+            var expectedPlayer = switch (outcome) {
+                case WON -> Set.of("6H", "6S", "AD");
+                case LOST -> Set.of("KD", "7S", "6C");
+                default -> Set.of("AS", "KS", "10D");
+            };
+            var expectedHouse = switch (outcome) {
+                case WON -> Set.of("4C", "4S", "KC");
+                case LOST -> Set.of("AH", "KD", "QD");
+                default -> expectedPlayer;
+            };
+            assertEquals(expectedPlayer, markedFaces(result.round(), "player"));
+            assertEquals(expectedHouse, markedFaces(result.round(), "house"));
+        }
+        var settled = session.getState();
+        assertFalse(session.playAction(action).accepted());
+        assertEquals(settled, session.getState());
+        var repeated = new PokerTable();
+        repeated.start(25, seed);
+        repeated.act(action);
+        assertEquals(result.round(), repeated.view());
+    }
+
+    private static Set<String> markedFaces(RoundView view, String owner) {
+        Set<String> faces = new HashSet<>();
+        for (int i = 0; i < 3; i++) faces.add(value(view, value(view, owner + ".best." + i)));
+        return faces;
     }
 
     private static String value(RoundView view, String id) {
