@@ -210,6 +210,8 @@ public final class PokerTable implements InspectableTable {
         if (playerBest != null && houseBest != null) {
             addBestHand(items, "player", playerBest);
             addBestHand(items, "house", houseBest);
+            items.add(new ViewItem("showdown.reason", "Desempate",
+                    PokerShowdown.reason(outcome, playerBest.value(), houseBest.value()), ViewKind.TEXT));
         }
 
         List<ActionOption> actions = finished
@@ -279,6 +281,9 @@ public final class PokerTable implements InspectableTable {
                 best.value().category().name(),
                 ViewKind.TEXT
         ));
+
+        items.add(new ViewItem(owner + ".best.description", "Combinación",
+                PokerShowdown.describe(best.value()), ViewKind.TEXT));
 
         //Position IDs identify the exact cards to highlight
         for (int i = 0; i < best.cards().size(); i++) {
