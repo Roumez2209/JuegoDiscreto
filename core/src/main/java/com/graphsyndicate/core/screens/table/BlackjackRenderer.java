@@ -1,6 +1,13 @@
 package com.graphsyndicate.core.screens.table;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+
+import com.graphsyndicate.core.ui.theme.Styles;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -35,38 +42,80 @@ public final class BlackjackRenderer implements RoundRenderer {
         Board(RoundView view, RoundView previous, Skin skin, Consumer<ActionOption> send,
               boolean motion, Consumer<Cue> sound) {
             this.view = view;
+            Table felt = new Table();
+            if (!skin.has("blackjack-felt", Texture.class)) {
+                skin.add("blackjack-felt", new Texture(Gdx.files.internal("casino/blackjack/table.png")));
+            }
+            var surface = new TextureRegionDrawable(skin.getRegion("blackjack-felt"));
+            surface.setMinWidth(0);
+            surface.setMinHeight(0);
+            felt.setBackground(surface);
+            felt.pad(17, 36, 25, 36);
+            Stack stage = new Stack();
+            stage.add(felt);
+            Table shoe = new Table();
+            shoe.top().left().pad(32, 48, 0, 0);
+            var pile = new Stack();
+            Image top = null;
+            for (int i = 0; i < 4; i++) {
+                top = new Image(skin.getRegion(Styles.CARD_BACK));
+                Table layer = new Table();
+                layer.padBottom(i * 2).padLeft(i * 2);
+                layer.add(top).size(36, 48);
+                pile.add(layer);
+            }
+            shoe.add(pile);
+            stage.add(shoe);
+            add(stage).growX().minWidth(320).minHeight(325).row();
             float last = 0;
+            com.badlogic.gdx.scenes.scene2d.ui.Label playerLabel = null;
             for (String owner : List.of("dealer", "player")) {
                 var cards = view.items().stream().filter(i -> i.id().startsWith(owner + ".card.")).toList();
                 var score = view.items().stream().filter(i -> i.id().equals(owner + ".score")).findFirst().orElseThrow();
                 var label = UiText.accent((owner.equals("dealer") ? "CASA" : "TU MANO") + "  ·  " + score.value(), skin);
-                add(label).pad(3).row();
+                if (owner.equals("player")) playerLabel = label;
+                felt.add(label).pad(3).row();
                 Table row = new Table();
-                add(row).row();
+                felt.add(row).row();
                 for (int i = 0; i < cards.size(); i++) {
                     ViewItem item = cards.get(i);
-                    var face = new PokerCardActor(item.value(), skin, true);
+                    boolean flip = owner.equals("dealer") && previous != null && previous.items().stream()
+                            .anyMatch(old -> old.id().equals(item.id()) && old.value().equals("HIDDEN") && !old.equals(item));
+                    var slot = new Table();
+                    slot.setTransform(true);
+                    slot.setOrigin(32, 40);
+                    slot.add(new PokerCardActor(motion && flip ? "HIDDEN" : item.value(), skin, true)).grow();
                     if (i > 0 && i % 5 == 0) row.row();
-                    row.add(face).size(60, 76).pad(2);
-                    // Keep previously visible cards still. Reveal only new or changed positions.
+                    row.add(slot).size(64, 80).padLeft(i % 5 == 0 ? 0 : -10);
                     boolean changed = previous == null || !previous.items().contains(item);
                     if (motion && changed) {
-                        float delay = previous == null ? (.12f * (2*i + (owner.equals("player") ? 1 : 0)))
-                                : view.finished() ? .16f * i : 0f;
-                        face.setTransform(true);
-                        face.setOrigin(30, 38);
-                        face.setScale(.05f, .86f);
-                        face.getColor().a = 0;
-                        face.addAction(Actions.sequence(Actions.delay(delay),
-                                Actions.run(() -> sound.accept(view.finished() ? Cue.CARD_FLIP : Cue.CARD_SLIDE)),
-                                Actions.parallel(Actions.fadeIn(.12f), Actions.scaleTo(1, 1, .22f, Interpolation.sineOut))));
-                        last = Math.max(last, delay + .24f);
+                        if (flip) {
+                            PokerDealAnimation.flipHouseCard(slot, i, item.value(), skin, sound);
+                            last = Math.max(last, 1.3f);
+                        } else {
+                            float delay = previous == null ? .14f * (2*i + (owner.equals("player") ? 0 : 1))
+                                    : view.finished() && owner.equals("dealer") ? 1.3f + .24f * Math.max(0, i-2) : 0f;
+                            PokerDealAnimation.deal(slot, delay, top, skin, sound);
+                            last = Math.max(last, delay + .42f);
+                        }
                     }
+                }
+                if (owner.equals("dealer")) {
+                    var mark = UiText.heading("B L A C K J A C K", skin);
+                    mark.setFontScale(.85f);
+                    felt.add(mark).pad(10, 0, 10, 0).row();
                 }
                 if (motion && last > 0) {
                     label.getColor().a = 0;
                     label.addAction(Actions.sequence(Actions.delay(last), Actions.fadeIn(.1f)));
                 }
+            }
+            if (motion && previous != null && !view.finished()) {
+                // Mark a safe hit only after its card lands and the official score appears.
+                playerLabel.addAction(Actions.sequence(Actions.delay(last + .12f),
+                        Actions.run(() -> sound.accept(Cue.SELECT)),
+                        Actions.color(com.badlogic.gdx.graphics.Color.GOLD, .12f),
+                        Actions.color(com.badlogic.gdx.graphics.Color.WHITE, .28f)));
             }
             revealTime = last;
             Table controls = new Table();
@@ -83,6 +132,17 @@ public final class BlackjackRenderer implements RoundRenderer {
             enable(false);
             // A second click on HIT must not carry over into the newly rendered hand.
             addAction(Actions.sequence(Actions.delay(Math.max(last, .28f)), Actions.run(() -> enable(true))));
+        }
+
+        Table scoreline(Skin skin) {
+            Table totals = new Table();
+            for (ViewItem item : view.items()) {
+                if (item.id().equals("dealer.score") || item.id().equals("player.score")) {
+                    String seat = item.id().equals("dealer.score") ? "Casa" : "Tu mano";
+                    totals.add(UiText.accent(seat + " · " + item.value(), skin)).padRight(18);
+                }
+            }
+            return totals;
         }
 
         void enable(boolean enabled) {
