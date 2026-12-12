@@ -46,15 +46,15 @@ public final class BlackjackRenderer implements RoundRenderer {
                 for (int i = 0; i < cards.size(); i++) {
                     ViewItem item = cards.get(i);
                     var face = new PokerCardActor(item.value(), skin, true);
-                    if (i > 0 && i % 7 == 0) row.row();
-                    row.add(face).size(48, 56).pad(2);
+                    if (i > 0 && i % 5 == 0) row.row();
+                    row.add(face).size(60, 76).pad(2);
                     // Keep previously visible cards still. Reveal only new or changed positions.
                     boolean changed = previous == null || !previous.items().contains(item);
                     if (motion && changed) {
                         float delay = previous == null ? (.12f * (2*i + (owner.equals("player") ? 1 : 0)))
                                 : view.finished() ? .16f * i : 0f;
                         face.setTransform(true);
-                        face.setOrigin(24, 28);
+                        face.setOrigin(30, 38);
                         face.setScale(.05f, .86f);
                         face.getColor().a = 0;
                         face.addAction(Actions.sequence(Actions.delay(delay),

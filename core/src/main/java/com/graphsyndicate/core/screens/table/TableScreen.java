@@ -294,7 +294,7 @@ public final class TableScreen extends BaseScreen {
     }
 
     private String payoutText(RoundOutcome outcome, int paidOut) {
-        if (poker != null) return "Premio bruto: " + paidOut + " fichas";
+        if (poker != null || blackjack != null) return "Premio bruto: " + paidOut + " fichas";
         if (outcome == RoundOutcome.WON) {
             long gain = (long) paidOut - session.acceptedEntryCost();
             return gain > 0 ? "Ganancia neta: +" + gain + " fichas" : "Premio: " + paidOut + " fichas";
@@ -313,7 +313,7 @@ public final class TableScreen extends BaseScreen {
             }
             case ROUND_FINISHED -> {
                 showRound(step.round(), step.paidOut());
-                banner.show(poker == null ? step.message() : null, MessageBanner.Tone.INFO);
+                banner.show(poker == null && blackjack == null ? step.message() : null, MessageBanner.Tone.INFO);
             }
             case STAY -> {
                 game.audio().play(Cue.ERROR);
@@ -361,7 +361,7 @@ public final class TableScreen extends BaseScreen {
             poker = board instanceof PokerRoundRenderer.Board cards ? cards : null;
             roulette = board instanceof RouletteRoundRenderer.Presentation specialized ? specialized : null;
             roundBody.add(board).grow();
-            if (poker == null || !view.finished()) roundBody.row();
+            if ((poker == null && blackjack == null) || !view.finished()) roundBody.row();
         }
         if (roulette != null) {
             roundMessage.setText(view.finished() ? "Resultado confirmado" : "Elige una apuesta y confirma el giro");
@@ -379,7 +379,7 @@ public final class TableScreen extends BaseScreen {
             if (view.finished() && blackjack != null) {
                 roundMessage.setText("Revelando la mano");
                 Table result = resultPanel(view, paidOut);
-                roundBody.add(result).padTop(4);
+                roundBody.add(result).padLeft(8);
                 result.setVisible(false);
                 blackjack.addAction(Actions.sequence(Actions.delay(blackjack.revealTime), Actions.run(() -> {
                     result.setVisible(true);
