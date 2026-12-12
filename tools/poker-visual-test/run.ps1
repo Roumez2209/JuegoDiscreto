@@ -15,8 +15,18 @@ try {
     if ($LASTEXITCODE) { throw 'Capture launcher compilation failed' }
 
     Set-Location assets
-    & (Join-Path $env:JAVA_HOME 'bin/java') "-Dcaptures=$root/build/poker-captures" -cp "$out;$jar" PokerCapture
-    if ($LASTEXITCODE) { throw 'Poker scene checks or framebuffer capture failed' }
+    foreach ($deal in @(
+        @{ Seed = 3; Fold = 'false'; Folder = '.' },
+        @{ Seed = 42; Fold = 'false'; Folder = 'empate' },
+        @{ Seed = 0; Fold = 'false'; Folder = 'derrota' },
+        @{ Seed = 42; Fold = 'true'; Folder = 'retirada' }
+    )) {
+        $captures = New-Item -ItemType Directory -Force "$root/build/poker-captures/$($deal.Folder)"
+        & (Join-Path $env:JAVA_HOME 'bin/java') "-Dcaptures=$($captures.FullName)" `
+            "-Dpoker.seed=$($deal.Seed)" "-Dpoker.fold=$($deal.Fold)" -cp "$out;$jar" com.graphsyndicate.domain.PokerCapture
+        if ($LASTEXITCODE) { throw "Poker scene verification failed for $($deal.Folder)" }
+        Write-Output "Verified poker outcome ($($deal.Folder))"
+    }
 } finally {
     Pop-Location
 }
