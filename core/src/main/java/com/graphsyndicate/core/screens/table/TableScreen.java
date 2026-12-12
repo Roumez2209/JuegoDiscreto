@@ -309,11 +309,13 @@ public final class TableScreen extends BaseScreen {
         switch (step.kind()) {
             case SHOW_ROUND -> {
                 showRound(step.round(), step.paidOut());
-                banner.show(step.message(), MessageBanner.Tone.INFO);
+                if (blackjack != null) banner.clearMessage();
+                else banner.show(step.message(), MessageBanner.Tone.INFO);
             }
             case ROUND_FINISHED -> {
                 showRound(step.round(), step.paidOut());
-                banner.show(poker == null && blackjack == null ? step.message() : null, MessageBanner.Tone.INFO);
+                if (blackjack != null) banner.clearMessage();
+                else banner.show(poker == null ? step.message() : null, MessageBanner.Tone.INFO);
             }
             case STAY -> {
                 game.audio().play(Cue.ERROR);

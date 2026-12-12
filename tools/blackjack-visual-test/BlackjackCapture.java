@@ -19,7 +19,14 @@ import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.map.Vertex;
 
 public final class BlackjackCapture extends GraphSyndicateGame {
+    private final int width;
+    private final int height;
     private SessionController controller;
+
+    private BlackjackCapture(int width, int height) {
+        this.width = width;
+        this.height = height;
+    }
     @Override public SessionController session() { return controller; }
 
     @Override public void create() {
@@ -70,7 +77,14 @@ public final class BlackjackCapture extends GraphSyndicateGame {
         settle();
         var before = controller.state();
         if (!controller.roundView().finished()) throw new AssertionError("Unfinished hand");
-        var pixels = Pixmap.createFromFrameBuffer(0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
+        // Render at the requested resolution even when the monitor limits the window size.
+        var buffer = new com.badlogic.gdx.graphics.glutils.FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
+        buffer.begin();
+        getScreen().resize(width, height);
+        settle();
+        var pixels = Pixmap.createFromFrameBuffer(0, 0, width, height);
+        buffer.end();
+        buffer.dispose();
         try {
             var png = new PixmapIO.PNG();
             try {
@@ -93,6 +107,6 @@ public final class BlackjackCapture extends GraphSyndicateGame {
         config.setWindowedMode(Integer.parseInt(args[0]), Integer.parseInt(args[1]));
         config.setInitialVisible(false);
         config.disableAudio(true);
-        new Lwjgl3Application(new BlackjackCapture(), config);
+        new Lwjgl3Application(new BlackjackCapture(Integer.parseInt(args[0]), Integer.parseInt(args[1])), config);
     }
 }
