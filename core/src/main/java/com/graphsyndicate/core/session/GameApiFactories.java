@@ -9,6 +9,7 @@ import com.graphsyndicate.domain.table.TableType;
 import com.graphsyndicate.domain.table.TableFactory;
 import com.graphsyndicate.domain.games.poker.PokerTable;
 
+import com.graphsyndicate.domain.games.blackjack.BlackjackTable;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -38,6 +39,7 @@ public final class GameApiFactories {
 
         return type -> switch (type) {
             case ROULETTE -> new RouletteTable();
+            case BLACKJACK -> new BlackjackTable();
             case POKER -> new PokerTable();
             default -> demo.create(type);
         };
