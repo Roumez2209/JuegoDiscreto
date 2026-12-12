@@ -32,4 +32,4 @@ Desde el worktree de Blackjack con Java 21:
 .\tools\blackjack-visual-test\run.ps1
 ```
 
-El último comando prueba Pedir, el doble envío sobre el mismo botón, Plantarse, Ver resumen y Volver al mapa con una sesión real. Guarda tres capturas en build/blackjack-visual. El lanzador desactiva el dispositivo de audio. La partida normal utiliza los efectos de cartas y de resultado del mezclador compartido. El modo de movimiento reducido muestra las cartas directamente.
+El último comando prueba Pedir, el doble envío sobre el mismo botón, Plantarse, Ver resumen y Volver al mapa con una sesión real. Guarda capturas del tapete, el desenlace y la mesa final en build/blackjack-visual. Tras la última carta, una victoria o derrota abre la misma presentación de personaje y mascota que Ruleta. Volver a las cartas permite inspeccionar la mano. En empate el resumen es manual. El lanzador desactiva el dispositivo de audio. La partida normal utiliza los efectos de cartas y de resultado del mezclador compartido. El modo de movimiento reducido muestra las cartas directamente.

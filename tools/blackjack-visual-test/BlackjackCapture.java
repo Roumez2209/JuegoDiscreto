@@ -31,7 +31,7 @@ public final class BlackjackCapture extends GraphSyndicateGame {
 
     @Override public void create() {
         super.create();
-        controller = new SessionController(new GameSession(new Graph(), GameApiFactories.casinoTables(), () -> 1L),
+        controller = new SessionController(new GameSession(new Graph(), GameApiFactories.casinoTables(), () -> Boolean.getBoolean("loss") ? 0L : 1L),
                 CharacterCatalog.ALL.getFirst());
         travel(Vertex.ROULETTE);
         controller.enterRound();
@@ -68,15 +68,34 @@ public final class BlackjackCapture extends GraphSyndicateGame {
 
     @Override public void render() {
         settle();
+        capture("-mesa");
         var hit = find(((Stage) Gdx.input.getInputProcessor()).getRoot(), "Pedir");
-        hit.fire(new ChangeEvent());
-        hit.fire(new ChangeEvent());
+        if (!Boolean.getBoolean("loss")) {
+            hit.fire(new ChangeEvent());
+            hit.fire(new ChangeEvent());
+        }
         if (controller.roundView().finished()) throw new AssertionError("Duplicate hit");
         settle();
         click("Plantarse");
         settle();
         var before = controller.state();
         if (!controller.roundView().finished()) throw new AssertionError("Unfinished hand");
+        capture("-resultado");
+        var stage = (Stage) Gdx.input.getInputProcessor();
+        if (stage.getRoot().findActor("Escenario de personaje y mascota") == null)
+            throw new AssertionError("Missing automatic blackjack cinematic");
+        click("Volver a las cartas");
+        capture("-mesa-final");
+        click("Ver resumen");
+        click("Volver a las cartas");
+        if (!before.equals(controller.state())) throw new AssertionError("Summary changed the balance");
+        click("Volver al mapa");
+        navigator().applyPending();
+        if (navigator().current() != ScreenId.MAP) throw new AssertionError("Map navigation failed");
+        Gdx.app.exit();
+    }
+
+    private void capture(String suffix) {
         // Render at the requested resolution even when the monitor limits the window size.
         var buffer = new com.badlogic.gdx.graphics.glutils.FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
         buffer.begin();
@@ -89,17 +108,10 @@ public final class BlackjackCapture extends GraphSyndicateGame {
             var png = new PixmapIO.PNG();
             try {
                 png.setFlipY(true);
-                png.write(Gdx.files.absolute(System.getProperty("capture")), pixels);
+                png.write(Gdx.files.absolute(System.getProperty("capture").replace(".png", suffix + ".png")), pixels);
             } finally { png.dispose(); }
         } catch (java.io.IOException failure) { throw new IllegalStateException(failure); }
         finally { pixels.dispose(); }
-        click("Ver resumen");
-        click("Volver a las cartas");
-        if (!before.equals(controller.state())) throw new AssertionError("Summary changed the balance");
-        click("Volver al mapa");
-        navigator().applyPending();
-        if (navigator().current() != ScreenId.MAP) throw new AssertionError("Map navigation failed");
-        Gdx.app.exit();
     }
 
     public static void main(String[] args) {
