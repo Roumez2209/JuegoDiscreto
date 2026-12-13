@@ -41,6 +41,7 @@ public class GameSession implements GameApi {
     private Vertex bonusOrigin; //Before going to the bonus we need to keep the vertex where we have to return
     private int winStreak; // How many rounds the player has won in a row.
     private int paidEntry; // The entry fee we already paid. We pass it to the table when the round starts.
+    private GameStatus gameStatus = GameStatus.IN_PROGRESS;
     private RoundPhase roundPhase = RoundPhase.NONE; // There is no round yet at START.
     private InspectableTable preparedTable; // The table has been created and paid for. It is waiting to start.
     private InspectableTable activeTable; // The table that receives the player's actions once the round starts.
@@ -109,9 +110,8 @@ public class GameSession implements GameApi {
 
     // This is the state of the whole game. The round has its own phase below.
     @Override
-    public GameStatus getGameStatus() {
-        // The conditions for winning or losing the whole game will be defined separately.
-        return GameStatus.IN_PROGRESS;
+    public synchronized GameStatus getGameStatus() {
+        return gameStatus;
     }
 
     // The frontend can use the phase to show the actions for the current step.
@@ -130,6 +130,9 @@ public class GameSession implements GameApi {
     // Keep the movement rules in one place so the map and moveTo give the same reason for a blocked route.
     // This only checks the request. Creating a table and charging the entry happen later in moveTo.
     private MoveResult checkMovement(Vertex destination) {
+        if (gameStatus != GameStatus.IN_PROGRESS) {
+            return new MoveResult(MoveStatus.TABLE_UNAVAILABLE, "The game has already finished");
+        }
         if (destination == null) {
             return new MoveResult(MoveStatus.INVALID_DESTINATION, "A destination is required");
         }
@@ -185,6 +188,7 @@ public class GameSession implements GameApi {
     // Give the map each route's cost and status so the frontend can display the options from here.
     @Override
     public synchronized List<MoveOption> getAvailableMoves() {
+        if (gameStatus != GameStatus.IN_PROGRESS) return List.of();
         List<MoveOption> options = new ArrayList<>();
         for (Vertex destination : Vertex.values()) {
             // The map shows connected routes the player can choose. We leave SLOT out because it is a bonus.
@@ -340,6 +344,9 @@ public class GameSession implements GameApi {
             player.addTokens(result.paidOut());
             playedTables.add(currentVertex);
             winStreak = result.round().outcome() == RoundOutcome.WON ? winStreak + 1 : 0;
+            if (currentVertex == Vertex.ORACLE && result.round().outcome() == RoundOutcome.WON) {
+                gameStatus = GameStatus.WON;
+            }
             // The round settled normally, so this entry can no longer be refunded.
             entryCheckpoint = null;
             paidEntry = 0;
