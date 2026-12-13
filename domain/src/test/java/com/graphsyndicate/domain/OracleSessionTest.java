@@ -38,7 +38,7 @@ class OracleSessionTest {
 
     @Test
     void onlyCompletedRoundsUnlockOracleAndVictoryIsTerminal() {
-        var session = session(30);
+        var session = session(new Graph(), 30);
         assertFalse(session.moveTo(Vertex.ORACLE).success());
         finish(session, Vertex.ROULETTE);
         finish(session, Vertex.POKER);
@@ -80,22 +80,45 @@ class OracleSessionTest {
     }
 
     @Test
-    void completeWrongAnswerFinishesOnlyTheRound() {
-        var session = eligible(30);
+    void completeWrongAnswerFinishesTheRoundAndReplayChargesTheGraphLoopOnce() {
+        var graph = new Graph() {
+            @Override public int getEdgeWeight(Vertex origin, Vertex destination) {
+                int cost = super.getEdgeWeight(origin, destination);
+                return origin == Vertex.ORACLE && destination == Vertex.ORACLE ? cost + 1 : cost;
+            }
+        };
+        var session = eligible(graph, 45);
         assertTrue(session.moveTo(Vertex.ORACLE).success());
         assertTrue(session.startRound().success());
+        int afterEntry = session.getTokens();
         var items = session.getRoundView().items();
         var result = session.playAction(answer(false));
+        assertTrue(result.finished());
+        assertEquals(RoundPhase.FINISHED, session.getRoundPhase());
         assertEquals(RoundOutcome.LOST, result.round().outcome());
         assertEquals(items, result.round().items());
         assertEquals(GameStatus.IN_PROGRESS, session.getGameStatus());
         assertEquals(0, result.paidOut());
         assertEquals(ActionStatus.NO_ACTIVE_ROUND, session.playAction(answer(true)).status());
+        assertEquals(StartStatus.ROUND_ALREADY_FINISHED, session.startRound().status());
+        assertEquals(afterEntry, session.getTokens());
+
+        int replayCost = graph.getEdgeWeight(Vertex.ORACLE, Vertex.ORACLE);
+        assertTrue(session.moveTo(Vertex.ORACLE).success());
+        assertEquals(afterEntry - replayCost, session.getTokens());
+        assertEquals(MoveStatus.ROUND_NOT_STARTED, session.moveTo(Vertex.ORACLE).status());
+        assertEquals(ActionStatus.NO_ACTIVE_ROUND, session.playAction(answer(true)).status());
+        assertTrue(session.startRound().success());
+        assertEquals(StartStatus.ROUND_ALREADY_ACTIVE, session.startRound().status());
+        assertEquals(afterEntry - replayCost, session.getTokens());
+        assertEquals(RoundOutcome.WON, session.playAction(answer(true)).round().outcome());
+        assertEquals(GameStatus.WON, session.getGameStatus());
+        assertEquals(afterEntry - replayCost, session.getTokens());
     }
 
     @Test
     void rejectsEntryWithoutTokensEvenWithAllThreeTablesCompleted() {
-        var session = eligible(15);
+        var session = eligible(new Graph(), 15);
         assertTrue(session.getPlayedTables().containsAll(java.util.Set.of(Vertex.ROULETTE, Vertex.POKER, Vertex.BLACKJACK)));
         var before = session.getState();
         assertEquals(MoveStatus.INSUFFICIENT_TOKENS, session.moveTo(Vertex.ORACLE).status());
@@ -108,8 +131,8 @@ class OracleSessionTest {
                 .findFirst().orElseThrow().assignment());
     }
 
-    private GameSession eligible(int payout) {
-        var session = session(payout);
+    private GameSession eligible(Graph graph, int payout) {
+        var session = session(graph, payout);
         finish(session, Vertex.ROULETTE);
         finish(session, Vertex.POKER);
         finish(session, Vertex.ROULETTE);
@@ -117,9 +140,9 @@ class OracleSessionTest {
         return session;
     }
 
-    private GameSession session(int payout) {
+    private GameSession session(Graph graph, int payout) {
         var factory = new CasinoTableFactory();
-        return new GameSession(new Graph(), type -> type == TableType.ORACLE ? factory.create(type)
+        return new GameSession(graph, type -> type == TableType.ORACLE ? factory.create(type)
                 : new ScriptedTable(type, 1, payout, RoundOutcome.LOST), () -> SEED);
     }
 
