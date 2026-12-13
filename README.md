@@ -211,11 +211,9 @@ La mesa real utiliza una variante básica configurable. La casa se planta en 17 
 
 El Oráculo es el desafío de **lógica proposicional** del juego. Para acceder, el jugador debe haber **completado una ronda** en cada una de estas tres mesas: `ROULETTE`, `POKER` y `BLACKJACK`; **entrar a una mesa sin jugarla no cuenta**.
 
-El costo de entrada es de **40 tokens** y la actividad debe utilizar proposiciones, conectivos, tablas de verdad o equivalencias lógicas. La idea es que el resultado se pueda comprobar mediante reglas matemáticas, no mediante una respuesta arbitraria.
+El costo de entrada es de **40 tokens**. El jugador asigna valores booleanos a las variables de una fórmula generada con la semilla de la ronda. Toda asignación que haga verdadera la fórmula otorga la **victoria de la partida**.
 
-**Victoria de la partida:** superar el desafío final del Oráculo. Aún no hemos cerrado la cantidad de ejercicios, la generación de expresiones, el criterio exacto de éxito o las devoluciones en caso de fallo.
-
-**Estado:** concepto y requisito de desbloqueo definidos; mecánica y lógica pendientes.
+El backend real está disponible mediante `CasinoTableFactory`. La composición de escritorio conserva su configuración actual. Consulta el [fundamento matemático y el contrato del Oráculo](docs/ORACLE.md).
 
 ### 5. Tragamonedas: bonus `SLOT`
 
