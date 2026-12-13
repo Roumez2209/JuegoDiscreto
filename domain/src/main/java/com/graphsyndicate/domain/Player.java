@@ -43,7 +43,7 @@ public class Player {
 
     void addTokens(int amount){
         if(amount >= 0){
-            tokens = getTokens()+amount;
+            tokens = Math.addExact(tokens, amount);
         }else{
             throw new IllegalArgumentException("\"Amount cannot be negative\"");
         }
