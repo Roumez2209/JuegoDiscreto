@@ -56,6 +56,18 @@ Con `m` nodos y profundidad `h`, evaluar una asignación recorre cada nodo una v
 3. Enviar `playAction(new OracleAction(Map.of("A", true, "B", true, "C", true)))` para el ejemplo anterior. El mapa debe incluir exactamente las variables publicadas. Los controles se construyen a partir de esos elementos porque la asignación completa es una acción compuesta.
 4. Leer `ActionResult`, la vista final y `getGameStatus()`. Una entrada inválida se rechaza y conserva la ronda. Una asignación completa falsa termina la ronda con `RoundOutcome.LOST` y la partida continúa. Aplica el lazo de repetición ya existente. Una asignación verdadera termina con `RoundOutcome.WON` y `GameStatus.WON`. Las acciones posteriores quedan bloqueadas por el estado final.
 
+### Uso con `SessionController`
+
+La interfaz lee el texto de la expresión en el valor del elemento `formula`. Los elementos `variable-<nombre>` contienen el nombre de cada variable en su valor. La lista `RoundView.actions()` está vacía incluso durante una ronda activa porque las elecciones individuales se reúnen en una única acción compuesta al enviar el formulario.
+
+```java
+var assignment = Map.of("A", true, "B", true, "C", true);
+var option = new ActionOption(new OracleAction(assignment), "Enviar asignación");
+var step = controller.act(option);
+```
+
+En este ejemplo, `controller` es el `SessionController` de la pantalla y la fórmula publica exactamente las variables A, B y C. El controlador pasa `option.action()` a `GameApi.playAction`. Una asignación inválida devuelve un paso que conserva la vista de la ronda. Una asignación completa devuelve un paso de ronda terminada. La victoria global se consulta con `GameApi.getGameStatus()`.
+
 El resultado de la ronda es explícito y su premio bruto es cero. Se reutiliza el cobro original. La vista pública expone fórmula y variables. La tabla de verdad permanece como herramienta del dominio.
 
 ## Pruebas

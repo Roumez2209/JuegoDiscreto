@@ -59,6 +59,12 @@ public final class OracleTable implements InspectableTable {
         return 0;
     }
 
+    /**
+     * Publishes the expression as the value of the {@code formula} item. Each
+     * {@code variable-<name>} item has the variable name as its value.
+     * The action options are empty even in an active round because the frontend composes
+     * a single {@link OracleAction} from all chosen values before submitting it.
+     */
     @Override public RoundView view() {
         if (challenge == null) throw new IllegalStateException("The Oracle round has not started");
         String message = switch (outcome) {
@@ -66,7 +72,6 @@ public final class OracleTable implements InspectableTable {
             case LOST -> "La asignación no satisface la fórmula.";
             default -> "Asigna valores para que la fórmula sea verdadera.";
         };
-        // The assignment is composed by the caller, so there are no fixed ActionOptions.
         return new RoundView(type(), type().getDisplayName(), message, isFinished(), outcome, items, List.of());
     }
 
