@@ -205,9 +205,7 @@ $$\binom{52}{3}=22\,100$$
 
 Entrada fija de **20 tokens**. El objetivo es alcanzar una puntuación cercana a 21 sin superarla. Durante la ronda, el jugador puede elegir **`HIT`** (pedir carta) o **`STAND`** (plantarse). Pasar de 21 supone una derrota inmediata.
 
-**Todavía debemos cerrar** antes de implementarlo: tratamiento de ases, comportamiento de la casa, definición de empate y pagos brutos definitivos. Las pruebas cubrirán manos límite, secuencias de decisiones y cierre correcto de la ronda.
-
-**Estado:** diseño general acordado; reglas finales y `BlackjackTable` pendientes.
+La mesa real utiliza una variante básica configurable. La casa se planta en 17 suave. Los premios brutos provisionales son 40 por victoria, 20 por empate y 0 por derrota. [Reglas, matemáticas y pruebas](docs/BLACKJACK.md).
 
 ### 4. Oráculo: jefe final
 
@@ -411,7 +409,7 @@ Las convenciones detalladas se encuentran en [`CONTRIBUTING.md`](CONTRIBUTING.md
 | `Player`, `GameSession` básico, `GameState` y pruebas | Base integrada mediante el [PR #5](https://github.com/Roumez2209/JuegoDiscreto/pull/5) |
 | API Java entre `GameSession` y las pantallas | Implementada en S1-06, con demos temporales de las cinco mesas |
 | Reglas de Ruleta y catálogo de 49 apuestas | Implementados en el dominio. Queda pendiente integrarlos mediante una `RouletteTable` real. |
-| Mesas reales de Póker, Blackjack, SLOT y Oráculo | Pendientes de implementar e integrar |
+| Mesas reales de SLOT y Oráculo | Pendientes de implementar e integrar |
 | Activación y retorno del bonus, fin de partida | Pendientes de implementar y probar |
 | Dijkstra y pruebas de recorridos | Pendiente |
 | Arquitectura visual (menú, mapa, mesa genérica, resultado, tema y componentes) | En revisión, sobre `DemoTableFactory` ([arquitectura](docs/FRONTEND_ARCHITECTURE.md)) |

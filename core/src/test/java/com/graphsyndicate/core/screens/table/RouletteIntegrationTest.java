@@ -38,12 +38,13 @@ class RouletteIntegrationTest {
         var tables = GameApiFactories.casinoTables();
         assertInstanceOf(RouletteTable.class, tables.create(TableType.ROULETTE));
         assertNotSame(tables.create(TableType.ROULETTE), tables.create(TableType.ROULETTE));
+        assertInstanceOf(com.graphsyndicate.domain.games.blackjack.BlackjackTable.class, tables.create(TableType.BLACKJACK));
         var poker = assertInstanceOf(PokerTable.class, tables.create(TableType.POKER));
         var anotherPoker = tables.create(TableType.POKER);
         assertNotSame(poker, anotherPoker);
         poker.start(25, SEED);
         assertThrows(IllegalStateException.class, anotherPoker::view);
-        for (TableType type : Set.of(TableType.BLACKJACK, TableType.ORACLE, TableType.SLOT)) {
+        for (TableType type : Set.of(TableType.ORACLE, TableType.SLOT)) {
             var table = tables.create(type);
             table.start(15, SEED);
             var action = table.view().actions().get(0);

@@ -57,6 +57,7 @@ public final class TableScreen extends BaseScreen {
     private final Cell<?> medallionCell;
     private final Cell<?> reactionCell;
     private boolean revealing;
+    private BlackjackRenderer.Board blackjack;
     private PokerRoundRenderer.Board poker;
     private final MapTravel replay = new MapTravel();
     private ReplayControl tableReplay;
@@ -162,6 +163,7 @@ public final class TableScreen extends BaseScreen {
         UiStep step = session.act(option);
         if (step.kind() != UiStep.Kind.ROUND_FINISHED) {
             revealing = false;
+            if (blackjack != null && step.kind() == UiStep.Kind.STAY) blackjack.enable(true);
             if (poker != null && step.kind() == UiStep.Kind.STAY) poker.ready();
             if (roulette != null && step.kind() == UiStep.Kind.STAY) roulette.reject();
             apply(step);
@@ -197,6 +199,16 @@ public final class TableScreen extends BaseScreen {
     private void showResolvedAction(UiStep step) {
         revealing = false;
         apply(step);
+        if (blackjack != null) {
+            if (step.round().outcome() == RoundOutcome.WON || step.round().outcome() == RoundOutcome.LOST) {
+                blackjack.addAction(Actions.sequence(Actions.delay(blackjack.revealTime + (game.ambientMotion() ? .85f : 0f)),
+                        Actions.run(() -> {
+                            if (overlay == null && !game.navigator().hasPending())
+                                showResultOverlay(step.round(), step.paidOut(), step.round().outcome() == RoundOutcome.WON);
+                        })));
+            }
+            return;
+        }
         RoundOutcome outcome = step.round().outcome();
         if (outcome == RoundOutcome.WON || outcome == RoundOutcome.LOST) {
             boolean won = outcome == RoundOutcome.WON;
@@ -231,13 +243,13 @@ public final class TableScreen extends BaseScreen {
     private void showResultOverlay(RoundView view, int amount, boolean won) {
         String payout = amount == UiStep.UNKNOWN_PAYOUT ? null : roulette != null
                 ? "Premio bruto: " + amount + " fichas" : payoutText(view.outcome(), amount);
-        overlayReplay = roulette == null ? null : new ReplayControl(skin, this::playAgain);
+        overlayReplay = roulette == null && blackjack == null ? null : new ReplayControl(skin, this::playAgain);
         refreshReplay(null);
         overlay = new ResultReactionOverlay(game, view, session.character(), session.companionRoundReaction(),
                 payout, session.state().tokens(), () -> closePresentation(amount, won), () -> {
                     if (!replay.locked()) goTo(ScreenId.MAP);
                 },
-                poker == null ? null : PokerComparison.create(skin, view, game.ambientMotion()), overlayReplay, roulette == null ? null : new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()));
+                blackjack != null ? blackjack.scoreline(skin) : poker == null ? null : PokerComparison.create(skin, view, game.ambientMotion()), overlayReplay, roulette == null ? null : new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()));
         stage.cancelTouchFocus();
         stage.addActor(overlay);
         stage.setKeyboardFocus(overlay);
@@ -252,7 +264,7 @@ public final class TableScreen extends BaseScreen {
             overlay = null;
             overlayReplay = null;
             hud.medallion().finishReaction();
-            if (poker == null) showPayout(amount, won);
+            if (poker == null && blackjack == null) showPayout(amount, won);
         }
     }
 
@@ -291,7 +303,7 @@ public final class TableScreen extends BaseScreen {
     }
 
     private String payoutText(RoundOutcome outcome, int paidOut) {
-        if (poker != null) return "Premio bruto: " + paidOut + " fichas";
+        if (poker != null || blackjack != null) return "Premio bruto: " + paidOut + " fichas";
         if (outcome == RoundOutcome.WON) {
             long gain = (long) paidOut - session.acceptedEntryCost();
             return gain > 0 ? "Ganancia neta: +" + gain + " fichas" : "Premio: " + paidOut + " fichas";
@@ -306,11 +318,13 @@ public final class TableScreen extends BaseScreen {
         switch (step.kind()) {
             case SHOW_ROUND -> {
                 showRound(step.round(), step.paidOut());
-                banner.show(step.message(), MessageBanner.Tone.INFO);
+                if (blackjack != null) banner.clearMessage();
+                else banner.show(step.message(), MessageBanner.Tone.INFO);
             }
             case ROUND_FINISHED -> {
                 showRound(step.round(), step.paidOut());
-                banner.show(poker == null ? step.message() : null, MessageBanner.Tone.INFO);
+                if (blackjack != null) banner.clearMessage();
+                else banner.show(poker == null ? step.message() : null, MessageBanner.Tone.INFO);
             }
             case STAY -> {
                 game.audio().play(Cue.ERROR);
@@ -351,11 +365,14 @@ public final class TableScreen extends BaseScreen {
         RoundRenderer renderer = game.roundRenderers().forTable(view.table());
         if (roulette == null || !view.finished() || RouletteRoundRenderer.winningNumber(view).isEmpty()) {
             roundBody.clearChildren();
-            var board = renderer.render(view, skin, this::onAction);
+            var board = renderer instanceof BlackjackRenderer && blackjack != null
+                    ? new BlackjackRenderer.Board(view, blackjack.view, skin, this::onAction, game.ambientMotion(), game.audio()::play)
+                    : renderer.render(view, skin, this::onAction);
+            blackjack = board instanceof BlackjackRenderer.Board hand ? hand : null;
             poker = board instanceof PokerRoundRenderer.Board cards ? cards : null;
             roulette = board instanceof RouletteRoundRenderer.Presentation specialized ? specialized : null;
             roundBody.add(board).grow();
-            if (poker == null || !view.finished()) roundBody.row();
+            if ((poker == null && blackjack == null) || !view.finished()) roundBody.row();
         }
         if (roulette != null) {
             roundMessage.setText(view.finished() ? "Resultado confirmado" : "Elige una apuesta y confirma el giro");
@@ -370,7 +387,18 @@ public final class TableScreen extends BaseScreen {
             roundMessage.setText(poker == null ? view.message()
                     : "Entrada: " + session.acceptedEntryCost() + " fichas   ·   "
                     + (view.finished() ? "Mano terminada" : "Tu turno"));
-            if (view.finished()) roundBody.add(resultPanel(view, paidOut)).padTop(Theme.PAD_M);
+            if (view.finished() && blackjack != null) {
+                roundMessage.setText("Revelando la mano");
+                Table result = resultPanel(view, paidOut);
+                roundBody.add(result).padLeft(8);
+                result.setVisible(false);
+                blackjack.addAction(Actions.sequence(Actions.delay(blackjack.revealTime), Actions.run(() -> {
+                    result.setVisible(true);
+                    roundMessage.setText(view.message());
+                    if (view.outcome() == RoundOutcome.DRAW) game.audio().play(Cue.REFUND);
+                    else reactToResult(view.outcome() == RoundOutcome.WON);
+                })));
+            } else if (view.finished()) roundBody.add(resultPanel(view, paidOut)).padTop(Theme.PAD_M);
         }
     }
 
@@ -387,6 +415,18 @@ public final class TableScreen extends BaseScreen {
             result.add(UiText.accent(payoutText(view.outcome(), paidOut), skin)).row();
         }
         result.add(UiText.body("Saldo actual: " + session.state().tokens() + " fichas", skin)).padBottom(Theme.PAD_M).row();
+        if (blackjack != null) {
+            tableReplay = new ReplayControl(skin, this::playAgain);
+            refreshReplay(null);
+            result.add(tableReplay).growX().padBottom(4).row();
+            result.add(new CasinoButton("Ver resumen", CasinoButton.Variant.PRIMARY, skin,
+                    () -> {
+                        if (overlay != null) return;
+                        if (view.outcome() == RoundOutcome.DRAW)
+                            new com.graphsyndicate.core.ui.PokerSummaryDialog(view, paidOut, session.state().tokens(), skin).show(stage, null);
+                        else showResultOverlay(view, paidOut, view.outcome() == RoundOutcome.WON);
+                    })).height(40).row();
+        }
         Table choices = poker == null ? result : new Table();
         if (poker != null) {
             choices.add(new PokerControl("Ver resumen", CasinoButton.Variant.PRIMARY, skin, () -> {
