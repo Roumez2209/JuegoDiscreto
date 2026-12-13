@@ -31,7 +31,7 @@ class MapIntegrationTest {
     private final Graph graph = new Graph();
 
     @Test
-    void showsEachOfficialVertexAndEachDirectedWeightExactlyOnce() {
+    void showsEachOfficialVertexAndEachNonBonusDirectedWeightExactlyOnce() {
         assertEquals(Set.of(START, ROULETTE, POKER, BLACKJACK, ORACLE, SLOT),
                 new HashSet<>(MapLayout.vertices()));
         assertEquals(6, MapLayout.vertices().size());
@@ -39,13 +39,15 @@ class MapIntegrationTest {
 
         Map<List<Vertex>, Integer> directed = new HashMap<>();
         for (MapLayout.Edge edge : MapLayout.edges(graph)) {
+            assertNotEquals(SLOT, edge.from());
+            assertNotEquals(SLOT, edge.to());
             assertNull(directed.put(List.of(edge.from(), edge.to()), edge.weight()));
         }
-        assertEquals(19, directed.size());
+        assertEquals(13, directed.size());
         for (Vertex from : Vertex.values()) {
             for (Vertex to : Vertex.values()) {
                 Integer shown = directed.get(List.of(from, to));
-                if (graph.existsEdge(from, to)) {
+                if (from != SLOT && to != SLOT && graph.existsEdge(from, to)) {
                     assertEquals(graph.getEdgeWeight(from, to), shown, from + " → " + to);
                 } else {
                     assertNull(shown, from + " → " + to);
@@ -129,7 +131,7 @@ class MapIntegrationTest {
     void academicModeShowsEveryWeightWhilePlayerModeEmphasizesOfferedRoutes() {
         CountingSession api = new CountingSession(graph);
         GameState before = api.getState();
-        assertEquals(19, MapLayout.edges(graph).stream()
+        assertEquals(13, MapLayout.edges(graph).stream()
                 .filter(edge -> MapViewMode.MATHEMATICAL.showsWeight(false, false)).count());
         long playerWeights = MapLayout.edges(graph).stream()
                 .filter(edge -> MapViewMode.PLAYER.showsWeight(edge.from() == before.currentVertex()
