@@ -50,7 +50,7 @@ flowchart TD
     L -- No --> I
 ```
 
-> El diagrama incluye el comportamiento objetivo de fin de partida. S1-06 incorpora las rondas activas y el desbloqueo de Oráculo. La activación del bonus y el cierre de partida quedan para tareas posteriores.
+> El dominio aplica el cierre de partida y el retorno de SLOT. La política predeterminada mantiene desactivado el bonus mientras se acuerda su condición de activación. [Transiciones y contabilidad de la sesión](docs/SESSION_ENDGAME.md).
 
 ## Mapa y modelo matemático
 
@@ -408,7 +408,7 @@ Las convenciones detalladas se encuentran en [`CONTRIBUTING.md`](CONTRIBUTING.md
 | API Java entre `GameSession` y las pantallas | Implementada en S1-06, con demos temporales de las cinco mesas |
 | Reglas de Ruleta y catálogo de 49 apuestas | Implementados en el dominio. Queda pendiente integrarlos mediante una `RouletteTable` real. |
 | Mesas reales de SLOT y Oráculo | Pendientes de implementar e integrar |
-| Activación y retorno del bonus, fin de partida | Pendientes de implementar y probar |
+| Retorno del bonus y fin de partida | Implementados en el dominio. Falta definir la regla de activación de producción de SLOT. |
 | Dijkstra y pruebas de recorridos | Pendiente |
 | Arquitectura visual (menú, mapa, mesa genérica, resultado, tema y componentes) | En revisión, sobre `DemoTableFactory` ([arquitectura](docs/FRONTEND_ARCHITECTURE.md)) |
 | Pantallas definitivas de cada minijuego y empaquetado final | Pendientes |
