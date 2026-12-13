@@ -19,6 +19,13 @@ public final class OracleTable implements InspectableTable {
 
     @Override public TableType type() { return TableType.ORACLE; }
 
+    /**
+     * Opens the paid round. {@link com.graphsyndicate.domain.GameSession} reads the route cost
+     * from the graph, charges it on entry and passes the amount already paid to this table.
+     *
+     * @param stake positive entry amount already paid
+     * @param seed seed used to generate this round's challenge
+     */
     @Override public void start(int stake, long seed) {
         if (stake <= 0) throw new IllegalArgumentException("A paid entry is required");
         if (challenge != null) throw new IllegalStateException("The Oracle round has already started");
