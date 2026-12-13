@@ -55,6 +55,10 @@ public final class BlackjackRenderer implements RoundRenderer {
             stage.add(felt);
             Table shoe = new Table();
             shoe.top().left().pad(32, 48, 0, 0);
+            boolean shuffle = motion && previous == null && !view.finished();
+            boolean stood = previous != null && view.finished()
+                    && previous.items().stream().filter(i -> i.id().startsWith("player.card.")).count()
+                    == view.items().stream().filter(i -> i.id().startsWith("player.card.")).count();
             var pile = new Stack();
             Image top = null;
             for (int i = 0; i < 4; i++) {
@@ -63,7 +67,19 @@ public final class BlackjackRenderer implements RoundRenderer {
                 layer.padBottom(i * 2).padLeft(i * 2);
                 layer.add(top).size(36, 48);
                 pile.add(layer);
+                if (shuffle) {
+                    // Separate two packets, interleave them, then square the shoe before dealing.
+                    float side = i % 2 == 0 ? -1f : 1f;
+                    layer.setTransform(true);
+                    layer.addAction(Actions.sequence(Actions.delay(i * .035f),
+                            Actions.parallel(Actions.moveBy(side * 18, 7, .17f, Interpolation.sineOut),
+                                    Actions.rotateBy(side * 11, .17f)),
+                            Actions.parallel(Actions.moveBy(-side * 18, -7, .23f, Interpolation.pow2Out),
+                                    Actions.rotateBy(-side * 11, .23f))));
+                }
             }
+            if (shuffle) pile.addAction(Actions.sequence(Actions.run(() -> sound.accept(Cue.CARD_SLIDE)),
+                    Actions.delay(.26f), Actions.run(() -> sound.accept(Cue.CARD_FLIP))));
             shoe.add(pile);
             stage.add(shoe);
             add(stage).growX().minWidth(320).minHeight(325).row();
@@ -87,15 +103,26 @@ public final class BlackjackRenderer implements RoundRenderer {
                     slot.add(new PokerCardActor(motion && flip ? "HIDDEN" : item.value(), skin, true)).grow();
                     if (i > 0 && i % 5 == 0) row.row();
                     row.add(slot).size(64, 80).padLeft(i % 5 == 0 ? 0 : -10);
+                    if (motion && stood && owner.equals("player")) {
+                        // Set the hand down as a group before the dealer turns the hole card.
+                        slot.addAction(Actions.sequence(Actions.delay(i * .035f),
+                                Actions.parallel(Actions.moveBy(0, 6, .12f), Actions.rotateBy(-3, .12f)),
+                                Actions.parallel(Actions.moveBy(0, -6, .18f), Actions.rotateBy(3, .18f))));
+                    }
                     boolean changed = previous == null || !previous.items().contains(item);
                     if (motion && changed) {
                         if (flip) {
                             PokerDealAnimation.flipHouseCard(slot, i, item.value(), skin, sound);
                             last = Math.max(last, 1.3f);
                         } else {
-                            float delay = previous == null ? .14f * (2*i + (owner.equals("player") ? 0 : 1))
+                            float delay = previous == null ? (shuffle ? .56f : 0f) + .14f * (2*i + (owner.equals("player") ? 0 : 1))
                                     : view.finished() && owner.equals("dealer") ? 1.3f + .24f * Math.max(0, i-2) : 0f;
                             PokerDealAnimation.deal(slot, delay, top, skin, sound);
+                            if (previous != null && owner.equals("player")) {
+                                slot.addAction(Actions.sequence(Actions.delay(delay + .35f),
+                                        Actions.scaleTo(1.12f, 1.12f, .12f, Interpolation.sineOut),
+                                        Actions.scaleTo(1, 1, .18f, Interpolation.sineIn)));
+                            }
                             last = Math.max(last, delay + .42f);
                         }
                     }
@@ -103,6 +130,13 @@ public final class BlackjackRenderer implements RoundRenderer {
                 if (owner.equals("dealer")) {
                     var mark = UiText.heading("B L A C K J A C K", skin);
                     mark.setFontScale(.85f);
+                    if (motion && stood) {
+                        mark.setText("TE PLANTAS");
+                        mark.addAction(Actions.sequence(Actions.run(() -> sound.accept(Cue.STACK)),
+                                Actions.delay(.58f), Actions.fadeOut(.12f),
+                                Actions.run(() -> mark.setText("TURNO DE LA CASA")), Actions.fadeIn(.16f),
+                                Actions.delay(.5f), Actions.run(() -> mark.setText("B L A C K J A C K"))));
+                    }
                     felt.add(mark).pad(10, 0, 10, 0).row();
                 }
                 if (motion && last > 0) {

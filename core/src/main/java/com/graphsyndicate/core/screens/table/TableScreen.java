@@ -243,7 +243,7 @@ public final class TableScreen extends BaseScreen {
     private void showResultOverlay(RoundView view, int amount, boolean won) {
         String payout = amount == UiStep.UNKNOWN_PAYOUT ? null : roulette != null
                 ? "Premio bruto: " + amount + " fichas" : payoutText(view.outcome(), amount);
-        overlayReplay = roulette == null ? null : new ReplayControl(skin, this::playAgain);
+        overlayReplay = roulette == null && blackjack == null ? null : new ReplayControl(skin, this::playAgain);
         refreshReplay(null);
         overlay = new ResultReactionOverlay(game, view, session.character(), session.companionRoundReaction(),
                 payout, session.state().tokens(), () -> closePresentation(amount, won), () -> {
@@ -416,6 +416,9 @@ public final class TableScreen extends BaseScreen {
         }
         result.add(UiText.body("Saldo actual: " + session.state().tokens() + " fichas", skin)).padBottom(Theme.PAD_M).row();
         if (blackjack != null) {
+            tableReplay = new ReplayControl(skin, this::playAgain);
+            refreshReplay(null);
+            result.add(tableReplay).growX().padBottom(4).row();
             result.add(new CasinoButton("Ver resumen", CasinoButton.Variant.PRIMARY, skin,
                     () -> {
                         if (overlay != null) return;

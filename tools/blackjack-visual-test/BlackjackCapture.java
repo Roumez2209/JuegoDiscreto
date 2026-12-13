@@ -89,9 +89,20 @@ public final class BlackjackCapture extends GraphSyndicateGame {
         click("Ver resumen");
         click("Volver a las cartas");
         if (!before.equals(controller.state())) throw new AssertionError("Summary changed the balance");
-        click("Volver al mapa");
-        navigator().applyPending();
-        if (navigator().current() != ScreenId.MAP) throw new AssertionError("Map navigation failed");
+        var repeat = find(stage.getRoot(), "Volver a jugar · 20 fichas");
+        if (repeat == null) throw new AssertionError("Missing repeat control");
+        if (before.tokens() >= 20) {
+            if (repeat.isDisabled()) throw new AssertionError("Funded replay disabled");
+            repeat.fire(new ChangeEvent());
+            repeat.fire(new ChangeEvent());
+            if (controller.state().tokens() != before.tokens() - 20 || !navigator().hasPending())
+                throw new AssertionError("Repeat must pay exactly one entry and schedule admission");
+        } else {
+            if (!repeat.isDisabled()) throw new AssertionError("Unaffordable replay enabled");
+            click("Volver al mapa");
+            navigator().applyPending();
+            if (navigator().current() != ScreenId.MAP) throw new AssertionError("Map navigation failed");
+        }
         Gdx.app.exit();
     }
 
