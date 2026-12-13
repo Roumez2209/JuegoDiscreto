@@ -82,6 +82,7 @@ public class GameSession implements GameApi {
         this.playedTables = EnumSet.noneOf(Vertex.class);
         this.bonusOrigin = null;
         this.winStreak = 0; // A new session starts before the player has won any rounds.
+        updateGameOver();
     }
 
     //GETTERS
@@ -138,17 +139,11 @@ public class GameSession implements GameApi {
     // Keep the movement rules in one place so the map and moveTo give the same reason for a blocked route.
     // This only checks the request. Creating a table and charging the entry happen later in moveTo.
     private MoveResult checkMovement(Vertex destination) {
-        if (gameStatus != GameStatus.IN_PROGRESS) {
+        if (gameStatus == GameStatus.WON) {
             return new MoveResult(MoveStatus.TABLE_UNAVAILABLE, "The game has already finished");
         }
-        if (destination == null) {
-            return new MoveResult(MoveStatus.INVALID_DESTINATION, "A destination is required");
-        }
-        if (destination == Vertex.SLOT) {
-            return new MoveResult(
-                    MoveStatus.BONUS_NOT_ALLOWED,
-                    "You cannot move to SLOT voluntarily"
-            );
+        if (destination == null || destination == Vertex.SLOT) {
+            return checkRoute(destination);
         }
         // READY and ACTIVE both block movement. The reason depends on whether the round has started.
         if (roundPhase == RoundPhase.READY) {
@@ -158,8 +153,36 @@ public class GameSession implements GameApi {
             return new MoveResult(MoveStatus.ROUND_IN_PROGRESS, "Finish the active round first");
         }
 
+        MoveResult route = checkRoute(destination);
+        // Keep the specific route rejection available to callers after a loss.
+        if (!route.success()) return route;
+        if (gameStatus != GameStatus.IN_PROGRESS) {
+            return new MoveResult(MoveStatus.TABLE_UNAVAILABLE, "The game has already finished");
+        }
+        // We already know this factory has no tables. For other factories, moveTo checks if a table can be created.
+        if (tableFactory == NO_TABLES) {
+            return new MoveResult(MoveStatus.TABLE_UNAVAILABLE, "This table is unavailable");
+        }
+
+        return new MoveResult(
+                MoveStatus.SUCCESS,
+                "Movement completed successfully"
+        );
+    }
+
+    /** Checks only route rules, independently of phase, game status and table preparation. */
+    private MoveResult checkRoute(Vertex destination) {
+        if (destination == null) {
+            return new MoveResult(MoveStatus.INVALID_DESTINATION, "A destination is required");
+        }
+        if (destination == Vertex.SLOT) {
+            return new MoveResult(
+                    MoveStatus.BONUS_NOT_ALLOWED,
+                    "You cannot move to SLOT voluntarily"
+            );
+        }
         // We first check that there is an edge from the current vertex to the destination.
-        if (!graph.existsEdge(currentVertex, destination)) {
+        if (destination == Vertex.START || !graph.existsEdge(currentVertex, destination)) {
             return new MoveResult(
                     MoveStatus.NO_EDGE,
                     "There is no edge to that destination"
@@ -177,15 +200,18 @@ public class GameSession implements GameApi {
         if (destination == Vertex.ORACLE && !playedTables.containsAll(ORACLE_REQUIREMENTS)) {
             return new MoveResult(MoveStatus.ORACLE_LOCKED, "Complete Roulette, Poker and Blackjack first");
         }
-        // We already know this factory has no tables. For other factories, moveTo checks if a table can be created.
-        if (tableFactory == NO_TABLES) {
-            return new MoveResult(MoveStatus.TABLE_UNAVAILABLE, "This table is unavailable");
-        }
+        return new MoveResult(MoveStatus.SUCCESS, "Movement completed successfully");
+    }
 
-        return new MoveResult(
-                MoveStatus.SUCCESS,
-                "Movement completed successfully"
-        );
+    private void updateGameOver() {
+        if (gameStatus != GameStatus.IN_PROGRESS || bonusOrigin != null
+                || roundPhase == RoundPhase.READY || roundPhase == RoundPhase.ACTIVE) {
+            return;
+        }
+        for (Vertex destination : Vertex.values()) {
+            if (checkRoute(destination).success()) return;
+        }
+        gameStatus = GameStatus.LOST;
     }
 
     // Use this when we only need a yes or no. The move itself still has to check if the table can be created.
@@ -395,6 +421,7 @@ public class GameSession implements GameApi {
         } else {
             prepareSlotBonus();
         }
+        updateGameOver();
     }
 
     // Restore only the entry being processed. The main round is already settled when SLOT starts.
@@ -412,6 +439,7 @@ public class GameSession implements GameApi {
         activeTable = null;
         bonusOrigin = null;
         LOGGER.log(System.Logger.Level.WARNING, "Table failed in " + operation + " at " + failedVertex, failure);
+        updateGameOver();
         return bonus ? "The Slot bonus failed. You were returned to the original table." : TABLE_ERROR_MESSAGE;
     }
 
