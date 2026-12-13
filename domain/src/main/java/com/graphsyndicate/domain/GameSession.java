@@ -18,6 +18,7 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.LongSupplier;
+import java.util.function.Predicate;
 
 // The frontend sends requests through GameApi. This class coordinates the map, the player and the table.
 // A normal entry goes from NONE or FINISHED to READY when we pay, then to ACTIVE when the table starts.
@@ -35,6 +36,7 @@ public class GameSession implements GameApi {
     private final Graph graph; // We use the graph to find the routes and the cost of each move.
     private final Player player; // The player keeps track of the token balance.
     private final TableFactory tableFactory; // We ask the factory to create a table when the player enters a vertex.
+    private final Predicate<Vertex> slotBonusPolicy;
     private final LongSupplier seedSource; // The session gets the table's seed from here when the round starts.
     private Vertex currentVertex; // The player's current location on the map.
     private final EnumSet<Vertex> playedTables; //Like an ArrayList of enums duo=plicates are not allowes
@@ -66,6 +68,12 @@ public class GameSession implements GameApi {
 
     // Tests use this constructor to control the seeds. Both constructors use the same starting state.
     GameSession(Graph graph, TableFactory tableFactory, LongSupplier seedSource) {
+        this(graph, tableFactory, seedSource, origin -> false);
+    }
+
+    /** Internal policy evaluated once after successfully settling a main-table round. */
+    GameSession(Graph graph, TableFactory tableFactory, LongSupplier seedSource, Predicate<Vertex> slotBonusPolicy) {
+        this.slotBonusPolicy = Objects.requireNonNull(slotBonusPolicy, "Slot bonus policy cannot be null");
         this.graph = Objects.requireNonNull(graph, "Graph cannot be null");
         this.tableFactory = Objects.requireNonNull(tableFactory, "Table factory cannot be null");
         this.seedSource = Objects.requireNonNull(seedSource, "Seed source cannot be null");
@@ -213,16 +221,11 @@ public class GameSession implements GameApi {
         }
 
         // We create and check the table before spending tokens. If this fails, the player stays where they were.
-        TableType type = tableTypeFor(destination);
         InspectableTable table;
         try {
-            table = tableFactory.create(type);
+            table = prepareTable(tableTypeFor(destination));
             if (table == null) {
-                // A null result means the table is unavailable. The factory is allowed to return it.
                 return new MoveResult(MoveStatus.TABLE_UNAVAILABLE, "This table is unavailable");
-            }
-            if (table.type() != type) {
-                throw new IllegalStateException("Table factory returned the wrong type");
             }
         } catch (RuntimeException failure) {
             // We have not charged the player yet, so there is nothing to refund here.
@@ -233,14 +236,39 @@ public class GameSession implements GameApi {
         // Once the table is valid, we charge the entry once and save the table so we can start it later.
         int cost = graph.getEdgeWeight(currentVertex, destination);
         // Save the old view before clearing it. A failed start or turn may need to show it again.
-        entryCheckpoint = new EntryCheckpoint(currentVertex, roundPhase, roundView);
         player.spendTokens(cost);
+        prepareRound(destination, table, cost);
+        return result;
+    }
+
+    private InspectableTable prepareTable(TableType type) {
+        InspectableTable table = tableFactory.create(type);
+        if (table != null && table.type() != type) {
+            throw new IllegalStateException("Table factory returned the wrong type");
+        }
+        return table;
+    }
+
+    private void prepareRound(Vertex destination, InspectableTable table, int cost) {
+        entryCheckpoint = new EntryCheckpoint(currentVertex, roundPhase, roundView);
         currentVertex = destination;
         paidEntry = cost;
         preparedTable = table;
-        roundView = null; // We clear the previous round's view after accepting the move.
+        roundView = null;
         roundPhase = RoundPhase.READY;
-        return result;
+    }
+
+    private void prepareSlotBonus() {
+        if (!ORACLE_REQUIREMENTS.contains(currentVertex)) return;
+        try {
+            if (!slotBonusPolicy.test(currentVertex)) return;
+            InspectableTable table = prepareTable(TableType.SLOT);
+            if (table == null) return;
+            bonusOrigin = currentVertex;
+            prepareRound(Vertex.SLOT, table, 0);
+        } catch (RuntimeException failure) {
+            LOGGER.log(System.Logger.Level.WARNING, "Could not prepare the Slot bonus", failure);
+        }
     }
 
     // The frontend asks to start the table we already paid for. The phase decides if that is allowed.
@@ -285,8 +313,8 @@ public class GameSession implements GameApi {
             initialView = readView(table, false);
         } catch (RuntimeException failure) {
             // A manual retry will ask for another seed, even if the failed table already got one.
-            restoreEntry("startRound", failure);
-            return new StartResult(StartStatus.TABLE_ERROR, TABLE_ERROR_MESSAGE, roundView);
+            String recoveryMessage = restoreEntry("startRound", failure);
+            return new StartResult(StartStatus.TABLE_ERROR, recoveryMessage, roundView);
         }
         // Once the table starts and its view is valid, we keep that same object as the active table.
         activeTable = table;
@@ -335,38 +363,46 @@ public class GameSession implements GameApi {
             result = new ActionResult(ActionStatus.ACCEPTED, message, finished, paidOut, nextView);
         } catch (RuntimeException failure) {
             // The table might have changed during act. Discard it and undo the entry instead of replaying the turn.
-            restoreEntry("playAction", failure);
-            return new ActionResult(ActionStatus.TABLE_ERROR, TABLE_ERROR_MESSAGE, false, 0, roundView);
+            String recoveryMessage = restoreEntry("playAction", failure);
+            return new ActionResult(ActionStatus.TABLE_ERROR, recoveryMessage, false, 0, roundView);
         }
 
-        // We can now pay and record the round because the table results have passed all checks.
-        if (result.finished()) {
-            player.addTokens(result.paidOut());
-            playedTables.add(currentVertex);
-            winStreak = result.round().outcome() == RoundOutcome.WON ? winStreak + 1 : 0;
-            if (currentVertex == Vertex.ORACLE && result.round().outcome() == RoundOutcome.WON) {
-                gameStatus = GameStatus.WON;
-            }
-            // The round settled normally, so this entry can no longer be refunded.
-            entryCheckpoint = null;
-            paidEntry = 0;
-            // After paying out, we stop taking actions and keep the final view for the frontend.
-            activeTable = null;
-            roundPhase = RoundPhase.FINISHED;
-        }
         roundView = result.round();
+        if (result.finished()) {
+            settleRound(result);
+        }
         return result;
     }
 
-    // Only called after a paid entry fails during start or play. We restore the session, not the failed table.
-    // The next move can create a fresh table because we clear both table references here.
-    private void restoreEntry(String operation, RuntimeException failure) {
+    private void settleRound(ActionResult result) {
+        player.addTokens(result.paidOut());
+        playedTables.add(currentVertex);
+        boolean won = result.round().outcome() == RoundOutcome.WON;
+        if (bonusOrigin == null) {
+            winStreak = won ? winStreak + 1 : 0;
+        }
+        if (currentVertex == Vertex.ORACLE && won) {
+            gameStatus = GameStatus.WON;
+        }
+
+        entryCheckpoint = null;
+        paidEntry = 0;
+        activeTable = null;
+        roundPhase = RoundPhase.FINISHED;
+        if (bonusOrigin != null) {
+            currentVertex = bonusOrigin;
+            bonusOrigin = null;
+        } else {
+            prepareSlotBonus();
+        }
+    }
+
+    // Restore only the entry being processed. The main round is already settled when SLOT starts.
+    private String restoreEntry(String operation, RuntimeException failure) {
         EntryCheckpoint checkpoint = entryCheckpoint;
         Vertex failedVertex = currentVertex;
-        // Consume the checkpoint here because this entry can only be restored once.
+        boolean bonus = bonusOrigin != null;
         entryCheckpoint = null;
-
-        // The entry fee was the only balance change, so giving it back restores the previous balance.
         player.addTokens(paidEntry);
         paidEntry = 0;
         currentVertex = checkpoint.vertex();
@@ -374,7 +410,9 @@ public class GameSession implements GameApi {
         roundView = checkpoint.view();
         preparedTable = null;
         activeTable = null;
+        bonusOrigin = null;
         LOGGER.log(System.Logger.Level.WARNING, "Table failed in " + operation + " at " + failedVertex, failure);
+        return bonus ? "The Slot bonus failed. You were returned to the original table." : TABLE_ERROR_MESSAGE;
     }
 
     // Check the table's snapshot before giving it to the frontend. Both starting and playing use this check.
