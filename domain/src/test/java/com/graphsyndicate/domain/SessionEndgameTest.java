@@ -73,6 +73,8 @@ class SessionEndgameTest {
         assertTrue(game.getPlayedTables().isEmpty());
         assertTrue(game.playAction(ADVANCE).finished());
         assertEquals(GameStatus.LOST, game.getGameStatus());
+        assertTrue(game.getAvailableMoves().contains(
+                new MoveOption(Vertex.ROULETTE, 15, false, MoveStatus.INSUFFICIENT_TOKENS)));
         assertFalse(game.moveTo(Vertex.ROULETTE).success());
         assertFalse(game.startRound().success());
         assertFalse(game.playAction(ADVANCE).accepted());
@@ -106,6 +108,38 @@ class SessionEndgameTest {
         assertEquals(Vertex.ROULETTE, game.getCurrentVertex());
         assertNull(game.getBonusOrigin());
         assertEquals(GameStatus.LOST, game.getGameStatus());
+    }
+
+    @Test
+    void slotPayoutCanRestoreEnoughBalanceToRepeatAtTheOrigin() {
+        var game = exactEntryGame(0, true, 15);
+        finish(game, Vertex.ROULETTE);
+        assertTrue(game.startRound().success());
+        assertTrue(game.playAction(ADVANCE).finished());
+        assertEquals(Vertex.ROULETTE, game.getCurrentVertex());
+        assertEquals(15, game.getTokens());
+        assertEquals(GameStatus.IN_PROGRESS, game.getGameStatus());
+        assertTrue(game.canMoveTo(Vertex.ROULETTE));
+    }
+
+    @Test
+    void affordableButLockedOracleDoesNotPreventLoss() {
+        var graph = new Graph() {
+            @Override public boolean existsEdge(Vertex origin, Vertex destination) {
+                if (origin == Vertex.ROULETTE) return destination == Vertex.ORACLE || destination == Vertex.SLOT;
+                return super.existsEdge(origin, destination);
+            }
+
+            @Override public int getEdgeWeight(Vertex origin, Vertex destination) {
+                return destination == Vertex.ORACLE ? 1 : super.getEdgeWeight(origin, destination);
+            }
+        };
+        var game = new GameSession(graph, type -> new ScriptedTable(type, 1, 0, RoundOutcome.LOST));
+        finish(game, Vertex.ROULETTE);
+        assertEquals(GameStatus.LOST, game.getGameStatus());
+        assertEquals(List.of(new MoveOption(Vertex.ORACLE, 1, false, MoveStatus.ORACLE_LOCKED)),
+                game.getAvailableMoves());
+        assertFalse(game.canMoveTo(Vertex.ORACLE));
     }
 
     @Test

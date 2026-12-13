@@ -222,7 +222,7 @@ public class GameSession implements GameApi {
     // Give the map each route's cost and status so the frontend can display the options from here.
     @Override
     public synchronized List<MoveOption> getAvailableMoves() {
-        if (gameStatus != GameStatus.IN_PROGRESS) return List.of();
+        if (gameStatus == GameStatus.WON) return List.of();
         List<MoveOption> options = new ArrayList<>();
         for (Vertex destination : Vertex.values()) {
             // The map shows connected routes the player can choose. We leave SLOT out because it is a bonus.
