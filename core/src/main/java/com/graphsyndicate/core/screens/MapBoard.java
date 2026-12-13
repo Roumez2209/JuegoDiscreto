@@ -111,13 +111,14 @@ final class MapBoard extends Group {
         updatePlates();
     }
 
+    /** Returns null for transitions with no drawn route, such as entering or leaving SLOT. */
     MapCurve curve(Vertex from, Vertex to) {
         for (Track track : tracks) {
             if (track.edge.from() == from && track.edge.to() == to) {
                 return track.edge.curve();
             }
         }
-        throw new IllegalStateException("Confirmed movement has no map geometry");
+        return null;
     }
 
     @Override
@@ -170,7 +171,7 @@ final class MapBoard extends Group {
             icon.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    select.accept(vertex);
+                    if (vertex != Vertex.SLOT) select.accept(vertex);
                 }
 
                 @Override
