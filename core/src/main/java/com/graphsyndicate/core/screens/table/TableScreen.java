@@ -214,8 +214,8 @@ public final class TableScreen extends BaseScreen {
             return;
         }
         if (slot != null) {
-            hud.medallion().react(CharacterEmotion.NERVOUS, CatReaction.WATCH);
-            slot.reveal(step.round(), () -> showResolvedAction(step));
+            slot.reveal(step.round(), () -> hud.medallion().react(CharacterEmotion.NERVOUS, CatReaction.WATCH),
+                    () -> showResolvedAction(step));
             return;
         }
         if (roulette != null) {

@@ -4,14 +4,17 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.graphsyndicate.core.GraphSyndicateGame;
+import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.domain.games.slot.SlotRules;
@@ -66,6 +69,14 @@ public final class SlotRenderer implements RoundRenderer {
         private final Label marquee;
         private final Label phase;
         private final CasinoButton spin;
+        private final Actor leverHit = new Actor();
+        private final int[] starts = new int[SlotMotion.REELS];
+        private final int[] targets = new int[SlotMotion.REELS];
+        private float spinTime;
+        private int stopped;
+        private boolean submitted;
+        private Runnable secondStop;
+        private Runnable finished;
 
         Reels(GraphSyndicateGame game, RoundView view, Skin skin, Consumer<ActionOption> onAction) {
             this.game = game;
@@ -87,11 +98,46 @@ public final class SlotRenderer implements RoundRenderer {
                     290, 431, 360, 29);
             phase.setColor(GOLD);
             readReels(view);
-            spin = new CasinoButton("Girar", CasinoButton.Variant.PRIMARY, skin,
-                    () -> onAction.accept(view.actions().getFirst()));
+            Runnable pull = () -> {
+                if (submitted || view.actions().isEmpty()) return;
+                submitted = true;
+                spinDisabled();
+                onAction.accept(view.actions().getFirst());
+            };
+            spin = new CasinoButton("Girar", CasinoButton.Variant.PRIMARY, skin, pull);
             spin.setBounds(625, 55, 183, 55);
             spin.setVisible(!view.actions().isEmpty());
             machine.addActor(spin);
+            leverHit.setName("Palanca");
+            leverHit.setBounds(857, 236, 68, 172);
+            leverHit.setTouchable(view.finished() ? Touchable.disabled : Touchable.enabled);
+            leverHit.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    pull.run();
+                }
+            });
+            machine.addActor(leverHit);
+        }
+
+        private void spinDisabled() {
+            spin.setDisabled(true);
+            leverHit.setTouchable(Touchable.disabled);
+        }
+
+        @Override
+        public void act(float delta) {
+            super.act(delta);
+            if (finished == null) return;
+            spinTime += delta;
+            for (int i = 0; i < positions.length; i++) {
+                positions[i] = SlotMotion.position(starts[i], targets[i], i, spinTime);
+            }
+            while (stopped < positions.length && spinTime >= SlotMotion.stopTime(stopped)) {
+                game.audio().play(Cue.COLLISION, .84f + stopped * .14f, (stopped - 1) * .56f);
+                if (++stopped == 2) secondStop.run();
+            }
+            if (spinTime >= SlotMotion.endTime()) finishSpin();
         }
 
         private Label text(Label label, float x, float y, float width, float height) {
@@ -165,30 +211,66 @@ public final class SlotRenderer implements RoundRenderer {
         private void drawLamps(Batch batch) {
             for (int i = 0; i < 18; i++) {
                 float x = 102 + i * 42;
-                batch.setColor(i % 3 == 0 ? accent : GOLD);
-                batch.draw(art.lamp, x - 11, 548, 22, 22);
-                batch.setColor(DORMANT);
-                batch.draw(art.lamp, x - 11, 137, 22, 22);
+                lamp(batch, i, x - 11, 548, 22, true);
+                lamp(batch, 43 - i, x - 11, 137, 22, false);
             }
             for (int i = 0; i < 8; i++) {
-                batch.setColor(i % 2 == 0 ? accent : GOLD);
-                batch.draw(art.lamp, 84, 187 + i * 30, 18, 18);
-                batch.draw(art.lamp, 818, 187 + i * 30, 18, 18);
+                lamp(batch, 51 - i, 84, 187 + i * 30, 18, true);
+                lamp(batch, 25 - i, 818, 187 + i * 30, 18, true);
             }
+        }
+
+        private void lamp(Batch batch, int index, float x, float y, float size, boolean idleOn) {
+            int sweep = (int) (spinTime * 24) - index;
+            boolean on = finished == null ? idleOn : Math.floorMod(sweep, 52) < 12;
+            batch.setColor(on ? index % 3 == 0 ? accent : GOLD : DORMANT);
+            batch.draw(art.lamp, x, y, size, size);
         }
 
         private void drawLever(Batch batch) {
+            float pull = SlotMotion.lever(spinTime);
+            float handleY = 345 - 118 * pull;
+            float handleX = 865 + 36 * (float) Math.sin(Math.PI * pull / 2);
+            float pivotX = 885;
+            float pivotY = 250;
+            float dx = handleX + 21 - pivotX;
+            float dy = handleY + 21 - pivotY;
+            float length = (float) Math.hypot(dx, dy);
+            float rotation = (float) Math.toDegrees(Math.atan2(dy, dx));
             batch.setColor(PAYLINE);
-            batch.draw(art.white, 878, 251, 12, 115);
+            batch.draw(art.white, pivotX, pivotY - 6, 0, 6, length, 12, 1, 1, rotation,
+                    0, 0, 1, 1, false, false);
             batch.setColor(GOLD);
-            batch.draw(art.white, 880, 251, 3, 115);
+            batch.draw(art.white, pivotX, pivotY - 2, 0, 2, length, 4, 1, 1, rotation,
+                    0, 0, 1, 1, false, false);
             batch.setColor(Color.WHITE);
-            batch.draw(art.lever, 865, 345, 42, 42);
+            batch.draw(art.lever, handleX, handleY, 42, 42);
         }
 
-        void reveal(RoundView result, Runnable complete) {
+        void reveal(RoundView result, Runnable beforeLastReel, Runnable complete) {
+            var values = symbols(result);
+            for (int i = 0; i < targets.length; i++) {
+                starts[i] = Math.round(positions[i]);
+                targets[i] = SlotMotion.stopAt(starts[i], symbolIndex(values.get(i), i), i);
+            }
+            secondStop = beforeLastReel;
+            finished = complete;
             spin.setVisible(false);
-            readReels(result);
+            phase.setText("Rodillos en movimiento");
+            game.audio().play(Cue.PAYMENT, .85f, -.4f);
+            if (!game.ambientMotion()) {
+                finishSpin();
+            } else {
+                game.audio().play(Cue.WHEEL_DRIVE, .72f, 0f);
+            }
+        }
+
+        private void finishSpin() {
+            spinTime = SlotMotion.endTime();
+            for (int i = 0; i < positions.length; i++) positions[i] = targets[i];
+            Runnable complete = finished;
+            finished = null;
+            game.audio().play(Cue.WHEEL_RESULT, .82f, .35f);
             complete.run();
         }
     }
