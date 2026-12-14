@@ -11,7 +11,7 @@ for jar in "${jars[@]}"; do
     javac -encoding UTF-8 -cp "$jar" -d "$out" tools/poker-visual-test/PokerCapture.java \
         core/src/test/java/com/graphsyndicate/core/screens/table/PokerSceneChecks.java
     cd assets
-    for deal in "3 false ." "42 false empate" "0 false derrota" "42 true retirada"; do
+    for deal in "3 false ." "33 false empate" "0 false derrota" "13 false trio" "34 false casi" "42 true retirada"; do
         read -r seed fold folder <<< "$deal"
         captures="$root/build/poker-captures/$folder"
         mkdir -p "$captures"

@@ -4,7 +4,11 @@ Desde el mapa, entra en Ruleta, resuelve la ronda y viaja a Póker cuando puedas
 
 ## Leer el enfrentamiento
 
-Al continuar, el reparto muestra la tercera carta del jugador y la comunitaria. Después se voltean las cartas autorizadas de la casa. Con movimiento reducido se presenta directamente la mesa final. **Saltar reparto** adelanta únicamente la animación.
+Cada lado recibe cuatro cartas propias: dos al empezar y dos al continuar. Con las tres comunitarias forma la mejor mano de tres cartas entre siete. Al continuar, la casa voltea primero las cartas que no usa y al final las decisivas; la cuarta carta del jugador llega boca abajo y se voltea de última, como carta sorpresa. Con movimiento reducido se presenta directamente la mesa final. **Saltar reparto** adelanta únicamente la animación.
+
+Un trío propio en el enfrentamiento suma el **Bono Trío** de 25 fichas, se gane, se pierda o se empate, y la mesa muestra «¡TRÍO! +25». Retirarse nunca da bono. Si se pierde con la misma categoría y el mismo rango principal (Q-Q-9 contra Q-Q-A), la mesa muestra «¡Casi!».
+
+Con animaciones activas, al compararse las manos las cartas marcadas saltan una tras otra. El trío suelta un estallido de chispas y un sello «¡TRÍO! +25»; el «casi» destella en rojo, sacude el tapete y estampa «¡CASI!». La mesa se queda un par de segundos antes del resultado, y **Saltar reparto** lo adelanta. Para verlos: semilla 13 (trío) y 34 (casi).
 
 La mesa conserva las cartas repartidas. La franja dorada inferior marca la selección del jugador y la celeste superior la de la casa. Una comunitaria puede llevar ambas. El panel junto al tapete reúne las tres cartas de cada participante, la categoría y el resultado. Las manos empatadas reciben el mismo énfasis. Al retirarse, la casa permanece cubierta.
 
@@ -30,6 +34,6 @@ Desde la raíz del proyecto con un JDK 21:
 .\tools\poker-visual-test\run.ps1
 ```
 
-El lanzador de pruebas recorre Ruleta y Póker con la fábrica del casino. Activa **Continuar**, abre y cierra el resumen y verifica que se conserva el estado de la sesión antes de volver al mapa. Genera capturas OpenGL de la mano inicial y del enfrentamiento en seis resoluciones dentro de build/poker-captures. Las semillas 3, 42 y 0 reproducen victoria, empate y derrota. Un cuarto recorrido se retira con la semilla 42. Cada recorrido verifica su pago y comprueba que el resumen conserva el saldo. La prueba de audio registra las llamadas al mezclador con silencio y con volumen reducido. El lanzador de escritorio desactiva los altavoces.
+El lanzador de pruebas recorre Ruleta y Póker con la fábrica del casino. Activa **Continuar**, abre y cierra el resumen y verifica que se conserva el estado de la sesión antes de volver al mapa. Genera capturas OpenGL de la mano inicial y del enfrentamiento en seis resoluciones dentro de build/poker-captures. Las semillas 3, 33 y 0 reproducen victoria, empate y derrota; la 13 gana con trío (+25) y la 34 pierde por poco («¡Casi!»). Un último recorrido se retira con la semilla 42. Cada recorrido verifica su pago y comprueba que el resumen conserva el saldo. La prueba de audio registra las llamadas al mezclador con silencio y con volumen reducido. El lanzador de escritorio desactiva los altavoces.
 
 En Linux, con Java 21 en PATH, Bash, OpenGL y una sesión gráfica, ejecuta `bash tools/poker-visual-test/run.sh` desde la raíz. En CI puedes usar `xvfb-run -a bash tools/poker-visual-test/run.sh` con Mesa instalado. El recorrido incluye una captura de Ruleta y un rechazo controlado en Póker antes de continuar.

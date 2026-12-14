@@ -4,13 +4,16 @@ package com.graphsyndicate.core.screens.table;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
+import com.badlogic.gdx.utils.Align;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.theme.Styles;
@@ -30,6 +33,16 @@ import java.util.Objects;
 
 /** Draws public slots; an empty felt position is distinct from a dealt, face-down card. */
 public final class PokerRoundRenderer implements RoundRenderer {
+
+    static final int PRIVATE_SLOTS = 4;
+    static final int COMMUNITY_SLOTS = 3;
+
+    // Cuánto se queda la mesa antes de ceder a la pantalla de resultado.
+    private static final float SHOWDOWN_HOLD = 1f;
+    private static final float MOMENT_HOLD = 2.4f;
+
+    // Empieza cuando la última carta de la casa ya se volteó.
+    private static final float SURPRISE_DELAY = 1.8f;
 
     private final BooleanSupplier motion;
 
@@ -58,6 +71,10 @@ public final class PokerRoundRenderer implements RoundRenderer {
         );
     }
 
+    static int slotsFor(String zone) {
+        return zone.equals("community") ? COMMUNITY_SLOTS : PRIVATE_SLOTS;
+    }
+
     //Find a specific card published by the backend
     static String card(RoundView view, String zone, int index) {
         String id = zone + ".card." + index;
@@ -76,10 +93,12 @@ public final class PokerRoundRenderer implements RoundRenderer {
 
         private static final Color PLAYER_MARK = Color.valueOf("F4C653");
         private static final Color HOUSE_MARK = Color.valueOf("61CDE1");
+        private static final Color DANGER = Color.valueOf("FF4D5E");
 
         private final Skin skin;
         private final Consumer<Cue> sound;
         private Image dealer;
+        private final Table felt = new Table();
         private final List<CasinoButton> buttons = new ArrayList<>();
         private final List<Slot> slots = new ArrayList<>();
         private final Table controls = new Table();
@@ -103,8 +122,6 @@ public final class PokerRoundRenderer implements RoundRenderer {
             this.motion = motion;
             this.sound = sound;
             this.skin = skin;
-
-            Table felt = new Table();
 
             //The shared skin owns the rail artwork
             if (!skin.has("poker-table", Texture.class)) {
@@ -141,6 +158,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
             //Highlight the best hands if the board starts finished
             if (view.finished()) {
                 highlightBestCards(view);
+                showCues(view);
             }
 
             //Display additional information from the backend
@@ -149,6 +167,8 @@ public final class PokerRoundRenderer implements RoundRenderer {
                 if (item.kind() != ViewKind.CARD
                         && !item.id().equals("payout")
                         && !item.id().equals("showdown.reason")
+                        && !item.id().equals("showdown.close")
+                        && !item.id().equals("bonus.trips")
                         && !item.id().endsWith(".best.description")
                         && !item.id().endsWith(".best.category")
                         && !isBestCardMarker(item.id())) {
@@ -202,7 +222,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
                     int dealt = 0;
 
                     // Deal around the table before starting the next pass.
-                    for (int index = 0; index < 3; index++) {
+                    for (int index = 0; index < PRIVATE_SLOTS; index++) {
                         for (Slot slot : slots) {
                             if (slot.index() == index && slot.value() != null) {
                                 PokerDealAnimation.deal(slot.frame(), dealt++ * .13f, dealer, skin, sound);
@@ -257,20 +277,31 @@ public final class PokerRoundRenderer implements RoundRenderer {
                         .height(48).pad(5);
             }
 
+            // Tras "Saltar reparto" las animaciones pendientes quedan mudas.
+            Consumer<Cue> live = cue -> {
+                if (completion.isOpen()) sound.accept(cue);
+            };
+            List<Integer> flipOrder = PokerHandCaption.houseFlipOrder(result);
             for (Slot slot : slots) {
                 String next = card(result, slot.zone(), slot.index());
                 boolean house = slot.zone().equals("house");
+                boolean surprise = slot.zone().equals("player") && slot.index() == PRIVATE_SLOTS - 1;
                 if (!Objects.equals(slot.value(), next)) {
-                    boolean flip = motion && house && PokerCardActor.hasFace(next);
+                    boolean flip = motion && (house || surprise) && PokerCardActor.hasFace(next);
                     slot.frame().clearChildren();
                     if (next != null) {
                         var card = new PokerCardActor(flip ? "HIDDEN" : next, skin);
                         slot.frame().add(card).grow();
                         if (motion && slot.value() == null) {
-                            float delay = house ? .28f : slot.zone().equals("player") ? 0f : .14f;
-                            PokerDealAnimation.deal(slot.frame(), delay, dealer, skin, sound);
+                            float delay = house ? .28f : surprise ? .42f : slot.zone().equals("player") ? 0f : .14f;
+                            PokerDealAnimation.deal(slot.frame(), delay, dealer, skin, live);
                         }
-                        if (flip) PokerDealAnimation.flipHouseCard(slot.frame(), slot.index(), next, skin, sound);
+                        if (flip && house) {
+                            PokerDealAnimation.flipCard(slot.frame(), .72f + .22f * flipOrder.indexOf(slot.index()),
+                                    next, skin, live);
+                        } else if (flip) {
+                            PokerDealAnimation.flipSurpriseCard(slot.frame(), SURPRISE_DELAY, next, skin, live);
+                        }
                     }
                 }
                 if (motion && fold && slot.zone().equals("player")) {
@@ -279,18 +310,146 @@ public final class PokerRoundRenderer implements RoundRenderer {
             }
             if (!motion) {
                 highlightBestCards(result);
+                showCues(result);
                 done.run();
             } else if (fold) {
                 addAction(Actions.sequence(Actions.delay(.28f), Actions.run(done)));
             } else {
-                addAction(Actions.sequence(Actions.delay(1.54f), Actions.run(() -> {
+                float reveal = SURPRISE_DELAY + PokerDealAnimation.SURPRISE_SECONDS;
+                addAction(Actions.sequence(Actions.delay(reveal), Actions.run(() -> {
                     highlightBestCards(result);
                     if (result.outcome() != RoundOutcome.DEMO) {
                         controls.add(UiText.accent("Comparando las manos", skin)).padLeft(12);
                     }
+                    Table badge = showCues(result);
+                    if (completion.isOpen()) celebrate(result, badge, live);
                 }),
-                        Actions.delay(.5f), Actions.run(done)));
+                        Actions.delay(PokerHandCaption.closeCall(result) != null
+                                || PokerHandCaption.tripsBonus(result) > 0 ? MOMENT_HOLD : SHOWDOWN_HOLD),
+                        Actions.run(done)));
             }
+        }
+
+        // Repite lo que publicó la mesa; devuelve la insignia del bono para animarla.
+        private Table showCues(RoundView view) {
+            String call = PokerHandCaption.closeCall(view);
+            if (call != null) controls.add(UiText.accent(call, skin)).padLeft(12);
+            int bonus = PokerHandCaption.tripsBonus(view);
+            if (bonus == 0) return null;
+            Table badge = new Table();
+            badge.setTransform(true);
+            badge.add(UiText.accent("¡TRÍO! +" + bonus, skin));
+            controls.add(badge).padLeft(12);
+            return badge;
+        }
+
+        private void celebrate(RoundView view, Table badge, Consumer<Cue> live) {
+            validate();
+            liftMarkedCards();
+            float x = felt.getX() + felt.getWidth() / 2;
+            float y = felt.getY() + felt.getHeight() / 2;
+            if (badge != null) {
+                badge.setOrigin(Align.center);
+                badge.addAction(Actions.sequence(Actions.scaleTo(1.3f, 1.3f, .12f), Actions.scaleTo(1, 1, .18f)));
+                burst(x, y);
+                stamp("¡TRÍO! +" + PokerHandCaption.tripsBonus(view), PLAYER_MARK, x, y);
+                live.accept(Cue.STACK);
+                later(.25f, Cue.CHIP, live);
+                later(.5f, Cue.STACK, live);
+            }
+            if (PokerHandCaption.closeCall(view) != null) {
+                flash();
+                shake();
+                stamp(PokerHandCaption.closeCall(view).toUpperCase(java.util.Locale.ROOT), DANGER, x, y);
+                live.accept(Cue.COLLISION);
+                later(.45f, Cue.COLLISION, live);
+            }
+        }
+
+        private void later(float delay, Cue cue, Consumer<Cue> live) {
+            addAction(Actions.sequence(Actions.delay(delay), Actions.run(() -> live.accept(cue))));
+        }
+
+        // Las cartas que la mesa marcó saltan una tras otra.
+        private void liftMarkedCards() {
+            int order = 0;
+            for (Slot slot : slots) {
+                Table frame = slot.frame();
+                if (frame.getBackground() == null) continue;
+                if (!frame.isTransform()) {
+                    frame.setTransform(true);
+                    frame.setOrigin(Align.center);
+                }
+                frame.addAction(Actions.sequence(Actions.delay(.08f * order++),
+                        Actions.scaleTo(1.22f, 1.22f, .14f), Actions.scaleTo(1, 1, .22f)));
+            }
+        }
+
+        // Sello grande que cae sobre el tapete y late dos veces.
+        private void stamp(String text, Color color, float x, float y) {
+            var label = UiText.heading(text, skin);
+            label.setColor(color);
+            label.setFontScale(3.5f);
+            Table stamp = new Table();
+            stamp.setName("Momento del enfrentamiento");
+            stamp.setTouchable(Touchable.disabled);
+            stamp.setBackground(skin.newDrawable(Styles.WHITE, new Color(.03f, .05f, .07f, .9f)));
+            stamp.add(label).pad(8, 22, 8, 22);
+            stamp.pack();
+            stamp.setTransform(true);
+            stamp.setOrigin(Align.center);
+            stamp.setPosition(x, y, Align.center);
+            stamp.setScale(3);
+            stamp.setRotation(-16);
+            stamp.getColor().a = 0;
+            addActor(stamp);
+            stamp.addAction(Actions.sequence(
+                    Actions.parallel(Actions.fadeIn(.1f), Actions.rotateTo(-6, .3f),
+                            Actions.scaleTo(1, 1, .3f, Interpolation.swingOut)),
+                    Actions.repeat(2, Actions.sequence(Actions.delay(.25f),
+                            Actions.scaleTo(1.14f, 1.14f, .12f), Actions.scaleTo(1, 1, .18f)))));
+        }
+
+        private void burst(float x, float y) {
+            Color[] colors = {PLAYER_MARK, HOUSE_MARK, Color.WHITE};
+            for (int i = 0; i < 48; i++) {
+                Image spark = new Image(skin.newDrawable(Styles.WHITE, colors[i % colors.length]));
+                spark.setTouchable(Touchable.disabled);
+                spark.setSize(9, 9);
+                spark.setPosition(x, y, Align.center);
+                addActor(spark);
+                float angle = i * 137.5f;
+                float reach = 90 + (i % 5) * 35;
+                float dx = com.badlogic.gdx.math.MathUtils.cosDeg(angle) * reach;
+                float dy = com.badlogic.gdx.math.MathUtils.sinDeg(angle) * reach;
+                spark.addAction(Actions.sequence(Actions.parallel(
+                        Actions.sequence(Actions.moveBy(dx, dy + 40, .45f, Interpolation.pow2Out),
+                                Actions.moveBy(dx * .25f, -150, .8f, Interpolation.pow2In)),
+                        Actions.rotateBy(540, 1.25f),
+                        Actions.sequence(Actions.delay(.8f), Actions.fadeOut(.45f))),
+                        Actions.removeActor()));
+            }
+        }
+
+        private void flash() {
+            Image red = new Image(skin.newDrawable(Styles.WHITE, DANGER));
+            red.setTouchable(Touchable.disabled);
+            red.setBounds(0, 0, getWidth(), getHeight());
+            red.getColor().a = 0;
+            addActor(red);
+            red.addAction(Actions.sequence(Actions.alpha(.45f, .08f), Actions.alpha(0, .22f),
+                    Actions.alpha(.3f, .08f), Actions.alpha(0, .35f), Actions.removeActor()));
+        }
+
+        // Los giros suman cero para que el tapete termine derecho.
+        private void shake() {
+            felt.setTransform(true);
+            felt.setOrigin(Align.center);
+            var swings = Actions.sequence();
+            for (float degrees : new float[] {2.5f, -5, 4, -3, 2, -1.5f, 1}) {
+                swings.addAction(Actions.rotateBy(degrees, .06f));
+            }
+            felt.addAction(swings);
         }
 
         //Check if an item identifies a card in a best hand
@@ -339,7 +498,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
             return (player ? outcome == RoundOutcome.WON : outcome == RoundOutcome.LOST) ? 7 : 2;
         }
 
-        //Create a group of three card positions
+        //Create a group of card positions
         private void zone(
                 Table felt,
                 RoundView view,
@@ -375,8 +534,9 @@ public final class PokerRoundRenderer implements RoundRenderer {
                 strip.add(seat).padRight(10);
             }
 
-            //Reserve three positions for every group
-            for (int i = 0; i < 3; i++) {
+            //Reserve every position of the group
+            int count = slotsFor(zone);
+            for (int i = 0; i < count; i++) {
 
                 Table slot = new Table();
 
@@ -399,7 +559,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
 
                 var cell = strip.add(slot).size(
                         width,
-                        view.finished() ? 70 : 83
+                        view.finished() ? 80 : 83
                 );
 
                 if (community) {
@@ -413,7 +573,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
 
                     slot.setTransform(true);
                     slot.setOrigin(width / 2, 5);
-                    slot.setRotation(7 - i * 7);
+                    slot.setRotation((count - 1) * 3.5f - i * 7);
                 }
             }
 
@@ -431,6 +591,10 @@ public final class PokerRoundRenderer implements RoundRenderer {
 
         void open() {
             ready = true;
+        }
+
+        boolean isOpen() {
+            return ready;
         }
 
         boolean claim() {

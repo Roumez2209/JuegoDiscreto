@@ -140,13 +140,14 @@ public final class PokerCapture extends GraphSyndicateGame {
             var view = controller.roundView();
             RoundOutcome expected = Boolean.getBoolean("poker.fold") ? RoundOutcome.FOLD
                     : switch (Integer.getInteger("poker.seed", 3)) {
-                        case 0 -> RoundOutcome.LOST;
-                        case 3 -> RoundOutcome.WON;
-                        case 42 -> RoundOutcome.DRAW;
+                        case 0, 34 -> RoundOutcome.LOST;
+                        case 3, 13 -> RoundOutcome.WON;
+                        case 33 -> RoundOutcome.DRAW;
                         default -> throw new AssertionError("Unsupported verification seed");
                     };
             int gross = switch (expected) {
-                case WON -> 50;
+                // La semilla 13 gana con trío y suma el bono.
+                case WON -> Integer.getInteger("poker.seed", 3) == 13 ? 75 : 50;
                 case DRAW -> 25;
                 case LOST -> 0;
                 case FOLD -> 10;
@@ -178,6 +179,7 @@ public final class PokerCapture extends GraphSyndicateGame {
             }
             click("Volver a las cartas");
             for (int i = 0; i < 40; i++) getScreen().render(1f / 30);
+            capture(1280, 720, "enfrentamiento.png", 1);
             if (present("Volver a las cartas") || !present("Ver resumen")) throw new AssertionError("Showdown lost");
             if (!before.equals(controller.state()) || !view.equals(controller.roundView()))
                 throw new AssertionError("Presentation changed the session");
@@ -197,6 +199,8 @@ public final class PokerCapture extends GraphSyndicateGame {
                 throw new AssertionError("A rejected action mutated the session");
             click(Boolean.getBoolean("poker.fold") ? "Retirarse" : "Continuar");
             if (!controller.roundView().finished()) throw new AssertionError("Poker action was not accepted");
+            // Foto del instante en que la mesa celebra el trío o el "casi".
+            if (!Boolean.getBoolean("poker.fold")) capture(1280, 720, "momento.png", 108);
             finished = true;
         }
     }

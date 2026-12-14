@@ -174,10 +174,10 @@ La probabilidad de acierto de una apuesta con `f` resultados favorables es `f/37
 
 Trabajamos con una baraja estándar de **52 cartas**, sin reposición, y una entrada fija de **25 tokens**:
 
-1. El jugador recibe **dos cartas** y decide **`CONTINUE`** o **`FOLD`**.
+1. Cada lado recibe **dos cartas propias** y se descubren **dos comunitarias**. El jugador decide **`CONTINUE`** o **`FOLD`**.
 2. Si se retira (`FOLD`), la ronda termina con una devolución de **10 tokens**.
-3. Si continúa, recibe una **tercera carta**. La casa juega su mano de tres cartas y, por ahora, siempre continúa.
-4. Se comparan las manos de acuerdo con las categorías y los desempates.
+3. Si continúa, cada lado recibe **dos cartas propias más** y se descubre la **tercera comunitaria** (11 cartas en total). La casa siempre continúa.
+4. Cada lado forma la **mejor mano de tres cartas** entre sus cuatro propias y las tres comunitarias, es decir, la mejor de `C(7,3) = 35` combinaciones. Las manos se comparan por categoría y desempates. No es Texas Hold'em.
 
 **Orden de manos:** `TRIPS` (trío) > `PAIR` (par) > `HIGH CARD` (carta alta). No se consideran escalera ni color como categorías de este minijuego. El as es la carta de mayor rango. Los desempates comparan el rango relevante y, de ser necesario, las cartas restantes de mayor a menor.
 
@@ -188,7 +188,11 @@ Trabajamos con una baraja estándar de **52 cartas**, sin reposición, y una ent
 | Derrota | 0 | −25 |
 | `FOLD` | 10 | −15 |
 
-La combinatoria justifica la clasificación de manos de tres cartas:
+**Bono Trío:** si la mejor mano del jugador es un trío en el enfrentamiento, se suman **25 tokens** a la devolución, gane (75), empate (50) o pierda (25). Retirarse nunca da bono.
+
+**«¡Casi!»:** la mesa lo anuncia cuando se pierde con la misma categoría y el mismo rango principal, por ejemplo Q-Q-9 contra Q-Q-A. No cambia el premio.
+
+La combinatoria justifica la clasificación: entre todas las manos posibles de tres cartas, un trío es mucho más raro que un par.
 
 $$\binom{52}{3}=22\,100$$
 
@@ -199,7 +203,7 @@ $$\binom{52}{3}=22\,100$$
 | Carta alta | `C(13,3) × 4³` | 18.304 |
 | **Total** | | **22.100** |
 
-**Estado:** contrato de acciones `PokerAction` disponible; lógica completa, distribución de cartas y pruebas de clasificación pendientes.
+**Estado:** la mesa de Póker real reparte, evalúa y liquida la ronda, con pruebas de clasificación, pagos y bono. [Interfaz de la mesa](docs/poker-ui/README.md).
 
 ### 3. Blackjack
 
