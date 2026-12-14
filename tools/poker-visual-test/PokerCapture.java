@@ -41,7 +41,7 @@ public final class PokerCapture extends GraphSyndicateGame {
     };
     private SessionController controller;
     private String phase;
-    private boolean nativeCaptured;
+    private int nativeCaptures;
     private static final String MODE = System.getProperty("capture.mode", "poker");
 
     @Override public SessionController session() { return controller; }
@@ -151,15 +151,20 @@ public final class PokerCapture extends GraphSyndicateGame {
     }
 
     @Override public void render() {
-        if (Boolean.getBoolean("capture.native") && !nativeCaptured) {
-            nativeCaptured = true;
+        if (Boolean.getBoolean("capture.native")) {
+            nativeCaptures++;
+            if (nativeCaptures == 2) Gdx.graphics.setWindowedMode(1280, 720);
             getScreen().resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
             for (int i = 0; i < 65; i++) getScreen().render(1f / 30f);
             phase = "native";
             int width = Gdx.graphics.getWidth(), height = Gdx.graphics.getHeight();
             System.out.println("Native client: " + width + "x" + height + ", fullscreen: " + Gdx.graphics.isFullscreen());
             capture(width, height);
-            Gdx.app.exit();
+            if (!Boolean.getBoolean("capture.resize") || nativeCaptures == 3) {
+                if (nativeCaptures == 3 && (width != 1280 || height != 720))
+                    throw new AssertionError("The window did not resize to the requested client area");
+                Gdx.app.exit();
+            }
             return;
         }
         if (MODE.equals("intro")) {
@@ -195,14 +200,20 @@ public final class PokerCapture extends GraphSyndicateGame {
             int index = 0;
             for (boolean value : solution.entrySet().stream().sorted(java.util.Map.Entry.comparingByKey())
                     .map(java.util.Map.Entry::getValue).toList()) {
-                answers.get(index + (value ? 0 : 1)).fire(new ChangeEvent());
+                boolean answer = index == 0 && Boolean.getBoolean("oracle.wrong") ? !value : value;
+                answers.get(index + (answer ? 0 : 1)).fire(new ChangeEvent());
                 index += 2;
             }
             click("Confirmar decisión");
             phase = "oraculo-resuelto";
             for (int i = 0; i < 45; i++) getScreen().render(1f / 30f);
             for (int[] size : SIZES) capture(size[0], size[1]);
-            if (controller.gameStatus() != GameStatus.WON) throw new AssertionError("Oracle did not award victory");
+            if (Boolean.getBoolean("oracle.wrong")) {
+                if (controller.roundView().outcome() != RoundOutcome.LOST || controller.gameStatus() == GameStatus.WON)
+                    throw new AssertionError("Incorrect Oracle assignment was accepted");
+            } else if (controller.gameStatus() != GameStatus.WON) {
+                throw new AssertionError("Oracle did not award victory");
+            }
         } else {
             var view = controller.roundView();
             var first = passive(view);
