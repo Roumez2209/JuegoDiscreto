@@ -39,6 +39,13 @@ final class PokerShowdown {
         throw new IllegalStateException("A decisive outcome requires different hand values");
     }
 
+    //"Casi": se pierde por el desempate, no por el rango principal de la mano
+    static boolean isClose(RoundOutcome outcome, PokerHandValue player, PokerHandValue house) {
+        return outcome == RoundOutcome.LOST
+                && player.category() == house.category()
+                && player.tieBreakers().getFirst().equals(house.tieBreakers().getFirst());
+    }
+
     private static String category(PokerHandValue value) {
         return switch (value.category()) {
             case TRIPS -> "Trío";
