@@ -124,7 +124,7 @@ public class GraphSyndicateGame extends Game {
     }
 
     protected void openInitialScreen() {
-        navigator.goTo(ScreenId.INTRO);
+        navigator.goTo(settings.get(Option.SKIP) ? ScreenId.MAIN_MENU : ScreenId.INTRO);
     }
 
     /** Opens a prepared session before the next screen renders. */
