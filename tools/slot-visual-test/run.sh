@@ -12,7 +12,7 @@ for jar in "${jars[@]}"; do
     development="$root/lwjgl3/build/classes/java/development"
     javac -encoding UTF-8 -cp "$jar:$development" -d "$out" tools/slot-visual-test/SlotCapture.java
     cd assets
-    for dimensions in "1024 768" "1280 720" "1366 768" "1920 1080" "2048 1152" "2560 1600"; do
+    for dimensions in "1024 768" "1280 720" "1366 768" "1536 864" "1920 1080" "2048 1152" "2560 1600"; do
         read -r width height <<< "$dimensions"
         java --enable-native-access=ALL-UNNAMED --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED \
             -cp "$out:$development:$jar" com.graphsyndicate.domain.SlotCapture "$width" "$height" "$captures"

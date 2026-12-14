@@ -63,7 +63,8 @@ public final class SlotCapture extends GraphSyndicateGame {
     @Override
     public void render() {
         check(Gdx.graphics.getBackBufferWidth() == width && Gdx.graphics.getBackBufferHeight() == height,
-                "Framebuffer size differs from requested dimensions");
+                "Framebuffer is " + Gdx.graphics.getBackBufferWidth() + "x" + Gdx.graphics.getBackBufferHeight()
+                        + " instead of " + width + "x" + height);
         var folder = width + "x" + height + "/";
         capture(folder + "reposo", .6f);
 
@@ -209,6 +210,8 @@ public final class SlotCapture extends GraphSyndicateGame {
         var config = new Lwjgl3ApplicationConfiguration();
         config.setTitle("Graph Syndicate · SLOT");
         config.setWindowedMode(width, height);
+        config.setDecorated(false);
+        config.setWindowPosition(0, 0);
         config.setPreferencesConfig(args[2] + "/prefs", Files.FileType.Absolute);
         config.disableAudio(true);
         new Lwjgl3Application(new SlotCapture(args[2], width, height), config);
