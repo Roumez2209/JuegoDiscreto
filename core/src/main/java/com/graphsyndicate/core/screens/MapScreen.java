@@ -126,7 +126,7 @@ public final class MapScreen extends BaseScreen {
         mathematical.setStyle(mode == MapViewMode.MATHEMATICAL ? modeActive : modeInactive);
         legend.setText(mode == MapViewMode.PLAYER
                 ? "Elige una mesa para consultar el viaje · ✓ Mesa completada"
-                : "Grafo dirigido · Una flecha por sentido · Pesos en fichas · ✓ Mesa completada");
+                : "Grafo dirigido · Pesos en fichas · Discontinuas violetas: transiciones del bonus SLOT");
     }
 
     @Override
