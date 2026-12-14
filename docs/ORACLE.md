@@ -43,13 +43,19 @@ La fórmula tiene cinco soluciones. La verificación acepta cualquiera de ellas.
 
 Un `Random` con la semilla de la ronda elige entre 3 y 5 variables. En cada intento se barajan y la recursión las reparte en dos subárboles o introduce una negación si el subárbol cabe en la profundidad restante. Cada hoja usa una variable del reparto. El límite de profundidad es 4 operadores por camino. Con aridad máxima 2, los cuatro niveles contienen como máximo 1 + 2 + 4 + 8 = 15 operadores.
 
-`OracleChallenge` enumera hasta 32 asignaciones. El generador compara filas que difieren en un solo bit para verificar la influencia de cada variable. Un par con resultados distintos demuestra a la vez satisfacibilidad y contingencia. Tras 100 intentos, el respaldo determinista conjuga todas las variables. Todas verdaderas satisfacen la conjunción y cambiar cualquiera de ellas a falso altera el resultado. Una conjunción de cinco variables requiere cuatro operadores.
+`OracleChallenge` enumera hasta 32 asignaciones. El generador compara filas que difieren en un solo bit para verificar la influencia de cada variable. Un par con resultados distintos demuestra a la vez satisfacibilidad y contingencia. Tras 100 intentos, el respaldo determinista conjuga todas las variables. Se satisfacen las variables positivas con verdadero y la negada con falso. Invertir cualquiera de esos valores altera el resultado. Una conjunción de cinco variables requiere cuatro operadores.
 
 Con `m` nodos y profundidad `h`, evaluar una asignación recorre cada nodo una vez, en `O(m)` tiempo y `O(h)` pila, suponiendo accesos constantes al mapa. Construir y conservar la tabla cuesta `O(2ⁿ(m+n))` tiempo y `O(n·2ⁿ+h)` espacio, pues cada fila guarda `n` valores. El descubrimiento de variables mediante uniones ordenadas cuesta a lo sumo `O(m n log(n+1))` por recorrido del árbol y se hace fuera del bucle de filas. Comprobar adicionalmente la influencia de las variables cuesta `O(n·2ⁿ)` tiempo y espacio auxiliar constante sobre la tabla. Se procesa un candidato a la vez y el coste por candidato se multiplica como máximo por 100.
 
+## Casos narrativos
+
+Cada semilla elige un expediente del casino, como «La caja fuerte» o «Una mano marcada». Las variables corresponden a frases del mismo expediente. La versión en español se genera al recorrer los nodos del árbol, conserva los paréntesis en las cláusulas anidadas y se puede alternar con la fórmula simbólica. Por ejemplo, una implicación puede mostrarse como «si la caja fuerte está abierta, entonces (no ocurre que la alarma está encendida)».
+
+Solo se acepta un candidato si las asignaciones uniformes fallan, como máximo la mitad de las filas son verdaderas y cada variable influye. El respaldo usa una conjunción con una variable negada, de modo que también falla tanto con todas falsas como con todas verdaderas. Tras la respuesta, el dominio publica una explicación del resultado del operador principal. Durante la ronda publica las claves `story`, `narrative` y `proposition-<nombre>`, además de la fórmula y los nombres ya existentes.
+
 ## Sesión y contrato de presentación
 
-`CasinoTableFactory` registra `OracleTable` junto a las mesas reales. `DemoTableFactory` conserva los demos para los consumidores que los piden. El consumidor que quiera el backend real crea `new GameSession(graph, new CasinoTableFactory())`. La aplicación de escritorio aún usa su propia composición de mesas.
+`CasinoTableFactory` registra `OracleTable` junto a las mesas reales. `DemoTableFactory` conserva los demos para los consumidores que los piden. El consumidor que quiera el backend real crea `new GameSession(graph, new CasinoTableFactory())`. La aplicación de escritorio conecta el Oráculo real y usa el tablero narrativo.
 
 1. Obtener la ruta a `Vertex.ORACLE` con `getAvailableMoves()` y entrar con `moveTo(Vertex.ORACLE)`.
 2. Llamar a `startRound()`. Leer `formula` y los elementos `variable-<nombre>` desde `RoundView.items()`.

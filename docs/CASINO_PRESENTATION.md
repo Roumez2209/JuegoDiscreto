@@ -37,3 +37,9 @@ git diff --check
 ### Validación de esta integración
 
 El build limpio ejecutó 133 pruebas de dominio y 58 de frontend. Una ejecución de escritorio con semillas controladas comprobó victoria ante el Oráculo, derrota tras las rondas de Ruleta, repetición, bonus gratuito con retorno a Ruleta, Póker, Blackjack y ambos modos de mapa. Se recorrió de nuevo la victoria con movimiento reducido y música y efectos silenciados. Se comprobó la adaptación del Oráculo y del diálogo de configuración en las cinco resoluciones solicitadas. El audio se verificó mediante el flujo y la configuración ejecutados. La evaluación auditiva de la mezcla queda pendiente.
+
+## Identidad de sesión y presencia de la mesa
+
+`CharacterTheme` deriva sus acentos de los colores del perfil mostrado en la selección. Sexpeda conserva carmesí y oro sobre iluminación verdosa. Dr. Humo conserva azul y marfil sobre iluminación nocturna. El fondo, la cuenta de fichas, las rutas destacadas y controles del Oráculo leen la identidad de la sesión. Al salir de la sesión se restablece la paleta común. Los colores de cartas, ruleta, error y éxito mantienen su significado.
+
+`DealerPortrait` separa el retrato original de la mano del crupier y del acento de iluminación. Se usa en Póker y Oráculo. Los gestos y las conversaciones se disparan con acciones públicas como una apuesta, una retirada o un todo dentro. Los efectos respetan movimiento reducido y reutilizan sonidos y atlas de Graph Syndicate. [Reglas y contrato de Texas Hold’em](TEXAS_HOLDEM.md).

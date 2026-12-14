@@ -147,7 +147,7 @@ Los costos que figuran aquí corresponden al **modelo vigente**; algunas recompe
 | Mesa | Entrada | Tema de Matemáticas Discretas | Responsable |
 |---|---:|---|---|
 | **Ruleta europea** | 15 | Conjuntos, pertenencia y probabilidad finita | Ricardo Cepeda |
-| **Póker de tres cartas** | 25 | Combinatoria y orden de manos | Juan Esteban Infante |
+| **Texas Hold’em** | 25 | Combinatoria y orden de manos | Juan Esteban Infante |
 | **Blackjack** | 20 | Estados discretos y transiciones por decisiones | Ricardo Cepeda |
 | **Oráculo** | 40 | Lógica proposicional y tablas de verdad | Juan Esteban Infante |
 | **Tragamonedas (`SLOT`)** | 0, solo bonus | Principio multiplicativo y clasificación de resultados | Ricardo Cepeda |
@@ -170,36 +170,9 @@ La probabilidad de acierto de una apuesta con `f` resultados favorables es `f/37
 
 **Estado:** la mesa de Ruleta real ofrece las 49 apuestas y entrega el resultado y la devolución a la sesión.
 
-### 2. Póker de tres cartas
+### 2. Texas Hold’em
 
-Trabajamos con una baraja estándar de **52 cartas**, sin reposición, y una entrada fija de **25 tokens**:
-
-1. El jugador recibe **dos cartas** y decide **`CONTINUE`** o **`FOLD`**.
-2. Si se retira (`FOLD`), la ronda termina con una devolución de **10 tokens**.
-3. Si continúa, recibe una **tercera carta**. La casa juega su mano de tres cartas y, por ahora, siempre continúa.
-4. Se comparan las manos de acuerdo con las categorías y los desempates.
-
-**Orden de manos:** `TRIPS` (trío) > `PAIR` (par) > `HIGH CARD` (carta alta). No se consideran escalera ni color como categorías de este minijuego. El as es la carta de mayor rango. Los desempates comparan el rango relevante y, de ser necesario, las cartas restantes de mayor a menor.
-
-| Resultado | Devolución bruta | Ganancia neta respecto a la entrada |
-|---|---:|---:|
-| Victoria | 50 | +25 |
-| Empate | 25 | 0 |
-| Derrota | 0 | −25 |
-| `FOLD` | 10 | −15 |
-
-La combinatoria justifica la clasificación de manos de tres cartas:
-
-$$\binom{52}{3}=22\,100$$
-
-| Categoría | Cálculo | Manos |
-|---|---|---:|
-| Trío | `13 × C(4,3)` | 52 |
-| Par | `13 × C(4,2) × 12 × 4` | 3.744 |
-| Carta alta | `C(13,3) × 4³` | 18.304 |
-| **Total** | | **22.100** |
-
-**Estado:** contrato de acciones `PokerAction` disponible; lógica completa, distribución de cartas y pruebas de clasificación pendientes.
+La mesa de escritorio ofrece **Texas Hold’em mano a mano**. La entrada de 25 fichas es el buy-in del jugador. Las apuestas usan el stack interno, y la sesión liquida el stack restante como premio bruto. Hay ciegas de 1 y 2, dos cartas privadas, cinco comunitarias y un rival con decisiones reproducibles. [Reglas, contabilidad y evaluación](docs/TEXAS_HOLDEM.md).
 
 ### 3. Blackjack
 
@@ -211,7 +184,7 @@ La mesa real utiliza una variante básica configurable. La casa se planta en 17 
 
 El Oráculo es el desafío de **lógica proposicional** del juego. Para acceder, el jugador debe haber **completado una ronda** en cada una de estas tres mesas: `ROULETTE`, `POKER` y `BLACKJACK`; **entrar a una mesa sin jugarla no cuenta**.
 
-El costo de entrada es de **40 tokens**. El jugador asigna valores booleanos a las variables de una fórmula generada con la semilla de la ronda. Toda asignación que haga verdadera la fórmula otorga la **victoria de la partida**.
+El costo de entrada es de **40 tokens**. El jugador resuelve un caso del casino asignando Sí o No a cada proposición de una fórmula reproducible. Toda asignación que haga verdadera la fórmula otorga la **victoria de la partida**.
 
 La aplicación de escritorio usa `CasinoTableFactory` y presenta el desafío real del Oráculo. Consulta el [fundamento matemático y el contrato del Oráculo](docs/ORACLE.md).
 
