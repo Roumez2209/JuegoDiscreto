@@ -106,10 +106,13 @@ public final class IntroScreen extends BaseScreen {
     private final class Picture extends Actor {
         private final TextureRegion pixel = skin.getRegion(Styles.WHITE);
         private final Label sign = UiText.heading("GRAPH SYNDICATE", skin);
-        private final Label invitation = UiText.small("Una invitación. Cincuenta fichas. Una oportunidad.", skin);
+        private final Label invitation = UiText.small("Una invitación. Cincuenta fichas.\nUna oportunidad.", skin);
         private final Label tables = UiText.accent("RULETA     ·     PÓKER     ·     BLACKJACK", skin);
 
-        Picture() { setTouchable(Touchable.disabled); }
+        Picture() {
+            setTouchable(Touchable.disabled);
+            invitation.setAlignment(com.badlogic.gdx.utils.Align.center);
+        }
 
         @Override public void draw(Batch batch, float parentAlpha) {
             float w = stage.getWidth(), h = stage.getHeight();
@@ -166,7 +169,7 @@ public final class IntroScreen extends BaseScreen {
                 box(batch, "bb894f", center - width / 2, y, width, 114);
                 box(batch, "171323", center - width / 2 + 4, y + 4, width - 8, 106);
                 drawSign(batch, center, y + 60);
-                if (width > invitation.getPrefWidth() + 30) drawLabel(batch, invitation, center, y + 27);
+                if (width > invitation.getPrefWidth() + 30) drawLabel(batch, invitation, center, y + 15);
             }
             if (scene == 3) {
                 sprite(batch, game.characterArt().region("taquilla/owner-deal"), center + 115, floor + 55, 305);
