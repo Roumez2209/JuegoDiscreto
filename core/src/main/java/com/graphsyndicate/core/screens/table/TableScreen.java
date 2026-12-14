@@ -169,6 +169,17 @@ public final class TableScreen extends BaseScreen {
         }
         if (roulette != null || poker != null || slot != null) revealing = true;
         UiStep step = session.act(option);
+        if (holdem != null && game.ambientMotion()
+                && (step.kind() == UiStep.Kind.SHOW_ROUND || step.kind() == UiStep.Kind.ROUND_FINISHED)) {
+            revealing = true;
+            roundMessage.setText("El rival observa el bote");
+            roundBody.addAction(Actions.sequence(Actions.delay(.42f), Actions.run(() -> presentAction(option, step))));
+            return;
+        }
+        presentAction(option, step);
+    }
+
+    private void presentAction(ActionOption option, UiStep step) {
         if (step.kind() != UiStep.Kind.ROUND_FINISHED) {
             revealing = false;
             if (blackjack != null && step.kind() == UiStep.Kind.STAY) blackjack.enable(true);

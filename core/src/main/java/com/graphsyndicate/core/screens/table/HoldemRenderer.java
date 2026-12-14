@@ -125,10 +125,12 @@ public final class HoldemRenderer implements RoundRenderer {
                 }
                 if (view.finished() && isBest(owner, card.value())) {
                     var edge = skin.newDrawable(Styles.WHITE, com.badlogic.gdx.graphics.Color.GOLD);
-                    frame.setBackground(edge);
-                    frame.pad(2);
-                    frame.getColor().a = animate ? .6f : 1;
-                    if (animate) frame.addAction(Actions.sequence(Actions.delay(latest), Actions.fadeIn(.2f)));
+                    Runnable highlight = () -> {
+                        frame.setBackground(edge);
+                        frame.pad(2);
+                    };
+                    if (animate) frame.addAction(Actions.sequence(Actions.delay(latest), Actions.run(highlight)));
+                    else highlight.run();
                 }
                 delay += .13f;
             }
@@ -136,9 +138,10 @@ public final class HoldemRenderer implements RoundRenderer {
         }
 
         private boolean isBest(String owner, String card) {
-            String id = owner.equals("house") ? "holdem.best.house" : "holdem.best.player";
-            return List.of(value(id).split(" ")).contains(card)
-                    || owner.equals("community") && List.of(value("holdem.best.house").split(" ")).contains(card);
+            boolean playerWins = view.outcome() != com.graphsyndicate.domain.table.RoundOutcome.LOST;
+            boolean rivalWins = view.outcome() != com.graphsyndicate.domain.table.RoundOutcome.WON;
+            return !owner.equals("house") && playerWins && List.of(value("holdem.best.player").split(" ")).contains(card)
+                    || !owner.equals("player") && rivalWins && List.of(value("holdem.best.house").split(" ")).contains(card);
         }
 
         private void addControls(RoundView view, Skin skin, Consumer<ActionOption> send) {
@@ -156,7 +159,7 @@ public final class HoldemRenderer implements RoundRenderer {
             if (wagers.isEmpty()) return;
             var select = new Table();
             var confirm = control(wagers.getFirst().label(), skin, () -> submit(wagers.get(selectedWager), send));
-            select.add(control("−", skin, () -> {
+            select.add(control("-", skin, () -> {
                 selectedWager = Math.max(0, selectedWager - 1);
                 confirm.setText(wagers.get(selectedWager).label());
             })).size(44, 36);
