@@ -4,7 +4,11 @@ El Oráculo se abre tras completar Ruleta, Póker y Blackjack. Entrar cuesta 40 
 
 ## La cámara del Oráculo
 
-Examina las evidencias del archivo para ver su fórmula y resaltar los hechos relacionados. En el tablero, pulsa una tarjeta para pasar de **Sin determinar** a **Confirmado**, luego a **Descartado** y de vuelta a **Sin determinar**. **Presentar teoría** se habilita cuando todos los hechos tienen una marca.
+Las cartas ilustradas del archivo muestran la pista y sus letras asociadas. **Abrir evidencia** amplía la ilustración y la fórmula. Al volver al tablero, los hechos relacionados conservan el realce. **Pistas** permite hacer el recorrido inverso desde cada hecho.
+
+Cada tarjeta ofrece **Verdadero**, **Falso** y **Desconocido**. Puedes cambiar de estado directamente. El encabezado y el pie indican el progreso. **Presentar teoría** se habilita cuando todos los hechos quedan determinados. **Borrar teoría** restablece las asignaciones.
+
+La guía aparece la primera vez que abres el Oráculo en la aplicación. Puedes cerrarla o abrirla otra vez desde **Guía**. Su ejercicio de dos luces evalúa XOR con el mismo operador del dominio y es independiente del caso de la ronda.
 
 La primera teoría incorrecta recibe un aviso general. La segunda señala una evidencia que la teoría contradice y explica su operador. La tercera cierra la ronda con derrota. Puedes editar la teoría entre intentos. El tablero conserva tus marcas y el dominio usa la misma entrada pagada. Cuando desactivas el movimiento, el tablero muestra el resultado sin esperar la animación.
 
@@ -33,3 +37,13 @@ Para probar el caso fijo en Windows:
 ```
 
 En Linux o macOS usa `./gradlew` con los mismos argumentos.
+
+## Arte y comprobación de escritorio
+
+Los recursos del Oráculo están en `assets/casino/oracle`. La cámara y la hoja de ocho ilustraciones se generaron como arte original, se recortaron y se adaptaron al tamaño de juego. Los tres sellos de estado se dibujaron sobre una cuadrícula de píxeles. La interfaz reutiliza el retrato de la mesa y carga las texturas en el `Skin` compartido, que las libera al cerrar el juego.
+
+Con Java 21 y una sesión gráfica, ejecuta `bash tools/oracle-visual-test/run.sh`. Guarda las capturas en `build/oracle-redesign/despues`. La herramienta dispara las acciones de Scene2D y verifica el acceso a los controles en 1024 × 768, 1280 × 720, 1366 × 768 y 1920 × 1080. Usa una sesión de desarrollo y el caso de la caja fuerte para reproducir los mismos estados.
+
+La verificación con Java 21 ejecutó `:domain:test`, `:core:test` y `build`. Los informes registraron 209 pruebas aprobadas. La prueba gráfica verificó cómo abrir y volver a consultar la guía, examinar evidencias, resaltar los hechos vinculados, cambiar los tres estados, y conservar las fichas en el mismo expediente. Las dos resoluciones menores usan animaciones y recorren el regreso al mapa tras la derrota. Las dos mayores usan movimiento reducido y llegan al desenlace de victoria.
+
+Las capturas del tablero previo están en `build/oracle-redesign/antes` a 1280 × 720 y 1920 × 1080. Durante la captura se ejecutó la selección de la pista musical del Oráculo con salida de audio desactivada. Queda pendiente comprobarla de oído.
