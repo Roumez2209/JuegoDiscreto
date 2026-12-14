@@ -150,7 +150,8 @@ public class GraphSyndicateGame extends Game {
             return;
         }
         AudioManager.Theme theme = switch (navigator.current()) {
-            case INTRO, MAIN_MENU, CHARACTER_SELECTION, TICKET -> AudioManager.Theme.MAIN;
+            case INTRO -> getScreen() instanceof IntroScreen story ? story.musicTheme() : AudioManager.Theme.MAIN;
+            case MAIN_MENU, CHARACTER_SELECTION, TICKET -> AudioManager.Theme.MAIN;
             case MAP -> AudioManager.Theme.SHOP;
             case RESULT -> session != null && session.gameStatus() == com.graphsyndicate.domain.GameStatus.WON
                     ? AudioManager.Theme.CELESTIAL : AudioManager.Theme.SHOP;

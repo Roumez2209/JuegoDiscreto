@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.graphsyndicate.core.GraphSyndicateGame;
+import com.graphsyndicate.core.audio.AudioManager;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.UiText;
@@ -22,6 +23,7 @@ public final class IntroScreen extends BaseScreen {
     private float time;
     private int scene;
     private int dialogue = -1;
+    private int soundedScene = -1;
 
     public IntroScreen(GraphSyndicateGame game) {
         super(game, true);
@@ -51,13 +53,30 @@ public final class IntroScreen extends BaseScreen {
         if (!game.navigator().hasPending()) goTo(ScreenId.MAIN_MENU);
     }
 
-    public int chapter() { return scene; }
+    public AudioManager.Theme musicTheme() {
+        return switch (scene) {
+            case 0, 1 -> AudioManager.Theme.SHOP;
+            case 2, 3 -> AudioManager.Theme.ARCANA;
+            case 4 -> AudioManager.Theme.BOSS;
+            default -> AudioManager.Theme.MAIN;
+        };
+    }
 
     @Override public void render(float delta) {
         if (!game.navigator().hasPending()) time += Math.max(0f, delta);
         while (scene < ENDS.length - 1 && time >= ENDS[scene]) scene++;
         if (time >= ENDS[ENDS.length - 1]) finish();
         float local = time - (scene == 0 ? 0 : ENDS[scene - 1]);
+        if (scene != soundedScene) {
+            soundedScene = scene;
+            switch (scene) {
+                case 1 -> game.audio().play(AudioManager.Cue.CARD_SLIDE);
+                case 2, 4 -> game.audio().play(AudioManager.Cue.DOOR);
+                case 3 -> game.audio().play(AudioManager.Cue.STACK);
+                case 5 -> game.audio().play(AudioManager.Cue.TRANSITION);
+                default -> { }
+            }
+        }
         int line = local < 3 ? 0 : 1;
         if (scene * 2 + line != dialogue) {
             dialogue = scene * 2 + line;
