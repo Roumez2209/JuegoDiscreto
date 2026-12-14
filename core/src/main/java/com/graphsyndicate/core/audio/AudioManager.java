@@ -33,6 +33,7 @@ public final class AudioManager implements Disposable {
         CARD_SLIDE, CARD_FLIP, CHIP, COLLISION, STACK, COUNT, WELCOME, DOOR, HOVER, PRESS, SELECT,
         INTRO_RAIN, TRANSITION, PAYMENT, VICTORY, LOSS, REFUND, CHARACTER, DIALOGUE,
         CHIP_SELECT, CHIP_REMOVE, BET_COMMIT, WHEEL_DRIVE, BALL_TICK, WHEEL_RESULT,
+        SLOT_MOTOR, SLOT_LOCK, SLOT_SUSPENSE, SLOT_JACKPOT, CASINO_TRIUMPH,
         BALANCE_TICK, WINDOW_OPEN, WINDOW_CLOSE, ERROR,
         PROFILE_SELECT, PROFILE_CONFIRM, PROFILE_WIN, PROFILE_LOSS, PROFILE_REACT,
         CAT_MEOW, CAT_PURR, CAT_ANGRY, CAT_MIAU, CAT_DANCE, CAT_SLEEP, CAT_WAKE,
@@ -260,8 +261,9 @@ public final class AudioManager implements Disposable {
             voices.remove(repeated);
         }
         int priority = switch (cue) {
-            case ERROR, VICTORY, LOSS, WHEEL_RESULT, PROFILE_WIN -> 3;
-            case BET_COMMIT, PAYMENT, WHEEL_DRIVE, REFUND, WELCOME, DOOR, COLLISION, CHIP_REMOVE -> 2;
+            case ERROR, VICTORY, LOSS, WHEEL_RESULT, PROFILE_WIN, SLOT_JACKPOT, CASINO_TRIUMPH -> 3;
+            case BET_COMMIT, PAYMENT, WHEEL_DRIVE, REFUND, WELCOME, DOOR, COLLISION, CHIP_REMOVE,
+                    SLOT_LOCK, SLOT_MOTOR -> 2;
             case HOVER, BALANCE_TICK -> 0;
             case CAT_DANCE, PROFILE_LOSS -> 2;
             default -> 1;
@@ -290,6 +292,9 @@ public final class AudioManager implements Disposable {
             case COUNT, CHIP, CHIP_SELECT -> .62f;
             case COLLISION, CHIP_REMOVE, REFUND -> .72f;
             case BET_COMMIT, PAYMENT, WHEEL_DRIVE, LOSS -> .78f;
+            case SLOT_MOTOR -> 1.15f;
+            case SLOT_SUSPENSE -> .95f;
+            case SLOT_LOCK, SLOT_JACKPOT, CASINO_TRIUMPH -> 1.10f;
             case ERROR, VICTORY, WHEEL_RESULT -> .86f;
             default -> .43f;
         };
@@ -300,6 +305,11 @@ public final class AudioManager implements Disposable {
                 case VICTORY, WELCOME -> 650;
                 case DOOR -> 500;
                 case INTRO_RAIN -> 5000;
+                case SLOT_MOTOR -> 5480;
+                case SLOT_LOCK -> 260;
+                case SLOT_SUSPENSE -> 1740;
+                case SLOT_JACKPOT -> 4150;
+                case CASINO_TRIUMPH -> 4550;
                 case CAT_DANCE -> 1850;
                 case TATO_DANCE, TATO_JACKPOT -> 1100;
                 case TATO_SALUTE, TATO_COMFORT -> 600;
