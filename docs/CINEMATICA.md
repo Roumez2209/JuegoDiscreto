@@ -12,3 +12,12 @@ La introducción de 35 segundos arranca antes del menú. También se puede abrir
 La pantalla usa los sprites compartidos del casino y compone las capas de calle, invitación y puertas en LibGDX. La música usa los fundidos de AudioManager y los efectos pasan por el volumen de la aplicación. La pantalla carece de dependencias de la sesión y la transición al menú usa el flujo normal de navegación.
 
 Las capturas se reproducen con `bash tools/poker-visual-test/run.sh` desde una sesión gráfica. Se guardan en `build/poker-captures`.
+
+## Capturas
+
+1. [Una noche cualquiera](capturas/graph-syndicate/intro-1.png)
+2. [La invitación](capturas/graph-syndicate/intro-2.png)
+3. [El casino](capturas/graph-syndicate/intro-3.png)
+4. [Las reglas de la casa](capturas/graph-syndicate/intro-4.png)
+5. [El Oráculo](capturas/graph-syndicate/intro-5.png)
+6. [Graph Syndicate](capturas/graph-syndicate/intro-6.png)

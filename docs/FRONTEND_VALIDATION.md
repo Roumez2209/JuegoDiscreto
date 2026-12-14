@@ -43,3 +43,15 @@ Para revisar manualmente, ejecuta `./gradlew :lwjgl3:run`. Inicia una partida, s
 | A2. Navegación entre pantallas de prueba | Recorridos ejecutados en ventana. El cierre de partida depende de los futuros estados terminales de S1-06 |
 | A3. Contrato respetado y ausencia de acceso a graphMap | Las pantallas usan `SessionController`. Los costos, bloqueos, saldos y resultados se leen mediante `GameApi`. `domain` se conservó |
 | A4. Ricardo puede verificar la integración | Comandos, recorrido manual, vistas y pruebas del contrato documentados. La revisión humana de Ricardo queda pendiente |
+
+## Hold’em, Oráculo e introducción
+
+La herramienta `tools/poker-visual-test/run.sh` ejecuta el renderer de escritorio para 1024×768, 1280×720, 1366×768, 1536×864, 1920×1080, 1920×1000, 2048×1152 y 2560×1600. Comprueba los límites de los botones y cartas visibles en coordenadas del Stage. Las ocho medidas se aplican al viewport durante las rondas y se capturan en un framebuffer de ese tamaño.
+
+Además, se abrió una ventana maximizada con área cliente de 1920×1043 y una ventana de pantalla completa de 1920×1080. Se cambió una ventana de 960×600 a 1280×720 con una mano en curso. Wayland notificó que el backend no podía consultar la posición de la ventana, pero el área cliente sí cambió y la comprobación de límites pasó.
+
+Se jugaron manos con ambos perfiles, con preflop, flop, turn, river y showdown. Las semillas 3, 42 y 1 produjeron victoria, derrota y empate en juego pasivo. La herramienta también recorrió retirada, todo dentro y apuestas o subidas. El Oráculo se comprobó con el caso de la caja fuerte y un caso generado de cinco preguntas, incluida una resolución fallida con veredictos por pista.
+
+- [Póker en River](capturas/graph-syndicate/poker-river.png), [Showdown](capturas/graph-syndicate/poker-showdown.png) y [ventana maximizada](capturas/graph-syndicate/poker-maximizado.png).
+- [Caso activo del Oráculo](capturas/graph-syndicate/oraculo.png), [resultado con una pista incumplida](capturas/graph-syndicate/oraculo-resuelto.png) y [pantalla completa](capturas/graph-syndicate/oraculo-pantalla-completa.png).
+- [Las seis escenas de la introducción](CINEMATICA.md#capturas).
