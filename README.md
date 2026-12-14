@@ -168,7 +168,7 @@ $$D=\begin{cases} 36\cdot15/f, & \text{si el resultado pertenece a }F,\\ 0, & \t
 
 La probabilidad de acierto de una apuesta con `f` resultados favorables es `f/37`. Su valor esperado **neto** es `−15/37` tokens por apuesta, con estas reglas. Las pruebas de `RouletteRules` verifican el catálogo de 49 apuestas y la reproducción de secuencias con la misma semilla.
 
-**Estado:** `RouletteRules` implementa las reglas, la generación de resultados, el catálogo de 49 apuestas y el cálculo de la devolución. Su integración en una `RouletteTable` real sigue pendiente.
+**Estado:** la mesa de Ruleta real ofrece las 49 apuestas y entrega el resultado y la devolución a la sesión.
 
 ### 2. Póker de tres cartas
 
@@ -213,7 +213,7 @@ El Oráculo es el desafío de **lógica proposicional** del juego. Para acceder,
 
 El costo de entrada es de **40 tokens**. El jugador asigna valores booleanos a las variables de una fórmula generada con la semilla de la ronda. Toda asignación que haga verdadera la fórmula otorga la **victoria de la partida**.
 
-El backend real está disponible mediante `CasinoTableFactory`. La composición de escritorio conserva su configuración actual. Consulta el [fundamento matemático y el contrato del Oráculo](docs/ORACLE.md).
+La aplicación de escritorio usa `CasinoTableFactory` y presenta el desafío real del Oráculo. Consulta el [fundamento matemático y el contrato del Oráculo](docs/ORACLE.md).
 
 ### 5. Tragamonedas: bonus `SLOT`
 
@@ -407,13 +407,13 @@ Las convenciones detalladas se encuentran en [`CONTRIBUTING.md`](CONTRIBUTING.md
 | `Player`, `GameSession` básico, `GameState` y pruebas | Base integrada mediante el [PR #5](https://github.com/Roumez2209/JuegoDiscreto/pull/5) |
 | API Java entre `GameSession` y las pantallas | Implementada en S1-06, con demos temporales de las cinco mesas |
 | Reglas de Ruleta y catálogo de 49 apuestas | Implementados en el dominio. Queda pendiente integrarlos mediante una `RouletteTable` real. |
-| Mesas reales de SLOT y Oráculo | Pendientes de implementar e integrar |
+| Oráculo y SLOT | Oráculo real integrado. SLOT dispone de representación del bonus con mesa provisional y activación de producción pendiente. |
 | Retorno del bonus y fin de partida | Implementados en el dominio. Falta definir la regla de activación de producción de SLOT. |
 | Dijkstra y pruebas de recorridos | Pendiente |
 | Arquitectura visual (menú, mapa, mesa genérica, resultado, tema y componentes) | En revisión, sobre `DemoTableFactory` ([arquitectura](docs/FRONTEND_ARCHITECTURE.md)) |
-| Pantallas definitivas de cada minijuego y empaquetado final | Pendientes |
+| Presentación de minijuegos y cierre | [Renderizadores, emociones, diálogos, finales y pruebas](docs/CASINO_PRESENTATION.md). |
 
-**Decisiones que aún debemos cerrar:** reglas de la casa y pagos de Blackjack, símbolos y activación de SLOT, desafíos y recompensas del Oráculo, y condiciones de fin de partida. El contrato de la API de sesión queda listo para revisión del equipo.
+**Decisiones que aún debemos cerrar:** reglas de la casa y pagos de Blackjack, símbolos, pagos y activación de producción de SLOT. El contrato de la API de sesión queda listo para revisión del equipo.
 
 ## Documentación y uso de IA
 
