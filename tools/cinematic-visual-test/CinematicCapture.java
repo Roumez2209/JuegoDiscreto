@@ -106,6 +106,21 @@ public final class CinematicCapture extends GraphSyndicateGame {
         tick(.4f);
         click("Omitir escena");
         check(hasButton("Nueva partida"), "Omitir debe mostrar el resumen sin espera");
+        openTableSession(winSession());
+        showResults();
+        check(hasButton("Omitir escena") && !hasButton("Nueva partida"), "La victoria espera al cierre de la escena");
+        if (width == 1280) {
+            for (int frame = 0; frame < 25; frame++) {
+                tick(.16f);
+                snap("victoria-%02d".formatted(frame));
+            }
+        } else tick(4f);
+        snap("victoria-celebracion");
+        tick(3.5f);
+        check(hasButton("Nueva partida"), "La victoria abre el resumen");
+        showResults();
+        tick(.40f);
+        check(!hasButton("Omitir escena"), "La victoria no debe repetirse");
         settings().set(Option.REDUCED, true);
         openTableSession(loseSession());
         showResults();
@@ -115,6 +130,33 @@ public final class CinematicCapture extends GraphSyndicateGame {
         navigator().applyPending();
         check(navigator().current() == ScreenId.MAIN_MENU, "La preferencia de omisión abre el menú");
         Gdx.app.exit();
+    }
+
+    private SessionController winSession() {
+        var backend = new GameSession(new Graph(), new CasinoTableFactory(), () -> 42L);
+        var frontend = new SessionController(backend, CharacterCatalog.ALL.get(characterIndex));
+        settle(frontend, backend, Vertex.ROULETTE, "Number 14");
+        settle(frontend, backend, Vertex.POKER, "Continuar");
+        settle(frontend, backend, Vertex.ROULETTE, "Number 0");
+        check(backend.moveTo(Vertex.BLACKJACK).success(), "Blackjack debe estar disponible");
+        frontend.enterRound();
+        frontend.act(new com.graphsyndicate.domain.table.ActionOption(
+                com.graphsyndicate.domain.games.blackjack.BlackjackAction.STAND, "Plantarse"));
+        check(backend.moveTo(Vertex.ORACLE).success(), "El Oráculo debe estar desbloqueado");
+        frontend.enterRound();
+        var solution = com.graphsyndicate.domain.games.oracle.OraclePuzzle.generate(42).challenge().truthTable()
+                .stream().filter(row -> row.value()).findFirst().orElseThrow().assignment();
+        frontend.act(new com.graphsyndicate.domain.table.ActionOption(
+                new com.graphsyndicate.domain.games.oracle.OracleAction(solution), "Presentar teoría"));
+        check(frontend.gameStatus() == GameStatus.WON, "La sesión debe ganar al resolver el Oráculo");
+        return frontend;
+    }
+
+    private void settle(SessionController view, GameSession backend, Vertex destination, String label) {
+        check(backend.moveTo(destination).success(), "El destino debe estar disponible: " + destination);
+        var action = view.enterRound().round().actions().stream().filter(option -> option.label().equals(label))
+                .findFirst().orElseThrow();
+        view.act(action);
     }
 
     private SessionController loseSession() {
