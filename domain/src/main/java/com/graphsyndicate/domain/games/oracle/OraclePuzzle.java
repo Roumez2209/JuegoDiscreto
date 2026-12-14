@@ -36,7 +36,7 @@ public record OraclePuzzle(long seed, String id, String title, String introducti
     }
 
     private static final List<Scenario> CASES = List.of(
-            new Scenario("La caja fuerte", "Alguien abrió la caja fuerte del casino. Reconstruye lo sucedido.",
+            new Scenario("La caja fuerte", "El supervisor recibió una denuncia sobre la caja fuerte. Reconstruye lo sucedido.",
                     "el guardia estaba distraído", "el crupier tomó la llave", "la caja fuerte se abrió",
                     "la alarma estaba encendida", "la cámara grabó la puerta"),
             new Scenario("El crupier mentiroso", "El supervisor coteja los testimonios sobre el cambio de turno.",
@@ -116,7 +116,7 @@ public record OraclePuzzle(long seed, String id, String title, String introducti
                 new Statement(new BooleanExpression.Binary(b, IMPLIES, c), "Si el crupier tomó la llave, la caja fuerte se abrió."),
                 new Statement(c, "La caja fuerte se abrió."),
                 new Statement(new BooleanExpression.Binary(a, XOR, d), "El guardia estaba distraído o la alarma estaba encendida, pero no ambas cosas."),
-                new Statement(new BooleanExpression.Not(d), "La alarma estaba apagada.")),
+                new Statement(new BooleanExpression.Not(d), "La alarma no estaba encendida.")),
                 "Como la alarma estaba apagada, el guardia estaba distraído. Eso implica que el crupier tomó la llave y abrió la caja.");
     }
 

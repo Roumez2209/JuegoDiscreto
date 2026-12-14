@@ -81,7 +81,7 @@ class OracleSessionTest {
     }
 
     @Test
-    void completeWrongAnswerFinishesTheRoundAndReplayChargesTheGraphLoopOnce() {
+    void thirdWrongTheoryFinishesTheRoundAndReplayChargesTheGraphLoopOnce() {
         var graph = new Graph() {
             @Override public int getEdgeWeight(Vertex origin, Vertex destination) {
                 int cost = super.getEdgeWeight(origin, destination);
@@ -92,12 +92,31 @@ class OracleSessionTest {
         assertTrue(session.moveTo(Vertex.ORACLE).success());
         assertTrue(session.startRound().success());
         int afterEntry = session.getTokens();
-        var items = session.getRoundView().items();
-        var result = session.playAction(answer(false));
+        assertEquals("3", item(session, "attempts-remaining"));
+        var wrong = answer(false);
+        var first = session.playAction(wrong);
+        assertTrue(first.accepted());
+        assertFalse(first.finished());
+        assertEquals(RoundPhase.ACTIVE, session.getRoundPhase());
+        assertEquals("2", item(session, "attempts-remaining"));
+        assertEquals("", item(session, "contradiction"));
+        assertEquals(afterEntry, session.getTokens());
+
+        var second = session.playAction(wrong);
+        assertTrue(second.accepted());
+        assertFalse(second.finished());
+        assertEquals("1", item(session, "attempts-remaining"));
+        int index = Integer.parseInt(item(session, "contradiction"));
+        assertFalse(OraclePuzzle.generate(SEED).clues().get(index).expression().evaluate(wrong.assignment()));
+        assertEquals("", item(session, "reasoning"));
+        assertEquals(afterEntry, session.getTokens());
+
+        var result = session.playAction(wrong);
         assertTrue(result.finished());
         assertEquals(RoundPhase.FINISHED, session.getRoundPhase());
         assertEquals(RoundOutcome.LOST, result.round().outcome());
-        assertEquals(items, result.round().items().subList(0, items.size()));
+        assertEquals("0", item(session, "attempts-remaining"));
+        assertEquals("", item(session, "reasoning"));
         assertEquals(GameStatus.IN_PROGRESS, session.getGameStatus());
         assertEquals(0, result.paidOut());
         assertEquals(ActionStatus.NO_ACTIVE_ROUND, session.playAction(answer(true)).status());
@@ -124,6 +143,31 @@ class OracleSessionTest {
         var before = session.getState();
         assertEquals(MoveStatus.INSUFFICIENT_TOKENS, session.moveTo(Vertex.ORACLE).status());
         assertEquals(before, session.getState());
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(ints = {0, 1, 2})
+    void winsOnAnyOpportunityWithoutPayingAgain(int mistakes) {
+        var session = eligible(new Graph(), 45);
+        assertTrue(session.moveTo(Vertex.ORACLE).success());
+        assertTrue(session.startRound().success());
+        int paidBalance = session.getTokens();
+        for (int i = 0; i < mistakes; i++) {
+            assertFalse(session.playAction(answer(false)).finished());
+        }
+        assertEquals(ActionStatus.REJECTED_BY_TABLE, session.playAction(new OracleAction(Map.of("A", true))).status());
+        var invalid = new java.util.HashMap<>(answer(true).assignment());
+        invalid.replaceAll((key, value) -> null);
+        assertEquals(ActionStatus.REJECTED_BY_TABLE, session.playAction(new OracleAction(invalid)).status());
+        assertEquals(String.valueOf(3 - mistakes), item(session, "attempts-remaining"));
+        assertEquals(RoundOutcome.WON, session.playAction(answer(true)).round().outcome());
+        assertEquals(GameStatus.WON, session.getGameStatus());
+        assertEquals(paidBalance, session.getTokens());
+    }
+
+    private static String item(GameSession session, String id) {
+        return session.getRoundView().items().stream().filter(item -> item.id().equals(id))
+                .map(com.graphsyndicate.domain.table.ViewItem::value).findFirst().orElse("");
     }
 
     private OracleAction answer(boolean value) {

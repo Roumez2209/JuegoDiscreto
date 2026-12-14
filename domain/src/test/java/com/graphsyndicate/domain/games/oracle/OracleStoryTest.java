@@ -24,7 +24,7 @@ class OracleStoryTest {
     }
 
     @Test
-    void publishesTheCaseBeforeTheAnswerAndExplainsOnlyAfterResolution() {
+    void publishesTheCaseAndKeepsTheSolutionOutOfTheRoundView() {
         long seed = 40;
         var table = new OracleTable();
         table.start(40, seed);
@@ -36,6 +36,8 @@ class OracleStoryTest {
         var truth = challenge.truthTable();
         var solution = truth.stream().filter(OracleChallenge.Row::value).findFirst().orElseThrow();
         assertTrue(table.act(new OracleAction(solution.assignment())).finished());
-        assertTrue(table.view().message().contains("superado"));
+        assertEquals(com.graphsyndicate.domain.table.RoundOutcome.WON, table.view().outcome());
+        assertTrue(table.view().items().stream().noneMatch(item -> item.id().equals("reasoning")
+                || item.id().startsWith("verdict-")));
     }
 }
