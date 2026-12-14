@@ -89,10 +89,10 @@ public final class TableScreen extends BaseScreen {
         nav.addButton("Mapa", CasinoButton.Variant.SECONDARY, () -> {
             if (!revealing && !replay.locked()) goTo(ScreenId.MAP);
         });
-        nav.addButton("Abandonar partida", CasinoButton.Variant.DANGER, () -> {
+        nav.addButton(compactTable ? "Abandonar" : "Abandonar partida", CasinoButton.Variant.DANGER, () -> {
             if (!revealing && !replay.locked()) confirmAbandon();
         });
-        hud = new Hud(game, rouletteTable);
+        hud = new Hud(game, rouletteTable, compactTable);
         history = rouletteTable ? new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()) : null;
         var presentation = session == null ? null : session.presentation();
         trackCharacterActivity(presentation);
@@ -517,6 +517,24 @@ public final class TableScreen extends BaseScreen {
     }
 
     private Table resultPanel(RoundView view, int paidOut) {
+        if (holdem != null || view.table() == TableType.ORACLE) {
+            Table footer = new Table();
+            var outcome = new ResultBanner(view.outcome(), skin);
+            outcome.pad(4, 10, 0, 10);
+            footer.add(outcome).padRight(8);
+            if (holdem != null) {
+                if (paidOut != UiStep.UNKNOWN_PAYOUT)
+                    footer.add(UiText.accent(payoutText(view.outcome(), paidOut), skin)).padRight(8);
+                tableReplay = new ReplayControl(skin, this::playAgain);
+                refreshReplay(null);
+                footer.add(tableReplay).padRight(8);
+            }
+            footer.add(new CasinoButton(session.gameStatus() == GameStatus.IN_PROGRESS ? "Volver al mapa" : "Ver desenlace",
+                    CasinoButton.Variant.SECONDARY, skin, () -> goTo(
+                            session.gameStatus() == GameStatus.IN_PROGRESS ? ScreenId.MAP : ScreenId.RESULT)))
+                    .height(44);
+            return footer;
+        }
         ResultBanner result = new ResultBanner(view.outcome(), skin);
         if (game.ambientMotion()) {
             result.reveal();
@@ -540,11 +558,6 @@ public final class TableScreen extends BaseScreen {
                             new com.graphsyndicate.core.ui.PokerSummaryDialog(view, paidOut, session.state().tokens(), skin).show(stage, null);
                         else showResultOverlay(view, paidOut, view.outcome() == RoundOutcome.WON);
                     })).height(40).row();
-        }
-        if (holdem != null) {
-            tableReplay = new ReplayControl(skin, this::playAgain);
-            refreshReplay(null);
-            result.add(tableReplay).growX().padBottom(4).row();
         }
         Table choices = poker == null ? result : new Table();
         if (poker != null) {
