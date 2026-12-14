@@ -29,6 +29,16 @@ final class PokerCardActor extends Table {
     }
 
     private final TextureRegion shadowPixel;
+    private final boolean compact;
+
+    // La carta de mesa se ajusta a su hueco; si exigiera su tamaño natural invadiría la fila vecina.
+    @Override public float getMinWidth() {
+        return compact ? super.getMinWidth() : 0;
+    }
+
+    @Override public float getMinHeight() {
+        return compact ? super.getMinHeight() : 0;
+    }
 
     @Override public void draw(Batch batch, float parentAlpha) {
         float saved = batch.getPackedColor();
@@ -44,6 +54,7 @@ final class PokerCardActor extends Table {
 
     PokerCardActor(String value, Skin skin, boolean compact) {
         shadowPixel = skin.getRegion(Styles.WHITE);
+        this.compact = compact;
         if (!hasFace(value)) {
             add(new Image(skin.getRegion(Styles.CARD_BACK))).grow();
             return;
@@ -52,7 +63,7 @@ final class PokerCardActor extends Table {
         Color ink = suit == 1 || suit == 2 ? RED : INK;
         String rank = value.substring(0, value.length() - 1);
         setBackground(skin.newDrawable(Styles.WHITE, PAPER));
-        pad(compact ? 2 : 5, compact ? 4 : 8, compact ? 2 : 5, compact ? 4 : 8);
+        pad(compact ? 2 : 5, compact ? 4 : 6, compact ? 2 : 5, compact ? 4 : 6);
         var corner = UiText.heading(rank.equals("T") ? "10" : rank, skin);
         corner.setColor(ink);
         corner.setFontScale(compact ? 1.5f : 2f);
@@ -73,6 +84,8 @@ final class PokerCardActor extends Table {
                 batch.setPackedColor(tint);
             }
         };
-        add(pip).size(compact ? 18 : 34).expand().center();
+        float pipSize = compact ? 18 : 34;
+        // El palo es lo único que encoge cuando falta alto.
+        add(pip).prefSize(pipSize).maxSize(pipSize).minSize(compact ? pipSize : 0).expand().center();
     }
 }

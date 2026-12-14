@@ -17,8 +17,10 @@ try {
     Set-Location assets
     foreach ($deal in @(
         @{ Seed = 3; Fold = 'false'; Folder = '.' },
-        @{ Seed = 42; Fold = 'false'; Folder = 'empate' },
+        @{ Seed = 33; Fold = 'false'; Folder = 'empate' },
         @{ Seed = 0; Fold = 'false'; Folder = 'derrota' },
+        @{ Seed = 13; Fold = 'false'; Folder = 'trio' },
+        @{ Seed = 34; Fold = 'false'; Folder = 'casi' },
         @{ Seed = 42; Fold = 'true'; Folder = 'retirada' }
     )) {
         $captures = New-Item -ItemType Directory -Force "$root/build/poker-captures/$($deal.Folder)"

@@ -5,9 +5,12 @@ import com.graphsyndicate.domain.games.poker.PokerCard;
 import com.graphsyndicate.domain.games.poker.PokerHandEvaluator;
 import com.graphsyndicate.domain.games.poker.PokerHandValue;
 import com.graphsyndicate.domain.games.poker.Rank;
+import com.graphsyndicate.domain.games.poker.Suit;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 import static com.graphsyndicate.domain.games.poker.PokerHandCategory.HIGH_CARD;
 import static com.graphsyndicate.domain.games.poker.PokerHandCategory.PAIR;
@@ -60,7 +63,7 @@ class PokerHandEvaluatorTest {
                     six.add(i, trips.get(0));
                     six.add(j, trips.get(1));
                     six.add(k, trips.get(2));
-                    var best = PokerHandEvaluator.bestOfSix(six);
+                    var best = PokerHandEvaluator.bestHand(six);
                     assertEquals(new PokerHandValue(TRIPS, List.of(2)), best.value());
                     assertEquals(trips, best.cards());
                 }
@@ -68,16 +71,51 @@ class PokerHandEvaluatorTest {
         }
     }
 
+    @Test void bestHandOfSevenMatchesBruteForce() {
+        var deck = new ArrayList<PokerCard>();
+        for (Suit suit : Suit.values()) {
+            for (Rank rank : Rank.values()) deck.add(new PokerCard(rank, suit));
+        }
+        var random = new Random(7);
+        for (int round = 0; round < 2000; round++) {
+            Collections.shuffle(deck, random);
+            var seven = List.copyOf(deck.subList(0, 7));
+            PokerHandValue expected = null;
+            int combinations = 0;
+            // Cada máscara de tres bits es una de las 35 combinaciones.
+            for (int mask = 0; mask < 1 << 7; mask++) {
+                if (Integer.bitCount(mask) != 3) continue;
+                var three = new ArrayList<PokerCard>();
+                for (int i = 0; i < 7; i++) {
+                    if ((mask & 1 << i) != 0) three.add(seven.get(i));
+                }
+                var value = PokerHandEvaluator.evaluateThree(three);
+                if (expected == null || value.compareTo(expected) > 0) expected = value;
+                combinations++;
+            }
+            assertEquals(35, combinations);
+            assertEquals(expected, PokerHandEvaluator.bestHand(seven).value());
+        }
+    }
+
+    @Test void bestHandAcceptsThreeToSevenCardsOnly() {
+        var cards = Arrays.stream(Rank.values()).limit(8).map(rank -> new PokerCard(rank, HEARTS)).toList();
+        for (int size = 3; size <= 7; size++) {
+            assertEquals(3, PokerHandEvaluator.bestHand(cards.subList(0, size)).cards().size());
+        }
+        assertThrows(IllegalArgumentException.class, () -> PokerHandEvaluator.bestHand(cards));
+    }
+
     @Test void rejectsMalformedHandsAndContradictoryValues() {
         var a = new PokerCard(ACE, HEARTS);
         var b = new PokerCard(KING, CLUBS);
         var c = new PokerCard(QUEEN, SPADES);
-        assertThrows(NullPointerException.class, () -> PokerHandEvaluator.bestOfSix(null));
+        assertThrows(NullPointerException.class, () -> PokerHandEvaluator.bestHand(null));
         assertThrows(NullPointerException.class, () -> PokerHandEvaluator.evaluateThree(Arrays.asList(a, b, null)));
-        assertThrows(IllegalArgumentException.class, () -> PokerHandEvaluator.bestOfSix(List.of(a, b, c)));
+        assertThrows(IllegalArgumentException.class, () -> PokerHandEvaluator.bestHand(List.of(a, b)));
         assertThrows(IllegalArgumentException.class, () -> PokerHandEvaluator.evaluateThree(List.of(a, b)));
         assertThrows(IllegalArgumentException.class, () -> PokerHandEvaluator.evaluateThree(List.of(a, b, a)));
-        assertThrows(IllegalArgumentException.class, () -> PokerHandEvaluator.bestOfSix(List.of(a, b, c, a, b, c)));
+        assertThrows(IllegalArgumentException.class, () -> PokerHandEvaluator.bestHand(List.of(a, b, c, a, b, c)));
         assertThrows(IllegalArgumentException.class, () -> new PokerHandValue(PAIR, List.of(9)));
         assertThrows(NullPointerException.class, () -> new PokerHandValue(null, List.of(9)));
         var high = new PokerHandValue(HIGH_CARD, List.of(14, 13, 12));

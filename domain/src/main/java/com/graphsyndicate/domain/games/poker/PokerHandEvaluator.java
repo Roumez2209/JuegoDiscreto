@@ -9,13 +9,16 @@ import java.util.Objects;
 
 public final class PokerHandEvaluator {
 
+    private static final int HAND_SIZE = 3;
+    private static final int MAX_AVAILABLE = 7;
+
     //Utility class, we dont need to create objects
     private PokerHandEvaluator() {
     }
 
     //Evaluate the value of exactly three cards
     public static PokerHandValue evaluateThree(List<PokerCard> cards) {
-        validateCards(cards, 3);
+        validateCards(cards, HAND_SIZE, HAND_SIZE);
 
         Rank r1 = cards.get(0).rank();
         Rank r2 = cards.get(1).rank();
@@ -66,9 +69,9 @@ public final class PokerHandEvaluator {
         );
     }
 
-    //Find the strongest three-card hand among six cards
-    public static PokerBestHand bestOfSix(List<PokerCard> cards) {
-        validateCards(cards, 6);
+    //Busca la mejor mano de tres cartas entre tres y siete disponibles
+    public static PokerBestHand bestHand(List<PokerCard> cards) {
+        validateCards(cards, HAND_SIZE, MAX_AVAILABLE);
 
         PokerHandValue bestValue = null;
         List<PokerCard> bestCards = null;
@@ -102,13 +105,14 @@ public final class PokerHandEvaluator {
     //Check the amount of cards and prevent invalid inputs
     private static void validateCards(
             List<PokerCard> cards,
-            int expectedSize
+            int min,
+            int max
     ) {
         Objects.requireNonNull(cards, "cards");
 
-        if (cards.size() != expectedSize) {
+        if (cards.size() < min || cards.size() > max) {
             throw new IllegalArgumentException(
-                    "Expected " + expectedSize + " cards"
+                    "Expected " + (min == max ? min : min + " to " + max) + " cards"
             );
         }
 

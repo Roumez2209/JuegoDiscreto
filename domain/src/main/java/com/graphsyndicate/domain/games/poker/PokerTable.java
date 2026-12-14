@@ -20,6 +20,8 @@ public final class PokerTable implements InspectableTable {
     private static final int TIE_PAYOUT = 25;
     private static final int LOSS_PAYOUT = 0;
     private static final int FOLD_PAYOUT = 10;
+    private static final int TRIPS_BONUS = 25;
+    private static final int PRIVATE_CARDS_ON_CONTINUE = 2;
 
     private PokerDeck deck;
 
@@ -127,18 +129,19 @@ public final class PokerTable implements InspectableTable {
             );
         }
 
-        //CONTINUE: complete the three groups
-        playerCards.add(deck.draw());
-        houseCards.add(deck.draw());
+        //CONTINUE: dos propias más por lado, alternadas, y la última comunitaria
+        for (int i = 0; i < PRIVATE_CARDS_ON_CONTINUE; i++) {
+            playerCards.add(deck.draw());
+            houseCards.add(deck.draw());
+        }
         communityCards.add(deck.draw());
 
-        //Each participant has three private cards
-        //plus the same three community cards
-        playerBest = PokerHandEvaluator.bestOfSix(
+        //Cada lado elige entre cuatro propias y las tres comunitarias
+        playerBest = PokerHandEvaluator.bestHand(
                 availableCards(playerCards)
         );
 
-        houseBest = PokerHandEvaluator.bestOfSix(
+        houseBest = PokerHandEvaluator.bestHand(
                 availableCards(houseCards)
         );
 
@@ -157,6 +160,11 @@ public final class PokerTable implements InspectableTable {
             finalPayout = TIE_PAYOUT;
         }
 
+        //El bono se suma gane, pierda o empate el trío
+        if (hasTripsBonus()) {
+            finalPayout += TRIPS_BONUS;
+        }
+
         finished = true;
 
         String message = switch (outcome) {
@@ -171,11 +179,19 @@ public final class PokerTable implements InspectableTable {
         return new TurnResult(true, true, message);
     }
 
+    //Solo hay mejor mano tras el enfrentamiento, así que retirarse nunca da bono
+    private boolean hasTripsBonus() {
+        return playerBest != null
+                && playerBest.value().category() == PokerHandCategory.TRIPS;
+    }
+
     //Combine private and community cards without changing either list
     private List<PokerCard> availableCards(
             List<PokerCard> privateCards
     ) {
-        List<PokerCard> available = new ArrayList<>(6);
+        List<PokerCard> available = new ArrayList<>(
+                privateCards.size() + communityCards.size()
+        );
         available.addAll(privateCards);
         available.addAll(communityCards);
         return available;
@@ -219,6 +235,13 @@ public final class PokerTable implements InspectableTable {
             addBestHand(items, "house", houseBest);
             items.add(new ViewItem("showdown.reason", "Desempate",
                     PokerShowdown.reason(outcome, playerBest.value(), houseBest.value()), ViewKind.TEXT));
+            if (hasTripsBonus()) {
+                items.add(new ViewItem("bonus.trips", "Bono Trío",
+                        Integer.toString(TRIPS_BONUS), ViewKind.NUMBER));
+            }
+            if (PokerShowdown.isClose(outcome, playerBest.value(), houseBest.value())) {
+                items.add(new ViewItem("showdown.close", "Casi", "¡Casi!", ViewKind.TEXT));
+            }
         }
 
         List<ActionOption> actions = finished
