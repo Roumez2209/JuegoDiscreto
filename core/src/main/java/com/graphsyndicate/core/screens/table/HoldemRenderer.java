@@ -5,10 +5,10 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.utils.Scaling;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.ui.CasinoButton;
+import com.graphsyndicate.core.ui.DealerPortrait;
 import com.graphsyndicate.core.ui.FeltPanel;
 import com.graphsyndicate.core.ui.Panel;
 import com.graphsyndicate.core.ui.UiText;
@@ -51,8 +51,7 @@ public final class HoldemRenderer implements RoundRenderer {
             var felt = new FeltPanel(skin);
             felt.pad(12);
             add(felt).grow().row();
-            var rival = new Image(skin.getRegion("dealer-poker"));
-            rival.setScaling(Scaling.fit);
+            var rival = new DealerPortrait(game, view.table());
             var shoe = new Image(skin.getRegion(Styles.CARD_BACK));
             Table header = new Table();
             header.add(rival).size(100, 60).padRight(9);
@@ -78,11 +77,17 @@ public final class HoldemRenderer implements RoundRenderer {
             var log = view.items().stream().filter(item -> item.id().startsWith("holdem.log."))
                     .map(ViewItem::value).toList();
             if (!log.isEmpty()) felt.add(UiText.muted(String.join("   /   ", log), skin)).pad(5).row();
-            if (view.finished() && !value("holdem.best.player").isEmpty()) {
-                felt.add(UiText.accent(bestLabel("player") + "   /   Rival: " + bestLabel("house"), skin)).row();
-            }
             revealTime = Math.max(rivalReveal, Math.max(boardReveal, playerReveal));
+            if (view.finished() && !value("holdem.best.player").isEmpty()) {
+                var handRanks = UiText.accent(bestLabel("player") + "   /   Rival: " + bestLabel("house"), skin);
+                felt.add(handRanks).row();
+                if (revealTime > 0) {
+                    handRanks.setVisible(false);
+                    handRanks.addAction(Actions.sequence(Actions.delay(revealTime), Actions.visible(true)));
+                }
+            }
             if (previous != null && !value("holdem.pot").equals(item(previous, "holdem.pot"))) {
+                rival.gesture();
                 if (game.ambientMotion()) {
                     pot.getColor().a = .48f;
                     pot.addAction(Actions.fadeIn(.4f));

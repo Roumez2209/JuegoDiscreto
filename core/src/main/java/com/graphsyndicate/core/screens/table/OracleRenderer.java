@@ -2,13 +2,12 @@ package com.graphsyndicate.core.screens.table;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
-import com.badlogic.gdx.utils.Scaling;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.ui.CasinoButton;
+import com.graphsyndicate.core.ui.DealerPortrait;
 import com.graphsyndicate.core.ui.Panel;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.domain.games.oracle.OracleAction;
@@ -29,8 +28,7 @@ public final class OracleRenderer implements RoundRenderer {
 
         var panel = new Panel(skin, Panel.Look.DARK);
         panel.pad(13);
-        var portrait = new Image(skin.getRegion("dealer-oracle"));
-        portrait.setScaling(Scaling.fit);
+        var portrait = new DealerPortrait(game, view.table());
         panel.add(portrait).size(220, 101).row();
         var line = UiText.body(view.finished() ? view.message()
                 : "Oráculo · Las probabilidades te trajeron hasta aquí. Ahora demuestra tu lógica.", skin);
