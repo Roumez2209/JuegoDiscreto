@@ -52,7 +52,7 @@ public final class SlotRenderer implements RoundRenderer {
                 windows[i] = UiText.heading(values.get(i), skin);
                 windows[i].setAlignment(Align.center);
                 pocket.add(windows[i]).grow();
-                bank.add(pocket).size(112, 98).pad(4);
+                bank.add(pocket).size(132, 98).pad(4);
             }
             add(bank).padBottom(12).row();
             phase = UiText.body(view.finished() ? "Resultado confirmado" : "Acciona la palanca", skin);

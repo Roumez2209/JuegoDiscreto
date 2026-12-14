@@ -32,7 +32,7 @@ final class CasinoFinale extends Panel {
         var host = picture(skin, won ? "dealer-oracle" : "owner", 280, 225);
         var leftDoor = picture(skin, "door-leaf", 220, 270);
         var rightDoor = picture(skin, "door-leaf", 220, 270);
-        place(scene, host, 450, 32);
+        place(scene, host, 392, 32);
         place(scene, leftDoor, 0, 4);
         place(scene, rightDoor, 540, 4);
         leftDoor.setVisible(false);
