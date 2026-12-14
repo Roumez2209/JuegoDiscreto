@@ -12,13 +12,7 @@ El jugador lee las pistas y responde **Sí** o **No**. **Ver lógica** alterna e
 
 ## Ejemplos reproducibles
 
-| Semilla | Escenario | Pista literal | Solución en orden A–E |
-| --- | --- | --- | --- |
-| 0 | La caja fuerte | Si el guardia estaba distraído, el crupier tomó la llave. | Sí, Sí, Sí, No |
-| 1 | El secreto del casino | La gerente no abrió el cajón o el plano estaba en el archivo, pero no ambas cosas. | No, No, No |
-| 42 | La carta desaparecida | Si la cámara no registró el reparto, el rival vio la carta. | No, Sí, Sí, No |
-| 73 | El guardia sospechoso | Si la puerta lateral no quedó abierta, el relevo anotó la hora. | Sí, No, Sí, No, Sí |
-| 120 | La última apuesta | Si el jugador entregó las fichas, la cajera archivó el recibo. | No, No, No, Sí, Sí |
+[Cinco desafíos completos con preguntas, pistas, expresiones y soluciones](ORACLE_EJEMPLOS.md).
 
 En «La caja fuerte», las cinco restricciones son A → B, B → C, C, A ⊕ D y ¬D. Con la alarma apagada, la cuarta pista obliga a que el guardia estuviera distraído. Las dos implicaciones fijan B y C.
 

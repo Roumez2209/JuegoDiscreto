@@ -19,3 +19,9 @@ Los perfiles conservador, agresivo, calculador e impredecible alteran el umbral 
 ## Pantalla
 
 El tablero usa el fieltro y los dorsos ya disponibles. Al avanzar una calle se reparten únicamente las cartas nuevas. El rival conserva sus dorsos hasta el showdown. La mesa publica etapa, ciegas, botón, bote, stacks, precio de igualar y acciones recientes. Se bloquea el envío hasta el final de la animación de reparto y una nueva entrada se canaliza por el lazo pagado de la sesión.
+
+## Distribución y captura
+
+La mesa reserva filas propias para los controles y deja que el tapete aproveche la altura restante. Las cartas del rival comparten fila con su retrato y stack. Las comunitarias comparten la zona del bote. El resumen usa un pie compacto y conserva el saldo global en la cabecera. El historial visible en la mesa mantiene las últimas dos acciones en una línea.
+
+`bash tools/poker-visual-test/run.sh` abre el renderer real, juega manos predeterminadas y verifica los límites de botones y cartas en ocho tamaños. Las capturas y los escenarios de la introducción y del Oráculo se guardan en `build/poker-captures`.
