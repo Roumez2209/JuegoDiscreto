@@ -11,6 +11,7 @@ import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.character.CatReaction;
 import com.graphsyndicate.core.character.CharacterEmotion;
 import com.graphsyndicate.core.character.TableMood;
+import com.graphsyndicate.core.character.TatoReaction;
 import com.graphsyndicate.core.ui.TableDialogue;
 import com.graphsyndicate.core.ui.ResultReactionOverlay;
 import com.graphsyndicate.core.ui.ReplayControl;
@@ -78,7 +79,8 @@ public final class TableScreen extends BaseScreen {
         session = game.session();
         boolean rouletteTable = session != null && session.state().currentVertex() == Vertex.ROULETTE;
         boolean oracleTable = session != null && session.state().currentVertex() == Vertex.ORACLE;
-        compactTable = oracleTable || session != null && session.state().currentVertex() == Vertex.POKER;
+        boolean slotTable = session != null && session.state().currentVertex() == Vertex.SLOT;
+        compactTable = oracleTable || slotTable || session != null && session.state().currentVertex() == Vertex.POKER;
         if (compactTable) root.pad(14, 22, 14, 22);
         if (rouletteTable) {
             root.padTop(13).padBottom(12);
@@ -105,7 +107,7 @@ public final class TableScreen extends BaseScreen {
         if (rouletteTable) panel.pad(9, 16, 9, 16);
         panel.top();
         roundMessage = UiText.wrap(UiText.body("", skin));
-        if (!rouletteTable) panel.add(roundMessage).growX().left().pad(2, 12, 0, 12).row();
+        if (!rouletteTable && !slotTable) panel.add(roundMessage).growX().left().pad(2, 12, 0, 12).row();
         Table content = new Table();
         content.add(roundBody).grow();
         if (rouletteTable) {
@@ -133,7 +135,7 @@ public final class TableScreen extends BaseScreen {
             medallionCell = null;
             reactionCell = null;
         }
-        if (!rouletteTable) panel.add(content).grow().padTop(Theme.PAD_M);
+        if (!rouletteTable) panel.add(content).grow().padTop(slotTable ? 0 : Theme.PAD_M);
 
         if (compactTable) {
             Table header = new Table();
@@ -214,7 +216,8 @@ public final class TableScreen extends BaseScreen {
             return;
         }
         if (slot != null) {
-            slot.reveal(step.round(), () -> hud.medallion().react(CharacterEmotion.NERVOUS, CatReaction.WATCH),
+            reactAtSlot(CharacterEmotion.FOCUSED, CatReaction.WATCH, TatoReaction.ALERT);
+            slot.reveal(step.round(), () -> reactAtSlot(CharacterEmotion.NERVOUS, CatReaction.WATCH, TatoReaction.WATCH),
                     () -> showResolvedAction(step));
             return;
         }
@@ -246,16 +249,23 @@ public final class TableScreen extends BaseScreen {
 
     private void showResolvedAction(UiStep step) {
         revealing = false;
-        apply(step);
-        if (step.round().table() == TableType.SLOT) {
-            if (step.paidOut() > 0) {
-                reactToResult(true);
-                showPayout(step.paidOut(), true);
+        if (slot != null && step.round().table() == TableType.SLOT) {
+            var celebration = slot.showResult(step.round(), step.paidOut());
+            presentMood(step.round());
+            if (celebration.jackpot) {
+                reactAtSlot(CharacterEmotion.CELEBRATING, CatReaction.DANCE, TatoReaction.JACKPOT);
+            } else if (celebration.won) {
+                reactAtSlot(CharacterEmotion.SURPRISED, CatReaction.TOUCH_CHIP, TatoReaction.CHIPS);
+            } else {
+                reactAtSlot(CharacterEmotion.SAD, CatReaction.COMFORT, TatoReaction.COMFORT);
             }
-            scheduleDeparture(game.ambientMotion() ? 4f : 2f,
+            hud.update(session.state(), session.roundPhase());
+            hud.updateStatus(session.gameStatus());
+            scheduleDeparture(game.ambientMotion() ? celebration.jackpot ? 5f : 4f : 2f,
                     session.gameStatus() == GameStatus.IN_PROGRESS ? ScreenId.MAP : ScreenId.RESULT);
             return;
         }
+        apply(step);
         if (holdem != null && !session.slotBonusReady() && session.gameStatus() == GameStatus.IN_PROGRESS) {
             holdem.addAction(Actions.sequence(Actions.delay(holdem.revealTime), Actions.run(() -> {
                 presentMood(step.round());
@@ -318,6 +328,11 @@ public final class TableScreen extends BaseScreen {
         roundBody.addAction(Actions.sequence(Actions.delay(delay), Actions.run(() -> {
             if (!game.navigator().hasPending()) goTo(destination);
         })));
+    }
+
+    private void reactAtSlot(CharacterEmotion emotion, CatReaction cat, TatoReaction dog) {
+        var character = session.character();
+        if (character != null) hud.medallion().react(emotion, character.hasCat() ? cat : dog);
     }
 
     private void reactToResult(boolean won) {

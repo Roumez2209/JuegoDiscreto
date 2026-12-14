@@ -52,8 +52,8 @@ public final class SlotRenderer implements RoundRenderer {
         private static final float WINDOW_Y = 170;
         private static final float WINDOW_WIDTH = 204;
         private static final float WINDOW_HEIGHT = 210;
-        private static final float STRIDE = 136;
-        private static final float SYMBOL_SIZE = 128;
+        private static final float STRIDE = 129;
+        private static final float SYMBOL_SIZE = 152;
         private static final Color GOLD = Color.valueOf("ffd47a");
         private static final Color DORMANT = Color.valueOf("795038");
         private static final Color PAYLINE = Color.valueOf("a76c2f");
@@ -68,7 +68,11 @@ public final class SlotRenderer implements RoundRenderer {
         private final float[] positions = new float[3];
         private final Label marquee;
         private final Label phase;
+        private final Label payout;
         private final CasinoButton spin;
+        private final CasinoButton help;
+        private final SlotPaytable paytable;
+        private SlotCelebration celebration;
         private final Actor leverHit = new Actor();
         private final int[] starts = new int[SlotMotion.REELS];
         private final int[] targets = new int[SlotMotion.REELS];
@@ -83,6 +87,7 @@ public final class SlotRenderer implements RoundRenderer {
             art = new SlotArtwork(skin);
             accent = game.characterTheme().route();
             setTouchable(Touchable.childrenOnly);
+            machine.setName("Gabinete SLOT");
             machine.setSize(WIDTH, HEIGHT);
             machine.setTouchable(Touchable.childrenOnly);
             addActor(machine);
@@ -97,6 +102,8 @@ public final class SlotRenderer implements RoundRenderer {
             phase = text(UiText.accent(view.finished() ? "Resultado confirmado" : "BONUS GRATIS", skin),
                     290, 431, 360, 29);
             phase.setColor(GOLD);
+            payout = text(UiText.heading("", skin), 315, 71, 295, 44);
+            payout.setColor(GOLD);
             readReels(view);
             Runnable pull = () -> {
                 if (submitted || view.actions().isEmpty()) return;
@@ -118,16 +125,37 @@ public final class SlotRenderer implements RoundRenderer {
                 }
             });
             machine.addActor(leverHit);
+
+            paytable = new SlotPaytable(skin, art);
+            paytable.setBounds(127, 165, 686, 218);
+            paytable.setVisible(false);
+            machine.addActor(paytable);
+            help = new CasinoButton("Premios", CasinoButton.Variant.SECONDARY, skin, this::togglePaytable);
+            help.setBounds(124, 55, 170, 55);
+            machine.addActor(help);
+        }
+
+        private void togglePaytable() {
+            boolean open = !paytable.isVisible();
+            paytable.setVisible(open);
+            help.setText(open ? "Cerrar" : "Premios");
+            spin.setDisabled(open || submitted);
+            leverHit.setTouchable(open || submitted ? Touchable.disabled : Touchable.enabled);
         }
 
         private void spinDisabled() {
             spin.setDisabled(true);
+            help.setDisabled(true);
             leverHit.setTouchable(Touchable.disabled);
         }
 
         @Override
         public void act(float delta) {
             super.act(delta);
+            if (celebration != null) {
+                celebration.advance(delta);
+                updateCelebration();
+            }
             if (finished == null) return;
             spinTime += delta;
             for (int i = 0; i < positions.length; i++) {
@@ -175,6 +203,7 @@ public final class SlotRenderer implements RoundRenderer {
             for (int i = 0; i < positions.length; i++) drawReel(batch, i);
             drawLamps(batch);
             drawLever(batch);
+            if (celebration != null) celebration.draw(batch, art);
             batch.setColor(Color.WHITE);
         }
 
@@ -187,6 +216,10 @@ public final class SlotRenderer implements RoundRenderer {
             getStage().calculateScissors(clipping, scissors);
             if (!ScissorStack.pushScissors(scissors)) return;
             float center = WINDOW_Y + WINDOW_HEIGHT / 2;
+            batch.setColor(PAYLINE.r, PAYLINE.g, PAYLINE.b, .36f);
+            for (int mark = 35; mark < WINDOW_WIDTH - 30; mark += 11) {
+                batch.draw(art.white, x + mark, center, 6, 1);
+            }
             float position = positions[reel];
             int nearest = Math.round(position);
             for (int index = nearest - 1; index <= nearest + 1; index++) {
@@ -201,9 +234,22 @@ public final class SlotRenderer implements RoundRenderer {
                 batch.draw(art.white, x, WINDOW_Y + band * 8, WINDOW_WIDTH, 8);
                 batch.draw(art.white, x, WINDOW_Y + WINDOW_HEIGHT - (band + 1) * 8, WINDOW_WIDTH, 8);
             }
-            batch.setColor(PAYLINE);
+            boolean winner = celebration != null && celebration.winningReel(reel);
+            if (winner) {
+                batch.setColor(1f, .57f, .11f, .75f);
+                batch.draw(art.white, x + 5, WINDOW_Y + 5, WINDOW_WIDTH - 10, 4);
+                batch.draw(art.white, x + 5, WINDOW_Y + WINDOW_HEIGHT - 9, WINDOW_WIDTH - 10, 4);
+                batch.draw(art.white, x + 5, WINDOW_Y + 9, 4, WINDOW_HEIGHT - 18);
+                batch.draw(art.white, x + WINDOW_WIDTH - 9, WINDOW_Y + 9, 4, WINDOW_HEIGHT - 18);
+            }
+            batch.setColor(winner ? GOLD : PAYLINE);
             batch.draw(art.white, x + 1, center - 1, 29, 2);
             batch.draw(art.white, x + WINDOW_WIDTH - 30, center - 1, 29, 2);
+            for (int line = -3; line <= 3; line++) {
+                int point = 7 - Math.abs(line);
+                batch.draw(art.white, x + 2, center + line * 2, point, 2);
+                batch.draw(art.white, x + WINDOW_WIDTH - 2 - point, center + line * 2, point, 2);
+            }
             batch.flush();
             ScissorStack.popScissors();
         }
@@ -215,14 +261,15 @@ public final class SlotRenderer implements RoundRenderer {
                 lamp(batch, 43 - i, x - 11, 137, 22, false);
             }
             for (int i = 0; i < 8; i++) {
-                lamp(batch, 51 - i, 84, 187 + i * 30, 18, true);
+                lamp(batch, 44 + i, 84, 187 + i * 30, 18, true);
                 lamp(batch, 25 - i, 818, 187 + i * 30, 18, true);
             }
         }
 
         private void lamp(Batch batch, int index, float x, float y, float size, boolean idleOn) {
             int sweep = (int) (spinTime * 24) - index;
-            boolean on = finished == null ? idleOn : Math.floorMod(sweep, 52) < 12;
+            boolean on = celebration != null ? celebration.lamp(index)
+                    : finished == null ? idleOn : Math.floorMod(sweep, 52) < 12;
             batch.setColor(on ? index % 3 == 0 ? accent : GOLD : DORMANT);
             batch.draw(art.lamp, x, y, size, size);
         }
@@ -262,6 +309,25 @@ public final class SlotRenderer implements RoundRenderer {
                 finishSpin();
             } else {
                 game.audio().play(Cue.WHEEL_DRIVE, .72f, 0f);
+            }
+        }
+
+        SlotCelebration showResult(RoundView result, int paidOut) {
+            celebration = new SlotCelebration(result.outcome(), symbols(result), paidOut, game.ambientMotion());
+            marquee.setText(celebration.jackpot ? "JACKPOT" : "TRAGAMONEDAS");
+            phase.setText(celebration.jackpot ? "PREMIO MÁXIMO"
+                    : celebration.won ? "COMBINACIÓN GANADORA" : "SIN PREMIO");
+            if (celebration.jackpot) game.audio().play(Cue.VICTORY, .84f, 0f);
+            else if (celebration.won) game.audio().play(Cue.STACK);
+            else game.audio().play(Cue.LOSS);
+            updateCelebration();
+            return celebration;
+        }
+
+        private void updateCelebration() {
+            marquee.setColor(celebration.marqueeColor(GOLD));
+            if (celebration.won) {
+                payout.setText("+" + celebration.counter() + " fichas");
             }
         }
 

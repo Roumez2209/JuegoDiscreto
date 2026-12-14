@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.graphsyndicate.core.GraphSyndicateGame;
+import com.graphsyndicate.core.character.CharacterCatalog;
 import com.graphsyndicate.core.session.GameApiFactories;
 import com.graphsyndicate.core.session.SessionController;
 import com.graphsyndicate.core.ui.UiText;
@@ -77,7 +78,8 @@ public final class DevelopmentLauncher {
         }
 
         private void resetChallenge() {
-            challenge = DevelopmentSession.prepare(graph(), GameApiFactories.casinoTables(), table, seed);
+            challenge = DevelopmentSession.prepare(graph(), GameApiFactories.casinoTables(), table, seed,
+                    table == TableType.SLOT ? CharacterCatalog.ALL.getFirst() : null);
             openTableSession(challenge);
             Gdx.app.log("DEBUG", table + " seed=" + seed);
         }

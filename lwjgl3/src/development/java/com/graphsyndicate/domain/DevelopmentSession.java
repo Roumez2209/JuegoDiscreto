@@ -1,5 +1,6 @@
 package com.graphsyndicate.domain;
 
+import com.graphsyndicate.core.character.CharacterDefinition;
 import com.graphsyndicate.core.session.SessionController;
 import com.graphsyndicate.core.session.UiStep;
 import com.graphsyndicate.domain.map.Graph;
@@ -18,6 +19,11 @@ public final class DevelopmentSession {
     }
 
     public static SessionController prepare(Graph graph, TableFactory casino, TableType target, long seed) {
+        return prepare(graph, casino, target, seed, null);
+    }
+
+    public static SessionController prepare(Graph graph, TableFactory casino, TableType target, long seed,
+                                            CharacterDefinition character) {
         Vertex origin = switch (target) {
             case ROULETTE, SLOT -> Vertex.START;
             case POKER, BLACKJACK -> Vertex.ROULETTE;
@@ -45,10 +51,10 @@ public final class DevelopmentSession {
                     || session.getBonusOrigin() != Vertex.ROULETTE || session.getRoundPhase() != RoundPhase.READY) {
                 throw new IllegalStateException("No se pudo activar el bonus SLOT desde Ruleta");
             }
-            return new SessionController(session);
+            return new SessionController(session, character);
         }
 
-        var controller = new SessionController(session);
+        var controller = new SessionController(session, character);
         var destination = Vertex.valueOf(target.name());
         var route = controller.availableMoves().stream()
                 .filter(move -> move.destination() == destination)
