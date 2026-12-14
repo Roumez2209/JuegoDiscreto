@@ -11,21 +11,30 @@ try {
         Where-Object Name -Match '^GraphSyndicate-[0-9.]+\.jar$' |
         Select-Object -First 1 -ExpandProperty FullName
     $sceneChecks = 'core/src/test/java/com/graphsyndicate/core/screens/table/PokerSceneChecks.java'
-    & (Join-Path $env:JAVA_HOME 'bin/javac') -encoding UTF-8 -cp $jar -d $out "$PSScriptRoot/PokerCapture.java" $sceneChecks
+    & (Join-Path $env:JAVA_HOME 'bin/javac') -encoding UTF-8 -cp $jar -d $out "$PSScriptRoot/PokerCapture.java" $sceneChecks `
+        'domain/src/test/java/com/graphsyndicate/domain/ScriptedTable.java'
     if ($LASTEXITCODE) { throw 'Capture launcher compilation failed' }
 
     Set-Location assets
     foreach ($deal in @(
-        @{ Seed = 3; Fold = 'false'; Folder = '.' },
-        @{ Seed = 42; Fold = 'false'; Folder = 'empate' },
-        @{ Seed = 0; Fold = 'false'; Folder = 'derrota' },
-        @{ Seed = 42; Fold = 'true'; Folder = 'retirada' }
+        @{ Mode = 'poker'; Seed = 3; Style = 'passive'; Character = 1; Outcome = 'WON' },
+        @{ Mode = 'poker'; Seed = 42; Style = 'passive'; Character = 0; Outcome = 'LOST' },
+        @{ Mode = 'poker'; Seed = 1; Style = 'passive'; Character = 1; Outcome = 'DRAW' },
+        @{ Mode = 'poker'; Seed = 42; Style = 'fold'; Character = 0 },
+        @{ Mode = 'poker'; Seed = 3; Style = 'all-in'; Character = 1 },
+        @{ Mode = 'poker'; Seed = 42; Style = 'bet'; Character = 0 },
+        @{ Mode = 'oracle'; Seed = 0; Style = 'example'; Character = 1 },
+        @{ Mode = 'oracle'; Seed = 73; Style = 'generated'; Character = 0 },
+        @{ Mode = 'intro'; Seed = 0; Style = 'story'; Character = 0 }
     )) {
-        $captures = New-Item -ItemType Directory -Force "$root/build/poker-captures/$($deal.Folder)"
-        & (Join-Path $env:JAVA_HOME 'bin/java') "-Dcaptures=$($captures.FullName)" `
-            "-Dpoker.seed=$($deal.Seed)" "-Dpoker.fold=$($deal.Fold)" -cp "$out;$jar" com.graphsyndicate.domain.PokerCapture
-        if ($LASTEXITCODE) { throw "Poker scene verification failed for $($deal.Folder)" }
-        Write-Output "Verified poker outcome ($($deal.Folder))"
+        $folder = "$($deal.Mode)-$($deal.Seed)-$($deal.Style)"
+        $captures = New-Item -ItemType Directory -Force "$root/build/poker-captures/$folder"
+        $extra = @()
+        if ($deal.Outcome) { $extra += "-Dpoker.outcome=$($deal.Outcome)" }
+        & (Join-Path $env:JAVA_HOME 'bin/java') @extra "-Dcaptures=$($captures.FullName)" `
+            "-Dcapture.mode=$($deal.Mode)" "-Dpoker.seed=$($deal.Seed)" "-Dpoker.style=$($deal.Style)" `
+            "-Dcapture.character=$($deal.Character)" -cp "$out;$jar" com.graphsyndicate.domain.PokerCapture
+        if ($LASTEXITCODE) { throw "Scene verification failed for $folder" }
     }
 } finally {
     Pop-Location

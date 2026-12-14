@@ -37,23 +37,40 @@ import java.io.IOException;
 /** Standalone test launcher. Capture the real TableScreen with the production casino factory. */
 public final class PokerCapture extends GraphSyndicateGame {
     private static final int[][] SIZES = {
-            {1024, 768}, {1280, 720}, {1366, 768}, {1920, 1080}, {1920, 1200}, {2560, 1440}
+            {1024, 768}, {1280, 720}, {1366, 768}, {1536, 864}, {1920, 1080}, {1920, 1000}, {2048, 1152}, {2560, 1600}
     };
     private SessionController controller;
-    private boolean finished;
-    private int balanceAfterEntry;
+    private String phase;
+    private boolean nativeCaptured;
+    private static final String MODE = System.getProperty("capture.mode", "poker");
 
     @Override public SessionController session() { return controller; }
 
     @Override public void create() {
         super.create();
+        if (MODE.equals("intro")) return;
+        var character = CharacterCatalog.ALL.get(Integer.getInteger("capture.character", 1));
+        if (MODE.equals("oracle")) {
+            var session = new GameSession(new Graph(), type -> type == TableType.ORACLE
+                    ? new com.graphsyndicate.domain.games.oracle.OracleTable()
+                    : new ScriptedTable(type, 1, 45, RoundOutcome.WON), () -> Long.getLong("poker.seed", 0L));
+            for (Vertex vertex : new Vertex[]{Vertex.ROULETTE, Vertex.POKER, Vertex.ROULETTE, Vertex.BLACKJACK}) {
+                if (!session.moveTo(vertex).success() || !session.startRound().success()
+                        || !session.playAction(ScriptedTable.Action.ADVANCE).finished()) throw new AssertionError(vertex);
+            }
+            controller = new SessionController(session, character);
+            travel(Vertex.ORACLE);
+            navigator().goTo(ScreenId.TABLE);
+            navigator().applyPending();
+            return;
+        }
         PokerSceneChecks.run(skin());
         verifyCardAudioLevels();
         var casino = GameApiFactories.casinoTables();
         controller = new SessionController(
                 new GameSession(new Graph(), type -> type == TableType.POKER
                         ? new RejectFirstAction(casino.create(type)) : casino.create(type), () -> Long.getLong("poker.seed", 3L)),
-                CharacterCatalog.ALL.get(1));
+                character);
         travel(Vertex.ROULETTE);
         navigator().goTo(ScreenId.TABLE);
         navigator().applyPending();
@@ -134,70 +151,119 @@ public final class PokerCapture extends GraphSyndicateGame {
     }
 
     @Override public void render() {
-        for (int[] size : SIZES) capture(size[0], size[1]);
-        if (finished) {
-            var before = controller.state();
-            var view = controller.roundView();
-            RoundOutcome expected = Boolean.getBoolean("poker.fold") ? RoundOutcome.FOLD
-                    : switch (Integer.getInteger("poker.seed", 3)) {
-                        case 0 -> RoundOutcome.LOST;
-                        case 3 -> RoundOutcome.WON;
-                        case 42 -> RoundOutcome.DRAW;
-                        default -> throw new AssertionError("Unsupported verification seed");
-                    };
-            int gross = switch (expected) {
-                case WON -> 50;
-                case DRAW -> 25;
-                case LOST -> 0;
-                case FOLD -> 10;
-                default -> throw new AssertionError(expected);
-            };
-            if (view.outcome() != expected || before.tokens() != balanceAfterEntry + gross)
-                throw new AssertionError("Unexpected result or settlement for the fixed deal");
-            if (view.outcome() == RoundOutcome.WON
-                    || view.outcome() == RoundOutcome.LOST) {
-                var stage = (Stage) Gdx.input.getInputProcessor();
-                if (stage.getRoot().findActor("Escenario de personaje y mascota") == null)
-                    throw new AssertionError("Missing poker result performance");
-                var overlay = (Group) stage.getRoot().findActor("Presentación de resultado");
-                Actor reason = overlay.findActor("Explicación de la mano");
-                if (reason.getColor().a != 1f) throw new AssertionError("Automatic result did not settle");
-                click("Volver a las cartas");
-                if (overlay.getStage() != null) throw new AssertionError("Early dismissal failed");
-                click("Ver resumen");
-                overlay = stage.getRoot().findActor("Presentación de resultado");
-                reason = overlay.findActor("Explicación de la mano");
-                if (reason.getColor().a != (ambientMotion() ? 0f : 1f))
-                    throw new AssertionError("Incorrect initial comparison timing");
-                capture(1280, 720, "resumen-entrada.png", 7);
-                capture(1280, 720, "resumen.png", 90);
-                if (reason.getColor().a != 1f) throw new AssertionError("Explanation never appeared");
-            } else {
-                if (present("Volver a las cartas")) throw new AssertionError("Unexpected automatic receipt");
-                click("Ver resumen");
-            }
-            click("Volver a las cartas");
-            for (int i = 0; i < 40; i++) getScreen().render(1f / 30);
-            if (present("Volver a las cartas") || !present("Ver resumen")) throw new AssertionError("Showdown lost");
-            if (!before.equals(controller.state()) || !view.equals(controller.roundView()))
-                throw new AssertionError("Presentation changed the session");
-            click("Volver al mapa");
-            navigator().applyPending();
-            if (navigator().current() != ScreenId.MAP) throw new AssertionError("Map navigation failed");
+        if (Boolean.getBoolean("capture.native") && !nativeCaptured) {
+            nativeCaptured = true;
+            getScreen().resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+            for (int i = 0; i < 65; i++) getScreen().render(1f / 30f);
+            phase = "native";
+            int width = Gdx.graphics.getWidth(), height = Gdx.graphics.getHeight();
+            System.out.println("Native client: " + width + "x" + height + ", fullscreen: " + Gdx.graphics.isFullscreen());
+            capture(width, height);
             Gdx.app.exit();
-        } else {
-            var before = controller.state();
-            balanceAfterEntry = before.tokens();
-            var initial = controller.roundView();
-            click("Continuar");
+            return;
+        }
+        if (MODE.equals("intro")) {
+            var intro = getScreen();
+            if (navigator().current() != ScreenId.INTRO || controller != null) throw new AssertionError("Intro startup");
+            int[] gaps = {75, 180, 180, 180, 180, 180};
+            for (int i = 0; i < gaps.length; i++) capture(1280, 720, "intro-" + (i + 1) + ".png", gaps[i]);
+            click("Omitir");
+            navigator().applyPending();
+            if (navigator().current() != ScreenId.MAIN_MENU) throw new AssertionError("Intro skip");
+            click("Ver historia");
+            navigator().applyPending();
+            if (navigator().current() != ScreenId.INTRO || intro == getScreen()) throw new AssertionError("Intro replay");
+            for (int key : new int[]{com.badlogic.gdx.Input.Keys.ESCAPE, com.badlogic.gdx.Input.Keys.ENTER,
+                    com.badlogic.gdx.Input.Keys.SPACE}) {
+                if (!Gdx.input.getInputProcessor().keyDown(key)) throw new AssertionError("Intro skip key " + key);
+                navigator().applyPending();
+                if (navigator().current() != ScreenId.MAIN_MENU) throw new AssertionError("Intro skip key " + key);
+                click("Ver historia");
+                navigator().applyPending();
+            }
+        } else if (MODE.equals("oracle")) {
+            phase = "oraculo";
+            for (int i = 0; i < 30; i++) getScreen().render(1f / 30f);
+            for (int[] size : SIZES) capture(size[0], size[1]);
+            click("Ver lógica");
+            capture(1280, 720, "oraculo-logica.png", 6);
             var stage = (Stage) Gdx.input.getInputProcessor();
-            if (find(stage.getRoot(), "Continuar").isDisabled() || find(stage.getRoot(), "Retirarse").isDisabled())
-                throw new AssertionError("A rejected action locked the poker screen");
-            if (!before.equals(controller.state()) || !initial.equals(controller.roundView()))
-                throw new AssertionError("A rejected action mutated the session");
-            click(Boolean.getBoolean("poker.fold") ? "Retirarse" : "Continuar");
-            if (!controller.roundView().finished()) throw new AssertionError("Poker action was not accepted");
-            finished = true;
+            var answers = new ArrayList<CasinoButton>();
+            collect(stage.getRoot(), answers);
+            var solution = com.graphsyndicate.domain.games.oracle.OraclePuzzle.generate(Long.getLong("poker.seed", 0L))
+                    .challenge().truthTable().stream().filter(row -> row.value()).findFirst().orElseThrow().assignment();
+            int index = 0;
+            for (boolean value : solution.entrySet().stream().sorted(java.util.Map.Entry.comparingByKey())
+                    .map(java.util.Map.Entry::getValue).toList()) {
+                answers.get(index + (value ? 0 : 1)).fire(new ChangeEvent());
+                index += 2;
+            }
+            click("Confirmar decisión");
+            phase = "oraculo-resuelto";
+            for (int i = 0; i < 45; i++) getScreen().render(1f / 30f);
+            for (int[] size : SIZES) capture(size[0], size[1]);
+            if (controller.gameStatus() != GameStatus.WON) throw new AssertionError("Oracle did not award victory");
+        } else {
+            var view = controller.roundView();
+            var first = passive(view);
+            for (int i = 0; i < 75; i++) getScreen().render(1f / 30f);
+            var before = controller.state();
+            click(first);
+            if (!before.equals(controller.state()) || !controller.roundView().equals(view))
+                throw new AssertionError("Rejected action changed the round");
+            for (int action = 0; action < 20; action++) {
+                view = controller.roundView();
+                phase = view.items().stream().filter(item -> item.id().equals("holdem.street"))
+                        .findFirst().orElseThrow().value().replace(" ", "-").toLowerCase(java.util.Locale.ROOT);
+                for (int[] size : SIZES) capture(size[0], size[1]);
+                if (view.finished()) break;
+                String style = System.getProperty("poker.style", "passive");
+                String label = switch (style) {
+                    case "fold" -> "Retirarse";
+                    case "all-in" -> view.actions().stream().map(option -> option.label())
+                            .filter(text -> text.startsWith("Todo dentro")).findFirst().orElse(passive(view));
+                    case "bet" -> view.actions().stream().map(option -> option.label())
+                            .filter(text -> text.startsWith("Apostar") || text.startsWith("Subir"))
+                            .findFirst().orElse(passive(view));
+                    default -> passive(view);
+                };
+                System.out.println(phase + " · " + label);
+                click(label);
+                for (int i = 0; i < 75; i++) getScreen().render(1f / 30f);
+            }
+            if (!controller.roundView().finished()) throw new AssertionError("Hold'em round did not finish");
+            String expected = System.getProperty("poker.outcome");
+            if (expected != null && !controller.roundView().outcome().name().equals(expected))
+                throw new AssertionError("Expected " + expected + ", received " + controller.roundView().outcome());
+            System.out.println("Hold'em: " + controller.roundView().outcome());
+        }
+        Gdx.app.exit();
+    }
+
+    private static String passive(RoundView view) {
+        return view.actions().stream().map(option -> option.label())
+                .filter(label -> label.equals("Pasar") || label.startsWith("Igualar")).findFirst().orElseThrow();
+    }
+
+    private static void collect(Group group, ArrayList<CasinoButton> choices) {
+        for (Actor actor : group.getChildren()) {
+            if (actor instanceof CasinoButton button && (button.getText().toString().equals("Sí")
+                    || button.getText().toString().equals("No"))) choices.add(button);
+            if (actor instanceof Group child) collect(child, choices);
+        }
+    }
+
+    private static void checkBounds(Group group, Stage stage) {
+        for (Actor actor : group.getChildren()) {
+            if (!actor.isVisible()) continue;
+            if (actor instanceof CasinoButton || actor.getClass().getSimpleName().equals("PokerCardActor")) {
+                var a = actor.localToStageCoordinates(new com.badlogic.gdx.math.Vector2());
+                var b = actor.localToStageCoordinates(new com.badlogic.gdx.math.Vector2(actor.getWidth(), actor.getHeight()));
+                if (a.x < -1 || a.y < -1 || b.x > stage.getViewport().getWorldWidth() + 1
+                        || b.y > stage.getViewport().getWorldHeight() + 1)
+                    throw new AssertionError(actor + " is outside the viewport at " + a + " / " + b);
+            }
+            if (actor instanceof Group child) checkBounds(child, stage);
         }
     }
 
@@ -225,7 +291,7 @@ public final class PokerCapture extends GraphSyndicateGame {
     }
 
     private void capture(int width, int height) {
-        capture(width, height, (finished ? "final-" : "") + width + "x" + height + ".png", 90);
+        capture(width, height, phase + "-" + width + "x" + height + ".png", 3);
     }
 
     private void capture(int width, int height, String filename, int frames) {
@@ -234,6 +300,8 @@ public final class PokerCapture extends GraphSyndicateGame {
         try {
             getScreen().resize(width, height);
             for (int frame = 0; frame < frames; frame++) getScreen().render(1f / 30);
+            if (phase != null && Gdx.input.getInputProcessor() instanceof Stage stage)
+                checkBounds(stage.getRoot(), stage);
             Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, width, height);
             PixmapIO.PNG png = new PixmapIO.PNG();
             try {
@@ -254,8 +322,11 @@ public final class PokerCapture extends GraphSyndicateGame {
     public static void main(String[] args) {
         var config = new Lwjgl3ApplicationConfiguration();
         config.setWindowedMode(960, 600);
+        if (Boolean.getBoolean("capture.fullscreen"))
+            config.setFullscreenMode(Lwjgl3ApplicationConfiguration.getDisplayMode());
+        if (Boolean.getBoolean("capture.maximized")) config.setMaximized(true);
         config.disableAudio(true);
-        config.setInitialVisible(false);
+        config.setInitialVisible(Boolean.getBoolean("capture.native"));
         new Lwjgl3Application(new PokerCapture(), config);
     }
 }
