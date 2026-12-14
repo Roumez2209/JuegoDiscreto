@@ -103,6 +103,12 @@ public final class TableScreen extends BaseScreen {
 
         boolean characterStage = presentation != null && game.characterArt().available();
         Panel panel = new FeltPanel(skin, !characterStage);
+        if (oracleTable) {
+            var chamber = new OracleArtwork(skin).image("camara-oraculo");
+            chamber.setMinWidth(0);
+            chamber.setMinHeight(0);
+            panel.setBackground(chamber);
+        }
         if (rouletteTable) panel.pad(9, 16, 9, 16);
         panel.top();
         roundMessage = UiText.wrap(UiText.body("", skin));

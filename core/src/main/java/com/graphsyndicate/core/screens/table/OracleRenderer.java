@@ -3,7 +3,10 @@ package com.graphsyndicate.core.screens.table;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -30,6 +33,7 @@ import java.util.function.Consumer;
 
 public final class OracleRenderer implements RoundRenderer {
     private final GraphSyndicateGame game;
+    private boolean guideShown;
 
     public OracleRenderer(GraphSyndicateGame game) { this.game = game; }
 
@@ -37,24 +41,31 @@ public final class OracleRenderer implements RoundRenderer {
         if (view.items().stream().noneMatch(item -> item.id().startsWith("clue-"))) {
             return new GenericRoundRenderer().render(view, skin, onAction);
         }
-        return new Investigation(view, skin, onAction, game);
+        var investigation = new Investigation(view, skin, onAction, game);
+        if (!guideShown && !view.finished()) {
+            guideShown = true;
+            investigation.addAction(Actions.run(investigation::showGuide));
+        }
+        return investigation;
     }
 
     /** Keeps the player's theory and inspected evidence visible between paid-round attempts. */
     public static final class Investigation extends Table {
         private static final String SUBMIT = "Presentar teoría";
-        private static final Color INK = Color.valueOf("21182B");
-        private static final Color ARCHIVE = Color.valueOf("302137");
+        private static final Color INK = Color.valueOf("21182BED");
+        private static final Color ARCHIVE = Color.valueOf("302137EB");
         private static final Color SEALED = Color.valueOf("224139");
         private static final Color REJECTED = Color.valueOf("532937");
         private static final Color GOLD = Color.valueOf("EAC785");
 
         private final GraphSyndicateGame game;
         private final Skin skin;
+        private final OracleArtwork artwork;
         private final Drawable closedFile;
         private final Drawable openFile;
         private final Drawable disputedFile;
         private final TextButtonStyle pendingFact;
+        private final TextButtonStyle unselected;
         private final TextButtonStyle confirmedFact;
         private final TextButtonStyle discardedFact;
         private final Map<String, Boolean> theory = new LinkedHashMap<>();
@@ -64,6 +75,7 @@ public final class OracleRenderer implements RoundRenderer {
         private final Label dialogue;
         private final Label opportunities;
         private final Label progress;
+        private final Label hint;
         private final CasinoButton submit;
         private final CasinoButton clear;
         private boolean evaluating;
@@ -73,15 +85,19 @@ public final class OracleRenderer implements RoundRenderer {
         Investigation(RoundView view, Skin skin, Consumer<ActionOption> onAction, GraphSyndicateGame game) {
             this.game = game;
             this.skin = skin;
+            artwork = new OracleArtwork(skin);
             closedFile = skin.newDrawable(Styles.WHITE, INK);
             openFile = skin.newDrawable(Styles.WHITE, SEALED);
             disputedFile = skin.newDrawable(Styles.WHITE, REJECTED);
             pendingFact = factStyle(skin.newDrawable(Styles.WHITE, Color.valueOf("3C2B45")));
+            unselected = factStyle(closedFile);
             confirmedFact = factStyle(openFile);
             discardedFact = factStyle(disputedFile);
-            setBackground(closedFile);
-            pad(10);
+            pad(5);
+            progress = UiText.small("", skin);
             var header = new Table();
+            header.setBackground(closedFile);
+            header.pad(8);
             var portrait = new DealerPortrait(game, view.table());
             header.add(portrait).size(128, 66).padRight(10);
             var dossier = new Table();
@@ -89,10 +105,23 @@ public final class OracleRenderer implements RoundRenderer {
             chapter.setColor(GOLD);
             dossier.add(chapter).left().row();
             dossier.add(UiText.heading(item(view, "story"), skin)).left().row();
-            dossier.add(UiText.wrap(UiText.small(item(view, "narrative"), skin))).minWidth(0).growX().left();
+            dossier.add(UiText.wrap(UiText.small(item(view, "narrative"), skin))).minWidth(0).growX().left().row();
+            dossier.add(UiText.wrap(UiText.small("Objetivo: determina qué hechos ocurrieron usando las evidencias.", skin)))
+                    .minWidth(0).growX().left();
             header.add(dossier).minWidth(0).growX();
             opportunities = UiText.accent("", skin);
-            header.add(opportunities).padLeft(10).right();
+            var status = new Table();
+            var crystal = new Image(artwork.image("cristal"), Scaling.fit);
+            var remaining = new Table();
+            remaining.add(crystal).size(26).padRight(4);
+            remaining.add(opportunities);
+            status.add(remaining).row();
+            status.add(progress).row();
+            status.add(new CasinoButton("Guía", CasinoButton.Variant.SECONDARY, skin, this::showGuide)).height(25);
+            if (game.ambientMotion()) {
+                crystal.addAction(Actions.forever(Actions.sequence(Actions.alpha(.6f, 1.5f), Actions.alpha(1f, 1.5f))));
+            }
+            header.add(status).padLeft(8).right();
             add(header).growX().padBottom(6).row();
 
             var archive = new Table().top();
@@ -112,8 +141,7 @@ public final class OracleRenderer implements RoundRenderer {
                         ? question.substring(1, question.length() - 1) : question;
                 var card = new FactCard(name, fact);
                 facts.add(card);
-                reconstruction.add(card.button).uniformX().growX().minWidth(0).height(79).pad(0, 2, 5, 2);
-                if (facts.size() % 2 == 0) reconstruction.row();
+                reconstruction.add(card).growX().minWidth(0).padBottom(5).row();
             }
             var columns = new Table();
             archiveScroll = scroll(archive);
@@ -122,8 +150,9 @@ public final class OracleRenderer implements RoundRenderer {
             add(columns).grow().minHeight(80).row();
 
             dialogue = UiText.wrap(UiText.body("", skin));
+            dialogue.setStyle(new Label.LabelStyle(dialogue.getStyle()));
+            dialogue.getStyle().background = closedFile;
             add(dialogue).growX().minHeight(40).pad(5, 5, 5, 5).row();
-            progress = UiText.small("", skin);
             clear = new CasinoButton("Borrar teoría", CasinoButton.Variant.SECONDARY, skin, () -> {
                 theory.clear();
                 refreshCards();
@@ -135,16 +164,19 @@ public final class OracleRenderer implements RoundRenderer {
                 refreshCards();
                 dialogue.setText("El Oráculo confronta tu teoría con las evidencias…");
                 Runnable dispatch = () -> onAction.accept(action);
+                game.audio().play(Cue.DIALOGUE);
                 if (game.ambientMotion()) {
-                    game.audio().play(Cue.DIALOGUE);
                     dialogue.addAction(Actions.sequence(Actions.alpha(.45f, .20f), Actions.alpha(1f, .24f),
                             Actions.run(dispatch)));
                 } else {
                     dispatch.run();
                 }
             });
+            hint = UiText.wrap(UiText.small("", skin));
             var footer = new Table();
-            footer.add(progress).growX().left();
+            footer.setBackground(closedFile);
+            footer.pad(4);
+            footer.add(hint).growX().minWidth(0).left().padRight(5);
             footer.add(clear).height(38).padRight(6);
             footer.add(submit).height(38);
             add(footer).growX();
@@ -224,6 +256,10 @@ public final class OracleRenderer implements RoundRenderer {
 
         private void refreshCards() {
             progress.setText(theory.size() + " / " + facts.size() + " hechos determinados");
+            hint.setText(theory.size() + " / " + facts.size() + " determinados · "
+                    + (finished ? "Expediente cerrado" : evaluating ? "Contrastando la teoría…"
+                    : theory.size() == facts.size() ? "Teoría lista"
+                    : "Faltan hechos por determinar"));
             submit.enabled(!finished && !evaluating && theory.size() == facts.size());
             clear.enabled(!finished && !evaluating && !theory.isEmpty());
             String links = inspected < 0 ? "" : evidence.get(inspected).links;
@@ -231,84 +267,147 @@ public final class OracleRenderer implements RoundRenderer {
             for (int i = 0; i < evidence.size(); i++) evidence.get(i).refresh(i == inspected);
         }
 
+        private void showGuide() {
+            if (!evaluating && getStage() != null) OracleTutorial.show(getStage(), skin, artwork);
+        }
+
+        private void inspect(int index) {
+            if (evaluating || getStage() == null) return;
+            inspected = index;
+            var card = evidence.get(index);
+            card.examined = true;
+            if (!finished && evidence.stream().noneMatch(e -> e.conflict)) {
+                dialogue.setText(index % 2 == 0 ? "Una evidencia aislada puede engañarte."
+                        : "La verdad no depende de la suerte.");
+            }
+            refreshCards();
+            var detail = new Dialog("Evidencia " + (index + 1), skin);
+            var body = detail.getContentTable();
+            body.add(new Image(card.illustration, Scaling.fit)).size(112).pad(6).row();
+            body.add(UiText.wrap(UiText.body(card.clue.getText().toString(), skin))).width(380).pad(6).row();
+            body.add(UiText.accent(card.expression + "   ·   Hechos " + letters(card.links), skin)).pad(6);
+            detail.button(new CasinoButton("Volver al tablero", CasinoButton.Variant.PRIMARY, skin, null), true);
+            detail.key(com.badlogic.gdx.Input.Keys.ESCAPE, true);
+            detail.show(getStage(), game.ambientMotion() ? Actions.fadeIn(.2f) : null);
+        }
+
+        private static String letters(String links) {
+            return String.join(" · ", links.split(""));
+        }
+
         private final class EvidenceCard extends Table {
             private final Label clue;
-            private final Label logic;
+            private final Label related;
             private final CasinoButton inspect;
+            private final Drawable illustration;
+            private final String expression;
             private final String links;
             private boolean conflict;
+            private boolean examined;
 
             EvidenceCard(int index, String text, String expression, String links) {
                 this.links = links;
-                pad(5);
+                this.expression = expression;
+                var art = artwork.evidence(text);
+                illustration = art.drawable();
+                pad(6);
                 clue = UiText.wrap(UiText.small(text, skin));
-                logic = UiText.small(expression, skin);
-                logic.setColor(GOLD);
-                inspect = new CasinoButton("Examinar evidencia " + (index + 1),
-                        CasinoButton.Variant.SECONDARY, skin, () -> {
-                    if (evaluating) return;
-                    inspected = inspected == index ? -1 : index;
-                    if (!finished && evidence.stream().noneMatch(card -> card.conflict)) {
-                        dialogue.setText("Los hechos no mienten. Las personas sí.");
-                    }
-                    refreshCards();
-                });
-                add(inspect).growX().height(27).row();
-                add(clue).growX().minWidth(0).left().padTop(3).row();
-                add(logic).left().height(0);
+                related = UiText.small("", skin);
+                inspect = new CasinoButton("Abrir evidencia " + (index + 1),
+                        CasinoButton.Variant.SECONDARY, skin, () -> inspect(index));
+                inspect.setStyle(factStyle(pendingFact.up));
+                add(new Image(illustration, Scaling.fit)).size(49).padRight(7);
+                var file = new Table();
+                var heading = UiText.small(art.title(), skin);
+                heading.setColor(GOLD);
+                file.add(heading).left().row();
+                file.add(inspect).growX().height(25).row();
+                file.add(clue).growX().minWidth(0).left().padTop(3).row();
+                file.add(related).left();
+                add(file).growX().minWidth(0);
             }
 
             void refresh(boolean selected) {
                 setBackground(conflict ? disputedFile : selected ? openFile : closedFile);
                 inspect.enabled(!evaluating);
                 clue.setColor(conflict ? Theme.RED_HOVER : Theme.CREAM);
-                logic.setVisible(selected);
-                getCell(logic).height(selected ? 20 : 0);
-                invalidateHierarchy();
+                related.setText((examined ? "Examinada" : "Por examinar") + "   ·   " + letters(links));
+                related.setColor(GOLD);
             }
         }
 
-        private final class FactCard {
+        private final class FactCard extends Table {
             private final String name;
-            private final String fact;
-            private final CasinoButton button;
+            private final CasinoButton unknown;
+            private final CasinoButton yes;
+            private final CasinoButton no;
+            private final CasinoButton references;
+            private final Label description;
 
             FactCard(String name, String fact) {
                 this.name = name;
-                this.fact = Character.toUpperCase(fact.charAt(0)) + fact.substring(1);
-                button = new CasinoButton("", CasinoButton.Variant.SECONDARY, skin, () -> {
+                pad(5);
+                var text = Character.toUpperCase(fact.charAt(0)) + fact.substring(1);
+                description = UiText.wrap(UiText.body(name + "  /  " + text, skin));
+                add(new Image(artwork.evidence(text).drawable(), Scaling.fit)).size(43).padRight(5);
+                add(description).colspan(3).growX().minWidth(0).left().row();
+                references = new CasinoButton("Pistas", CasinoButton.Variant.SECONDARY, skin, this::showReferences);
+                references.setName(name + ":Pistas");
+                references.setStyle(factStyle(pendingFact.up));
+                unknown = stateButton("Desconocido", "desconocido", null);
+                yes = stateButton("Verdadero", "verdadero", true);
+                no = stateButton("Falso", "falso", false);
+                add(references).height(30).padRight(2);
+                for (var button : List.of(unknown, yes, no)) add(button).growX().minWidth(0).height(30).padLeft(2);
+            }
+
+            private CasinoButton stateButton(String label, String icon, Boolean value) {
+                var button = new CasinoButton(label, CasinoButton.Variant.SECONDARY, skin, () -> {
                     if (evaluating || finished) return;
-                    Boolean state = theory.get(name);
-                    if (state == null) theory.put(name, true);
-                    else if (state) theory.put(name, false);
-                    else theory.remove(name);
+                    if (value == null) theory.remove(name);
+                    else theory.put(name, value);
                     refreshCards();
                     if (game.ambientMotion()) {
-                        buttonPulse(this);
+                        clearActions();
+                        getColor().a = .7f;
+                        boolean linked = inspected < 0 || evidence.get(inspected).links.contains(name);
+                        addAction(Actions.alpha(linked ? 1f : .72f, .22f));
                     }
                 });
-                button.getLabel().setWrap(true);
-                button.getLabel().setAlignment(Align.left);
-                button.getLabel().setFontScale(.85f);
-                button.getLabelCell().pad(4, 9, 4, 9);
+                button.setName(name + ":" + label);
+                button.add(new Image(artwork.image(icon), Scaling.fit)).size(13).pad(2);
+                button.getLabel().setFontScale(.84f);
+                return button;
+            }
+
+            private void showReferences() {
+                var detail = new Dialog("Pistas del hecho " + name, skin);
+                for (int i = 0; i < evidence.size(); i++) {
+                    int index = i;
+                    if (!evidence.get(i).links.contains(name)) continue;
+                    detail.getContentTable().add(new CasinoButton("Abrir evidencia " + (i + 1),
+                            CasinoButton.Variant.SECONDARY, skin, () -> {
+                        detail.hide(null);
+                        inspect(index);
+                    })).height(36).pad(3).row();
+                }
+                detail.button(new CasinoButton("Cerrar", CasinoButton.Variant.SECONDARY, skin, null), true);
+                detail.show(getStage(), null);
             }
 
             void refresh(boolean linked) {
-                Boolean state = theory.get(name);
-                String stamp = state == null ? "Sin determinar" : state ? "Confirmado" : "Descartado";
-                button.setStyle(state == null ? pendingFact : state ? confirmedFact : discardedFact);
-                button.setText(name + "  /  " + stamp + "\n" + fact);
-                button.getLabel().setColor(linked ? GOLD : state == null ? Theme.CREAM
-                        : state ? Theme.SUCCESS : Theme.RED_HOVER);
-                button.enabled(!evaluating && !finished);
+                var state = theory.get(name);
+                setBackground(linked ? openFile : closedFile);
+                description.setColor(linked ? GOLD : Theme.CREAM);
+                if (!hasActions()) getColor().a = inspected < 0 || linked ? 1f : .72f;
+                unknown.setStyle(state == null ? pendingFact : unselected);
+                yes.setStyle(Boolean.TRUE.equals(state) ? confirmedFact : unselected);
+                no.setStyle(Boolean.FALSE.equals(state) ? discardedFact : unselected);
+                for (var button : List.of(unknown, yes, no)) button.enabled(!evaluating && !finished);
+                references.enabled(!evaluating);
             }
         }
 
-        private static void buttonPulse(FactCard card) {
-            card.button.clearActions();
-            card.button.getColor().a = .65f;
-            card.button.addAction(Actions.fadeIn(.22f));
-        }
     }
 
     private static String item(RoundView view, String id) {
