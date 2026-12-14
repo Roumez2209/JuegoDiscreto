@@ -54,7 +54,8 @@ class HoldemOpponent {
                 if (allIn.isPresent()) return allIn.get();
             }
         }
-        if (context.toCall() > 0 && equity < price + profile.caution && !bluff) {
+        // The rival opens the blind-versus-blind hand instead of ending it before the player acts.
+        if (context.history().size() > 1 && context.toCall() > 0 && equity < price + profile.caution && !bluff) {
             return new HoldemAction(FOLD);
         }
         return options.getFirst();
