@@ -60,6 +60,7 @@ public final class TableScreen extends BaseScreen {
     private ResultReactionOverlay overlay;
     private final Cell<?> medallionCell;
     private final Cell<?> reactionCell;
+    private final boolean compactTable;
     private boolean revealing;
     private BlackjackRenderer.Board blackjack;
     private PokerRoundRenderer.Board poker;
@@ -76,6 +77,8 @@ public final class TableScreen extends BaseScreen {
         super(game);
         session = game.session();
         boolean rouletteTable = session != null && session.state().currentVertex() == Vertex.ROULETTE;
+        compactTable = session != null && session.state().currentVertex() == Vertex.POKER;
+        if (compactTable) root.pad(14, 22, 14, 22);
         if (rouletteTable) {
             root.padTop(13).padBottom(12);
             if (!game.hasSession()) background.frontPalette("153e33", "ae7843");
@@ -101,7 +104,7 @@ public final class TableScreen extends BaseScreen {
         if (rouletteTable) panel.pad(9, 16, 9, 16);
         panel.top();
         roundMessage = UiText.wrap(UiText.body("", skin));
-        if (!rouletteTable) panel.add(roundMessage).growX().left().pad(2, 49, 0, 49).row();
+        if (!rouletteTable) panel.add(roundMessage).growX().left().pad(2, 12, 0, 12).row();
         Table content = new Table();
         content.add(roundBody).grow();
         if (rouletteTable) {
@@ -131,9 +134,21 @@ public final class TableScreen extends BaseScreen {
         }
         if (!rouletteTable) panel.add(content).grow().padTop(Theme.PAD_M);
 
-        root.add(nav).growX().row();
-        root.add(hud).growX().padTop(Theme.PAD_S).row();
-        if (!rouletteTable) root.add(banner).growX().minHeight(40).padTop(Theme.PAD_S).row();
+        if (compactTable) {
+            Table header = new Table();
+            header.add(nav).growX();
+            header.add(hud).padLeft(8);
+            root.add(header).growX().row();
+            root.add(banner).growX().height(new com.badlogic.gdx.scenes.scene2d.ui.Value() {
+                        @Override public float get(com.badlogic.gdx.scenes.scene2d.Actor actor) {
+                            return banner.isVisible() ? banner.getPrefHeight() : 0;
+                        }
+                    }).row();
+        } else {
+            root.add(nav).growX().row();
+            root.add(hud).growX().padTop(Theme.PAD_S).row();
+            if (!rouletteTable) root.add(banner).growX().minHeight(40).padTop(Theme.PAD_S).row();
+        }
         root.add(panel).grow().padTop(Theme.PAD_S).row();
         if (presentation != null) root.add(dialogue).growX().height(34).padTop(4);
     }
@@ -431,7 +446,7 @@ public final class TableScreen extends BaseScreen {
             poker = board instanceof PokerRoundRenderer.Board cards ? cards : null;
             roulette = board instanceof RouletteRoundRenderer.Presentation specialized ? specialized : null;
             roundBody.add(board).grow();
-            if ((poker == null && blackjack == null && holdem == null) || !view.finished()) roundBody.row();
+            if ((poker == null && blackjack == null) || !view.finished()) roundBody.row();
         }
         if (holdem != null && holdem.revealTime > 0) {
             if (!view.finished()) holdem.addAction(Actions.sequence(Actions.delay(holdem.revealTime),
@@ -469,8 +484,7 @@ public final class TableScreen extends BaseScreen {
                 })));
             } else if (view.finished()) {
                 Table result = resultPanel(view, paidOut);
-                if (holdem != null) roundBody.add(result).padLeft(8);
-                else roundBody.add(result).padTop(Theme.PAD_M);
+                roundBody.add(result).padTop(Theme.PAD_S);
                 if (holdem != null && holdem.revealTime > 0) {
                     result.setVisible(false);
                     holdem.addAction(Actions.sequence(Actions.delay(holdem.revealTime), Actions.run(() -> {

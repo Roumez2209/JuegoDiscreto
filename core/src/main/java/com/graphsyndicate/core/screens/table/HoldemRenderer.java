@@ -53,31 +53,35 @@ public final class HoldemRenderer implements RoundRenderer {
             add(felt).grow().row();
             var rival = new DealerPortrait(game, view.table());
             var shoe = new Image(skin.getRegion(Styles.CARD_BACK));
-            Table header = new Table();
-            header.add(rival).size(78, 46).padRight(9);
-            header.add(UiText.accent(value("holdem.street") + " · " + value("holdem.button"), skin)).growX();
-            header.add(shoe).size(23, 31).padLeft(10);
-            felt.add(header).growX().row();
-            var upper = new Table();
-            felt.add(upper).row();
+            Table upper = new Table();
+            upper.add(rival).size(138, 84).padRight(12);
             float rivalReveal = cards(upper, "house", previous, skin, game, shoe, .1f);
-            felt.add(UiText.body("Stack rival · " + value("holdem.rival"), skin)).pad(3).row();
+            Table rivalStatus = new Table();
+            rivalStatus.add(UiText.accent(value("holdem.street") + " · " + value("holdem.button"), skin)).left().row();
+            rivalStatus.add(UiText.body("Stack rival · " + value("holdem.rival"), skin)).left();
+            upper.add(rivalStatus).padLeft(12);
+            upper.add(shoe).size(23, 31).padLeft(10);
+            felt.add(upper).expandY().row();
+
             var pot = new Panel(skin, Panel.Look.DARK);
             pot.add(new Image(skin.getRegion(Styles.CHIP))).size(24).padRight(6);
             pot.add(UiText.accent((view.finished() ? "Bote repartido · " : "Bote · ") + value("holdem.pot"), skin));
-            felt.add(pot).pad(4).row();
+            Table center = new Table();
+            center.add(pot).padRight(16);
             Table community = new Table();
-            felt.add(community).row();
+            center.add(community);
             float boardReveal = cards(community, "community", previous, skin, game, shoe, .12f);
+            felt.add(center).expandY().row();
+
             Table own = new Table();
-            felt.add(own).padTop(6).row();
             float playerReveal = cards(own, "player", previous, skin, game, shoe, 0);
-            felt.add(UiText.accent("Tu stack · " + value("holdem.player") + (view.finished()
-                    ? "" : "   ·   Por igualar " + value("holdem.call")), skin)).pad(3).row();
+            own.add(UiText.accent("Tu stack · " + value("holdem.player") + (view.finished()
+                    ? "" : "   ·   Por igualar " + value("holdem.call")), skin)).padLeft(12);
+            felt.add(own).expandY().row();
             var log = view.items().stream().filter(item -> item.id().startsWith("holdem.log."))
                     .map(ViewItem::value).toList();
-            if (!log.isEmpty()) felt.add(UiText.wrap(UiText.muted(String.join("   /   ",
-                    log.subList(Math.max(0, log.size() - 2), log.size())), skin))).width(365).pad(3).row();
+            if (!log.isEmpty()) felt.add(UiText.muted(String.join("   /   ",
+                    log.subList(Math.max(0, log.size() - 2), log.size())), skin)).pad(3).row();
             revealTime = Math.max(rivalReveal, Math.max(boardReveal, playerReveal));
             if (view.finished() && !value("holdem.best.player").isEmpty()) {
                 var handRanks = UiText.accent(bestLabel("player") + "   /   Rival: " + bestLabel("house"), skin);
@@ -172,9 +176,9 @@ public final class HoldemRenderer implements RoundRenderer {
                 confirm.setText(wagers.get(selectedWager).label());
             })).size(44, 36);
             var strip = new Table();
-            strip.add(buttons).padRight(8);
+            strip.add(buttons).row();
             strip.add(select);
-            add(strip).row();
+            add(strip).padTop(4).row();
         }
 
         private CasinoButton control(String text, Skin skin, Runnable runnable) {
