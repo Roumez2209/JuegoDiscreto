@@ -134,11 +134,11 @@ public final class PokerTable implements InspectableTable {
 
         //Each participant has three private cards
         //plus the same three community cards
-        playerBest = PokerHandEvaluator.bestOfSix(
+        playerBest = PokerHandEvaluator.bestHand(
                 availableCards(playerCards)
         );
 
-        houseBest = PokerHandEvaluator.bestOfSix(
+        houseBest = PokerHandEvaluator.bestHand(
                 availableCards(houseCards)
         );
 
