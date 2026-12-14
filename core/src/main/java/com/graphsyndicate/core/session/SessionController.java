@@ -35,6 +35,7 @@ public final class SessionController {
     private CompanionReaction companionRoundReaction;
     private MoveStatus lastMoveStatus;
     private int acceptedEntryCost;
+    private boolean finaleConsumed;
     private int lastPaidOut = UiStep.UNKNOWN_PAYOUT;
 
     public SessionController(GameApi api) {
@@ -66,6 +67,12 @@ public final class SessionController {
 
     public GameStatus gameStatus() {
         return api.getGameStatus();
+    }
+
+    public boolean consumeFinale() {
+        if (finaleConsumed || gameStatus() == GameStatus.IN_PROGRESS) return false;
+        finaleConsumed = true;
+        return true;
     }
 
     public List<MoveOption> availableMoves() {

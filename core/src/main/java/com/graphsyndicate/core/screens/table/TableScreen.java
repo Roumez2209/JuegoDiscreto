@@ -32,6 +32,7 @@ import com.graphsyndicate.core.ui.Panel;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.core.ui.theme.Theme;
 import com.graphsyndicate.domain.RoundPhase;
+import com.graphsyndicate.domain.GameStatus;
 import com.graphsyndicate.domain.MoveStatus;
 import com.graphsyndicate.domain.map.Vertex;
 import com.graphsyndicate.domain.table.ActionOption;
@@ -215,16 +216,21 @@ public final class TableScreen extends BaseScreen {
                 reactToResult(true);
                 showPayout(step.paidOut(), true);
             }
-            roundBody.addAction(Actions.sequence(Actions.delay(game.ambientMotion() ? 4f : 2f),
-                    Actions.run(() -> { if (!game.navigator().hasPending()) goTo(ScreenId.MAP); })));
+            scheduleDeparture(game.ambientMotion() ? 4f : 2f,
+                    session.gameStatus() == GameStatus.IN_PROGRESS ? ScreenId.MAP : ScreenId.RESULT);
             return;
         }
         if (session.slotBonusReady()) {
             revealing = true;
             banner.show("Bonus SLOT · entrada gratuita", MessageBanner.Tone.SUCCESS);
             float revealTime = blackjack == null ? 0 : blackjack.revealTime;
-            roundBody.addAction(Actions.sequence(Actions.delay(revealTime + (game.ambientMotion() ? 1.8f : .55f)),
-                    Actions.run(() -> { if (!game.navigator().hasPending()) goTo(ScreenId.TABLE); })));
+            scheduleDeparture(revealTime + (game.ambientMotion() ? 1.8f : .55f), ScreenId.TABLE);
+            return;
+        }
+        if (session.gameStatus() != GameStatus.IN_PROGRESS) {
+            revealing = true;
+            float revealTime = blackjack == null ? 0 : blackjack.revealTime;
+            scheduleDeparture(revealTime + (game.ambientMotion() ? 2.2f : 1f), ScreenId.RESULT);
             return;
         }
         if (blackjack != null) {
@@ -255,6 +261,12 @@ public final class TableScreen extends BaseScreen {
             game.audio().play(Cue.REFUND);
             showPayout(step.paidOut(), false);
         }
+    }
+
+    private void scheduleDeparture(float delay, ScreenId destination) {
+        roundBody.addAction(Actions.sequence(Actions.delay(delay), Actions.run(() -> {
+            if (!game.navigator().hasPending()) goTo(destination);
+        })));
     }
 
     private void reactToResult(boolean won) {
