@@ -1,6 +1,7 @@
 package com.graphsyndicate.core.screens.table;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
@@ -16,6 +17,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.Align;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
+import com.graphsyndicate.core.audio.AvSettings.Option;
+import com.graphsyndicate.core.screens.table.OraclePerformance.Beat;
 import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.core.ui.theme.Styles;
@@ -61,6 +64,10 @@ public final class OracleRenderer implements RoundRenderer {
         private final GraphSyndicateGame game;
         private final Skin skin;
         private final OracleArtwork artwork;
+        private final OraclePerformance performance;
+        private final Label resultSeal;
+        private final CasinoButton skip;
+        private Runnable pendingTheory;
         private final Drawable closedFile;
         private final Drawable openFile;
         private final Drawable disputedFile;
@@ -80,6 +87,7 @@ public final class OracleRenderer implements RoundRenderer {
         private final CasinoButton clear;
         private boolean evaluating;
         private boolean finished;
+        private boolean victory;
         private int inspected = -1;
 
         Investigation(RoundView view, Skin skin, Consumer<ActionOption> onAction, GraphSyndicateGame game) {
@@ -98,8 +106,8 @@ public final class OracleRenderer implements RoundRenderer {
             var header = new Table();
             header.setBackground(closedFile);
             header.pad(8);
-            var portrait = new Image(artwork.image("retrato-oraculo"), Scaling.fit);
-            header.add(portrait).size(96, 86).padRight(12);
+            performance = new OraclePerformance(game, artwork);
+            header.add(performance).size(104, 90).padRight(10);
             var dossier = new Table();
             var chapter = UiText.small("EL ORÁCULO  /  LA ÚLTIMA MENTIRA", skin);
             chapter.setColor(GOLD);
@@ -113,6 +121,8 @@ public final class OracleRenderer implements RoundRenderer {
             var status = new Table();
             status.add(opportunities).row();
             status.add(new CasinoButton("Guía", CasinoButton.Variant.SECONDARY, skin, this::showGuide)).height(25);
+            skip = new CasinoButton("Omitir animación", CasinoButton.Variant.SECONDARY, skin, this::completeEvaluation);
+            status.add(skip).height(26).row();
             header.add(status).padLeft(8).right();
             add(header).growX().padBottom(6).row();
 
@@ -156,14 +166,23 @@ public final class OracleRenderer implements RoundRenderer {
                 refreshCards();
                 dialogue.setText("El Oráculo confronta tu teoría con las evidencias…");
                 Runnable dispatch = () -> onAction.accept(action);
-                game.audio().play(Cue.DIALOGUE);
-                if (game.ambientMotion()) {
-                    dialogue.addAction(Actions.sequence(Actions.alpha(.45f, .20f), Actions.alpha(1f, .24f),
-                            Actions.run(dispatch)));
+                pendingTheory = dispatch;
+                performance.enter(Beat.SURPRISE);
+                game.audio().play(Cue.BET_COMMIT);
+                if (game.ambientMotion() && !game.settings().get(Option.SKIP)) {
+                    skip.setVisible(true);
+                    skip.enabled(true);
+                    dialogue.addAction(Actions.sequence(Actions.alpha(.50f, .18f), Actions.alpha(1f, .55f)));
+                    addAction(Actions.delay(OraclePerformance.EVALUATION_SECONDS, Actions.run(() -> {
+                        if (pendingTheory == dispatch) completeEvaluation();
+                    })));
                 } else {
-                    dispatch.run();
+                    completeEvaluation();
                 }
             });
+            resultSeal = UiText.accent("", skin);
+            resultSeal.setAlignment(Align.center);
+            add(resultSeal).growX().height(0).row();
             hint = UiText.wrap(UiText.small("", skin));
             var footer = new Table();
             footer.setBackground(closedFile);
@@ -222,15 +241,38 @@ public final class OracleRenderer implements RoundRenderer {
             return scroll;
         }
 
-        /** Refreshes feedback from the domain without discarding the theory or resetting scroll. */
+        Beat beat() {
+            return performance.beat();
+        }
+
+        private void completeEvaluation() {
+            // El botón de omisión y el temporizador comparten un único envío.
+            var submission = pendingTheory;
+            if (submission == null) return;
+            pendingTheory = null;
+            dialogue.clearActions();
+            dialogue.getColor().a = 1f;
+            skip.setVisible(false);
+            skip.enabled(false);
+            submission.run();
+        }
+
+        /** Actualiza la escena con el resultado ya validado por la sesión. */
         public void update(RoundView view) {
+            boolean submitted = evaluating;
             evaluating = false;
+            skip.setVisible(false);
+            skip.enabled(false);
             finished = view.finished();
+            victory = view.outcome() == RoundOutcome.WON;
             opportunities.setText("Oportunidades: " + item(view, "attempts-remaining"));
             dialogue.setText(view.message());
             dialogue.setColor(view.outcome() == RoundOutcome.WON ? Theme.SUCCESS
                     : view.outcome() == RoundOutcome.LOST ? Theme.RED_HOVER : GOLD);
             String conflict = item(view, "contradiction");
+            if (finished) showSeal(victory);
+            else if (submitted) performance.enter(conflict.isEmpty() ? Beat.DISAPPOINT : Beat.WARN);
+            else performance.enter(Beat.SPEAK);
             for (int i = 0; i < evidence.size(); i++) {
                 var card = evidence.get(i);
                 card.conflict = conflict.equals(String.valueOf(i));
@@ -248,6 +290,20 @@ public final class OracleRenderer implements RoundRenderer {
             if (game.ambientMotion() && (finished || !conflict.isEmpty())) {
                 dialogue.getColor().a = .55f;
                 dialogue.addAction(Actions.fadeIn(.45f));
+            }
+        }
+
+        private void showSeal(boolean won) {
+            performance.enter(won ? Beat.WIN : Beat.LOSS);
+            resultSeal.setText(won ? "CASO RESUELTO" : "CASO SIN RESOLVER");
+            resultSeal.setColor(won ? GOLD : Theme.RED_HOVER);
+            getCell(resultSeal).height(25);
+            invalidateHierarchy();
+            if (game.ambientMotion()) {
+                resultSeal.getColor().a = 0f;
+                resultSeal.addAction(won
+                        ? Actions.sequence(Actions.delay(.16f), Actions.fadeIn(.45f, Interpolation.pow2Out))
+                        : Actions.sequence(Actions.delay(.37f), Actions.fadeIn(.50f)));
             }
         }
 
@@ -277,6 +333,7 @@ public final class OracleRenderer implements RoundRenderer {
             inspected = index;
             var card = evidence.get(index);
             card.examined = true;
+            if (!finished) performance.enter(Beat.INTRIGUE);
             if (!finished && evidence.stream().noneMatch(e -> e.conflict)) {
                 dialogue.setText(index % 2 == 0 ? "Una evidencia aislada puede engañarte."
                         : "La verdad no depende de la suerte.");
@@ -284,12 +341,18 @@ public final class OracleRenderer implements RoundRenderer {
             refreshCards();
             var detail = new Dialog("Evidencia " + (index + 1), skin);
             var body = detail.getContentTable();
-            body.add(new Image(card.illustration, Scaling.fit)).size(380, 185).pad(6).row();
+            var photograph = new Image(card.illustration, Scaling.fit);
+            body.add(photograph).size(380, 185).pad(6).row();
             body.add(UiText.wrap(UiText.body(card.clue.getText().toString(), skin))).width(380).pad(6).row();
             body.add(UiText.accent(card.expression + "   ·   Hechos " + letters(card.links), skin)).pad(6);
             detail.button(new CasinoButton("Volver al tablero", CasinoButton.Variant.PRIMARY, skin, null), true);
             detail.key(com.badlogic.gdx.Input.Keys.ESCAPE, true);
-            detail.show(getStage(), game.ambientMotion() ? Actions.fadeIn(.2f) : null);
+            detail.show(getStage(), game.ambientMotion() ? Actions.fadeIn(.18f) : null);
+            if (game.ambientMotion()) {
+                photograph.setOrigin(Align.center);
+                photograph.setScale(.22f, .93f);
+                photograph.addAction(Actions.scaleTo(1f, 1f, .28f, Interpolation.pow3Out));
+            }
         }
 
         private static String letters(String links) {
@@ -340,6 +403,7 @@ public final class OracleRenderer implements RoundRenderer {
 
             void refresh(boolean selected) {
                 setBackground(conflict ? disputedFile : selected ? openFile : closedFile);
+                getColor().a = finished && !victory ? .68f : evaluating && !selected ? .62f : 1f;
                 inspect.enabled(!evaluating);
                 clue.setColor(conflict ? Theme.RED_HOVER : Theme.CREAM);
                 related.setText((examined ? "Examinada" : "Por examinar") + "   ·   " + letters(links));
@@ -376,6 +440,7 @@ public final class OracleRenderer implements RoundRenderer {
                     if (evaluating || finished) return;
                     if (value == null) theory.remove(name);
                     else theory.put(name, value);
+                    performance.enter(value == null ? Beat.OBSERVE : Beat.THINK);
                     refreshCards();
                     if (game.ambientMotion()) {
                         clearActions();

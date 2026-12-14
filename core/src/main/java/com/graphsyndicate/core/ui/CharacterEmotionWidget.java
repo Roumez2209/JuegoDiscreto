@@ -49,6 +49,7 @@ public final class CharacterEmotionWidget extends Group {
     private final Mount mount;
     private final Color trim;
     private final TextureRegion pixel;
+    private java.util.function.Function<CharacterEmotion, TextureRegion> scenePortrait = emotion -> null;
     private final Vector2 gaze = new Vector2();
     private final Vector2 pointer = new Vector2();
     private float pulse;
@@ -101,6 +102,11 @@ public final class CharacterEmotionWidget extends Group {
         addActor(name);
         addActor(companionName);
         setName("Medallón emocional");
+    }
+
+    /** Permite aplicar retratos de la escena al medallón de esta pantalla. */
+    public void useScenePortraits(java.util.function.Function<CharacterEmotion, TextureRegion> portraits) {
+        scenePortrait = portraits;
     }
 
     public void rest(CharacterEmotion emotion) {
@@ -302,7 +308,8 @@ public final class CharacterEmotionWidget extends Group {
 
     private void drawFace(Batch batch, String id, CharacterEmotion emotion,
                           float x, float y, float size, float face, float alpha) {
-        TextureRegion region = game.characterArt().region(id + "/emocion/" + emotion.region());
+        TextureRegion region = scenePortrait.apply(emotion);
+        if (region == null) region = game.characterArt().region(id + "/emocion/" + emotion.region());
         if (region == null) {
             region = game.skin().getRegion(Styles.CHIP);
         }

@@ -63,6 +63,7 @@ public final class TableScreen extends BaseScreen {
     private final Cell<?> reactionCell;
     private final boolean compactTable;
     private boolean revealing;
+    private OraclePerformance.Beat lastOracleBeat;
     private BlackjackRenderer.Board blackjack;
     private PokerRoundRenderer.Board poker;
     private SlotRenderer.Reels slot;
@@ -96,19 +97,17 @@ public final class TableScreen extends BaseScreen {
         hud = new Hud(game, rouletteTable, compactTable);
         history = rouletteTable ? new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()) : null;
         var presentation = session == null ? null : session.presentation();
+        if (oracleTable && presentation != null) {
+            hud.medallion().useScenePortraits(new OracleArtwork(skin).playerFaces(presentation.character().hasCat()));
+        }
         trackCharacterActivity(presentation);
         tablePose = presentation != null && !rouletteTable ? new TableCharacterPose(game, presentation) : null;
         banner = new MessageBanner(skin);
         dialogue = new TableDialogue(game, skin);
 
         boolean characterStage = presentation != null && game.characterArt().available();
-        Panel panel = new FeltPanel(skin, !characterStage);
-        if (oracleTable) {
-            var chamber = new OracleArtwork(skin).image("camara-oraculo");
-            chamber.setMinWidth(0);
-            chamber.setMinHeight(0);
-            panel.setBackground(chamber);
-        }
+        Panel panel = oracleTable ? new OracleChamber(game, skin, this::oracleBeat)
+                : new FeltPanel(skin, !characterStage);
         if (rouletteTable) panel.pad(9, 16, 9, 16);
         panel.top();
         roundMessage = UiText.wrap(UiText.body("", skin));
@@ -431,6 +430,31 @@ public final class TableScreen extends BaseScreen {
         }
         hud.update(session.state(), session.roundPhase(), roulette == null || step.kind() != UiStep.Kind.ROUND_FINISHED);
         hud.updateStatus(session.gameStatus());
+    }
+
+    @Override public void render(float delta) {
+        super.render(delta);
+        var investigation = oracleInvestigation();
+        if (investigation == null || lastOracleBeat == investigation.beat()) return;
+        lastOracleBeat = investigation.beat();
+        var character = session.character();
+        if (character == null) return;
+        // Las reacciones a la edición describen la actividad, nunca la corrección del hecho.
+        switch (lastOracleBeat) {
+            case OBSERVE, INTRIGUE -> hud.medallion().react(CharacterEmotion.THOUGHTFUL,
+                    character.hasCat() ? CatReaction.WATCH : TatoReaction.WATCH);
+            case THINK -> hud.medallion().rest(CharacterEmotion.FOCUSED);
+            case SURPRISE -> hud.medallion().react(CharacterEmotion.NERVOUS,
+                    character.hasCat() ? CatReaction.WATCH : TatoReaction.ALERT);
+            case WARN, DISAPPOINT -> hud.medallion().react(CharacterEmotion.WORRIED,
+                    character.hasCat() ? CatReaction.COMFORT : TatoReaction.COMFORT);
+            default -> { }
+        }
+    }
+
+    private OraclePerformance.Beat oracleBeat() {
+        var investigation = oracleInvestigation();
+        return investigation == null ? OraclePerformance.Beat.REST : investigation.beat();
     }
 
     private boolean oracleEvaluating() {
