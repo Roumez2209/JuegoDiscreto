@@ -59,7 +59,7 @@ class OracleSessionTest {
         var view = session.getRoundView();
         var expected = new OracleChallengeGenerator().generate(SEED);
         assertEquals(expected.formula().toString(), view.items().getFirst().value());
-        assertEquals(expected.variables(), view.items().subList(1, view.items().size()).stream()
+        assertEquals(expected.variables(), view.items().stream().filter(item -> item.id().startsWith("variable-"))
                 .map(item -> item.value()).toList());
         assertFalse(session.startRound().success());
         assertSame(view, session.getRoundView());

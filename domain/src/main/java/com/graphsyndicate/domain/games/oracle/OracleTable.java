@@ -15,6 +15,8 @@ import java.util.List;
 public final class OracleTable implements InspectableTable {
     private List<ViewItem> items;
     private OracleChallenge challenge;
+    private OracleStory story;
+    private String explanation;
     private RoundOutcome outcome = RoundOutcome.PENDING;
 
     @Override public TableType type() { return TableType.ORACLE; }
@@ -31,10 +33,16 @@ public final class OracleTable implements InspectableTable {
         if (challenge != null) throw new IllegalStateException("The Oracle round has already started");
 
         challenge = new OracleChallengeGenerator().generate(seed);
+        story = OracleStory.forSeed(seed);
         List<ViewItem> visible = new ArrayList<>();
         visible.add(new ViewItem("formula", "Fórmula", challenge.formula().toString(), ViewKind.LOGIC));
         for (String name : challenge.variables()) {
             visible.add(new ViewItem("variable-" + name, "Variable", name, ViewKind.TEXT));
+        }
+        visible.add(new ViewItem("story", "Caso", story.title(), ViewKind.TEXT));
+        visible.add(new ViewItem("narrative", "Condición", story.describe(challenge.formula()), ViewKind.TEXT));
+        for (String name : challenge.variables()) {
+            visible.add(new ViewItem("proposition-" + name, name, story.proposition(name), ViewKind.TEXT));
         }
         items = List.copyOf(visible);
     }
@@ -44,7 +52,11 @@ public final class OracleTable implements InspectableTable {
             return new TurnResult(false, isFinished(), "La acción no está disponible en esta ronda.");
         }
 
-        return switch (challenge.verify(submission.assignment())) {
+        var verdict = challenge.verify(submission.assignment());
+        if (verdict != OracleChallenge.Verdict.INVALID_ASSIGNMENT) {
+            explanation = story.explain(challenge.formula(), submission.assignment());
+        }
+        return switch (verdict) {
             case INVALID_ASSIGNMENT -> new TurnResult(false, false,
                     "Asigna un valor booleano a cada variable de la fórmula.");
             case UNSATISFIED -> finish(RoundOutcome.LOST, "La asignación hace falsa la fórmula.");
@@ -72,7 +84,8 @@ public final class OracleTable implements InspectableTable {
             case LOST -> "La asignación no satisface la fórmula.";
             default -> "Asigna valores para que la fórmula sea verdadera.";
         };
-        return new RoundView(type(), type().getDisplayName(), message, isFinished(), outcome, items, List.of());
+        return new RoundView(type(), type().getDisplayName(), explanation == null ? message : message + " " + explanation,
+                isFinished(), outcome, items, List.of());
     }
 
     private TurnResult finish(RoundOutcome result, String message) {

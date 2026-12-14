@@ -32,11 +32,15 @@ public final class OracleChallengeGenerator {
         for (int i = 0; i < attempts; i++) {
             Collections.shuffle(variables, random);
             OracleChallenge candidate = new OracleChallenge(build(variables, MAX_DEPTH, random));
-            if (isContingentAndSensitive(candidate)) return candidate;
+            var rows = candidate.truthTable();
+            long solutions = rows.stream().filter(OracleChallenge.Row::value).count();
+            if (!rows.getFirst().value() && !rows.getLast().value() && solutions <= rows.size() / 2
+                    && isSensitive(rows)) return candidate;
         }
         BooleanExpression fallback = variables.getFirst();
         for (Variable variable : variables.subList(1, count)) {
-            fallback = new Binary(fallback, LogicalOperator.AND, variable);
+            fallback = new Binary(fallback, LogicalOperator.AND,
+                    variable.equals(variables.getLast()) ? new Not(variable) : variable);
         }
         return new OracleChallenge(fallback);
     }
@@ -58,8 +62,7 @@ public final class OracleChallengeGenerator {
                 build(variables.subList(split, variables.size()), depth - 1, random));
     }
 
-    private boolean isContingentAndSensitive(OracleChallenge challenge) {
-        List<OracleChallenge.Row> rows = challenge.truthTable();
+    private boolean isSensitive(List<OracleChallenge.Row> rows) {
         for (int bit = 1; bit < rows.size(); bit <<= 1) {
             boolean influences = false;
             for (int mask = 0; mask < rows.size(); mask++) {
