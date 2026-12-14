@@ -94,6 +94,6 @@ TurnResult act(PlayerAction action);
 
 - `DemoTableFactory` entrega mesas temporales con datos fijos. Una acción válida termina la ronda con resultado `DEMO` y devuelve la entrada completa. Sus acciones y campos visibles sirven para prototipar las pantallas.
 - `RouletteRules` ya implementa las reglas de Ruleta y su catálogo de 49 apuestas. La adaptación de esas reglas a una `RouletteTable` real sigue pendiente. Las mesas reales definirán sus propias acciones y datos visibles mediante `RoundView`.
-- SLOT conserva su mesa provisional. La sesión puede preparar el bonus mediante una política interna y devuelve al jugador a su origen. La política predeterminada queda desactivada mientras se define la regla oficial. Consulta las [transiciones y reglas terminales](SESSION_ENDGAME.md).
+- SLOT utiliza una mesa real con entrada gratuita y un solo giro. La sesión puede preparar el bonus mediante una política interna y devuelve al jugador a su origen. La política predeterminada queda desactivada mientras se define la regla oficial. Consulta las [transiciones y reglas terminales](SESSION_ENDGAME.md).
 
 La [guía para Claude](CLAUDE_FRONTEND_HANDOFF.md) muestra el flujo de LibGDX de principio a fin.

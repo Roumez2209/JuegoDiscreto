@@ -4,7 +4,9 @@
 ./gradlew lwjgl3:run -PdebugTable=SLOT -Pseed=6
 ```
 
-El acceso de desarrollo activa el bonus al liquidar una ronda real de Ruleta. La entrada a SLOT es gratuita y solo admite un giro. Al terminar, la sesión vuelve a Ruleta y la pantalla presenta el resultado antes de regresar al mapa. El mapa conserva las rutas originales.
+El acceso de desarrollo activa el bonus al liquidar una ronda real de Ruleta. El juego normal comparte la mesa de dominio y mantiene desactivada su política de activación automática hasta acordar la regla. La entrada a SLOT es gratuita y solo admite un giro. Al terminar, la sesión vuelve a Ruleta y la pantalla presenta el resultado antes de regresar al mapa. El mapa conserva las rutas originales.
+
+Cada rodillo elige uno de cinco símbolos con la misma probabilidad. Las 125 ternas ordenadas tienen 5 triples, 60 pares exactos y 60 combinaciones sin coincidencias.
 
 Los rodillos se detienen a los 1,8, 2,4 y 3 segundos. Sus tiras son decorativas. La posición final y el premio salen del resultado de la sesión. La opción de movimiento reducido muestra directamente la combinación final. Los premios siguen siendo 15 fichas por un par y 60 por tres símbolos iguales. El botón **Premios** muestra ambas combinaciones con los sprites.
 

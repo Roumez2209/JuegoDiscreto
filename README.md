@@ -6,7 +6,7 @@ Proyecto final de **Matemáticas Discretas I** de la **Universidad Nacional de C
 
 > **La matemática es el motor del juego.** El mapa, los costos, los resultados de las mesas y las condiciones de avance se modelan mediante grafos, conjuntos, combinatoria y lógica proposicional.
 >
-> **Estado del proyecto:** en desarrollo. Este README recoge el **modelo vigente de seis vértices** y diferencia expresamente lo implementado de lo pendiente. No representa una versión final jugable.
+> El lanzador de escritorio conecta el mapa, las mesas principales y los finales de partida. El bonus SLOT se puede reproducir con el lanzador de desarrollo. [Informe de auditoría](docs/CODE_REVIEW.md).
 
 ## Contenido
 
@@ -30,7 +30,7 @@ El objetivo es **superar al Oráculo**, el desafío final de lógica proposicion
 
 La partida se pierde cuando, teniendo en cuenta las reglas y el estado de la partida, **ya no queda ningún movimiento voluntario legal que el jugador pueda pagar**. La evaluación no puede contar las conexiones gratuitas del bonus como posibles salidas.
 
-**Flujo general previsto:**
+**Flujo de partida**
 
 ```mermaid
 flowchart TD
@@ -192,7 +192,7 @@ La aplicación de escritorio usa `CasinoTableFactory` y presenta el desafío rea
 
 Tragamonedas no forma parte de los destinos voluntarios del jugador. Se activa como **evento especial de costo cero** desde una mesa principal y debe devolver al jugador **al mismo vértice de origen**, almacenado en `bonusOrigin`. No puede utilizarse como atajo gratuito para llegar a otra mesa.
 
-El modelo propuesto utiliza **tres rodillos** y `n` símbolos posibles por rodillo. Si cada resultado es una terna ordenada, existen `n³` resultados. Podemos clasificarlos así:
+El juego utiliza **tres rodillos** independientes y equiprobables con cinco símbolos por rodillo. Para un alfabeto de tamaño `n`: Si cada resultado es una terna ordenada, existen `n³` resultados. Podemos clasificarlos así:
 
 | Tipo de resultado | Cantidad |
 |---|---|
@@ -202,7 +202,7 @@ El modelo propuesto utiliza **tres rodillos** y `n` símbolos posibles por rodil
 
 La suma es `n³`, como debe ocurrir por el principio multiplicativo.
 
-**Pendiente de confirmar:** cantidad de símbolos, probabilidades reales, tabla de premios y mecanismo de activación. La antigua propuesta `p = min(0,20 + 0,05·r, 0,40)` todavía **no es una regla definitiva**.
+Con cinco símbolos hay 125 ternas. Cinco pagan 60 fichas, 60 pagan 15 fichas y 60 pagan cero. La activación automática en producción está pendiente de una regla acordada. [Reglas y captura de SLOT](docs/SLOT.md).
 
 ## Estado de partida y economía
 
@@ -226,7 +226,7 @@ $$C_{\text{después}}=C_{\text{antes}}-s+D$$
 
 Las transiciones deben conservar el invariante **`C ≥ 0`**. El conjunto `M` se actualiza **cuando termina una ronda**, no cuando el jugador se desplaza a una mesa. La racha también se calcula después de conocer el resultado, no al entrar.
 
-En S1-06, `GameSession` aplica las transiciones de ronda, el cobro de entrada, la liquidación del premio bruto, el desbloqueo de Oráculo y la actualización de la racha. Las fábricas de mesas reales aportarán las reglas de cada juego.
+`GameSession` aplica las transiciones de ronda, cobra la entrada, liquida el premio bruto y actualiza el desbloqueo del Oráculo y la racha. Cada mesa proporciona sus reglas y resultados por medio de la fábrica.
 
 ## Arquitectura
 
@@ -281,7 +281,7 @@ Gradle conecta `core` con `domain` mediante `implementation project(':domain')`.
 
 El frontend usa `GameApi` para consultar rutas y enviar movimientos. La sesión comprueba en `moveTo()` si puede crear la mesa. Tras entrar, la pantalla llama a `startRound()` una vez y usa `RoundView` para dibujar y `ActionOption.action()` para enviar acciones. El dominio calcula los resultados y administra las fichas.
 
-`TABLE_UNAVAILABLE` indica en `moveTo()` que falta la mesa. `TABLE_ERROR` identifica un fallo técnico. Si ocurre después de pagar, la sesión devuelve la entrada y restaura el vértice, la fase y la vista anteriores. Consulta las firmas y los estados en el [contrato de sesión](docs/SESSION_API_CONTRACT.md) y el ejemplo de LibGDX en la [guía para Claude](docs/CLAUDE_FRONTEND_HANDOFF.md).
+`TABLE_UNAVAILABLE` indica en `moveTo()` que falta la mesa. `TABLE_ERROR` identifica un fallo técnico. Si ocurre después de pagar, la sesión devuelve la entrada y restaura el vértice, la fase y la vista anteriores. Consulta las firmas y los estados en el [contrato de sesión](docs/SESSION_API_CONTRACT.md).
 
 La arquitectura visual de `core` (navegación entre pantallas, pantalla base, tema, componentes y pantalla genérica de minijuego) se describe en [`docs/FRONTEND_ARCHITECTURE.md`](docs/FRONTEND_ARCHITECTURE.md).
 
@@ -318,7 +318,7 @@ Para generar el JAR de escritorio:
 .\gradlew.bat :lwjgl3:jar
 ```
 
-El proyecto incluye el **Gradle Wrapper**, por lo que no es necesario instalar Gradle globalmente. Ejecutar el lanzador **no significa todavía que exista una partida completa jugable**: el frontend y la integración con el dominio continúan en desarrollo.
+El **Gradle Wrapper** instala o reutiliza la versión de Gradle declarada por el proyecto.
 
 ## Acceso directo a minijuegos
 
@@ -387,23 +387,11 @@ Las convenciones detalladas se encuentran en [`CONTRIBUTING.md`](CONTRIBUTING.md
 
 ## Estado de desarrollo y decisiones pendientes
 
-**Estado al cierre de la Etapa 4 de S1-06.**
+El lanzador normal utiliza Ruleta europea, Texas Hold’em, Blackjack y Oráculo. Para llegar al Oráculo hay que completar las tres primeras mesas y pagar su arista desde Póker, Blackjack o el lazo de Oráculo si se repite el desafío. La victoria requiere resolver el acertijo. La partida termina en derrota cuando se agotan las rutas voluntarias legales y pagables y la sesión carece de rondas pendientes.
 
-| Componente | Situación |
-|---|---|
-| Configuración Gradle + LibGDX + módulos | Integrada en `main` ([PR #1](https://github.com/Roumez2209/JuegoDiscreto/pull/1), [PR #2](https://github.com/Roumez2209/JuegoDiscreto/pull/2)) |
-| Contratos `Table`, `PlayerAction`, `TurnResult` | Integrados en `main` ([PR #3](https://github.com/Roumez2209/JuegoDiscreto/pull/3)) |
-| `Vertex`, `Graph`, matriz W y pruebas | Integrados en `main` ([PR #4](https://github.com/Roumez2209/JuegoDiscreto/pull/4)) |
-| `Player`, `GameSession` básico, `GameState` y pruebas | Base integrada mediante el [PR #5](https://github.com/Roumez2209/JuegoDiscreto/pull/5) |
-| API Java entre `GameSession` y las pantallas | Implementada en S1-06, con demos temporales de las cinco mesas |
-| Reglas de Ruleta y catálogo de 49 apuestas | Implementados en el dominio. Queda pendiente integrarlos mediante una `RouletteTable` real. |
-| Oráculo y SLOT | Oráculo real integrado. SLOT dispone de representación del bonus con mesa provisional y activación de producción pendiente. |
-| Retorno del bonus y fin de partida | Implementados en el dominio. Falta definir la regla de activación de producción de SLOT. |
-| Dijkstra y pruebas de recorridos | Pendiente |
-| Arquitectura visual (menú, mapa, mesa genérica, resultado, tema y componentes) | En revisión, sobre `DemoTableFactory` ([arquitectura](docs/FRONTEND_ARCHITECTURE.md)) |
-| Presentación de minijuegos y cierre | [Renderizadores, emociones, diálogos, finales y pruebas](docs/CASINO_PRESENTATION.md). |
+SLOT comparte la misma mesa de dominio entre el juego y el acceso de desarrollo. Su política predeterminada sigue desactivada hasta acordar el criterio de activación. El mapa consulta aristas directas y no implementa búsqueda de rutas mínimas con Dijkstra.
 
-**Decisiones que aún debemos cerrar:** reglas de la casa y pagos de Blackjack, símbolos, pagos y activación de producción de SLOT. El contrato de la API de sesión queda listo para revisión del equipo.
+Consulta la [auditoría](docs/CODE_REVIEW.md) y la [documentación de presentación](docs/CASINO_PRESENTATION.md).
 
 ## Documentación y uso de IA
 
