@@ -1,6 +1,7 @@
 package com.graphsyndicate.domain;
 
 import com.graphsyndicate.domain.table.InspectableTable;
+import com.graphsyndicate.domain.games.poker.HoldemTable;
 import com.graphsyndicate.domain.table.PlayerAction;
 import com.graphsyndicate.domain.table.RoundOutcome;
 import com.graphsyndicate.domain.table.RoundView;
@@ -41,6 +42,7 @@ public class GameSession implements GameApi {
     private Vertex currentVertex; // The player's current location on the map.
     private final EnumSet<Vertex> playedTables; //Like an ArrayList of enums duo=plicates are not allowes
     private Vertex bonusOrigin; //Before going to the bonus we need to keep the vertex where we have to return
+    private boolean nextPokerButton = true;
     private int winStreak; // How many rounds the player has won in a row.
     private int paidEntry; // The entry fee we already paid. We pass it to the table when the round starts.
     private GameStatus gameStatus = GameStatus.IN_PROGRESS;
@@ -272,6 +274,7 @@ public class GameSession implements GameApi {
         if (table != null && table.type() != type) {
             throw new IllegalStateException("Table factory returned the wrong type");
         }
+        if (table instanceof HoldemTable holdem) holdem.playerOnButton(nextPokerButton);
         return table;
     }
 
@@ -402,6 +405,7 @@ public class GameSession implements GameApi {
 
     private void settleRound(ActionResult result) {
         player.addTokens(result.paidOut());
+        if (activeTable instanceof HoldemTable) nextPokerButton = !nextPokerButton;
         playedTables.add(currentVertex);
         boolean won = result.round().outcome() == RoundOutcome.WON;
         if (bonusOrigin == null) {
