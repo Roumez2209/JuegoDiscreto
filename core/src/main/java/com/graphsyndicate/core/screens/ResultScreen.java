@@ -54,10 +54,13 @@ public final class ResultScreen extends BaseScreen {
                 .width(320).height(Theme.BUTTON_HEIGHT);
         boolean first = session.consumeFinale();
         if (first && game.ambientMotion() && !game.settings().get(Option.SKIP)) {
-            root.add(new CasinoFinale(game, session, status, () -> {
+            Runnable showSummary = () -> {
                 root.clearChildren();
                 root.add(panel);
-            }));
+            };
+            root.add(status == GameStatus.LOST
+                    ? new CasinoEjection(game, session.character() != null && session.character().hasCat(), showSummary)
+                    : new CasinoFinale(game, session, showSummary));
         } else {
             root.add(panel);
         }

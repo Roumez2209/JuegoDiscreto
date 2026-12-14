@@ -15,28 +15,20 @@ import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.Panel;
 import com.graphsyndicate.core.ui.TableCharacterPose;
 import com.graphsyndicate.core.ui.UiText;
-import com.graphsyndicate.domain.GameStatus;
 
 final class CasinoFinale extends Panel {
     private boolean completed;
 
-    CasinoFinale(GraphSyndicateGame game, SessionController session, GameStatus status, Runnable done) {
+    CasinoFinale(GraphSyndicateGame game, SessionController session, Runnable done) {
         super(game.skin(), Look.DARK);
         Skin skin = game.skin();
-        boolean won = status == GameStatus.WON;
         boolean analytical = session.character() != null && session.character().hasCat();
         pad(18);
-        add(UiText.title(won ? "EL ORÁCULO CEDE" : "EL CASINO CIERRA SUS PUERTAS", skin)).padBottom(14).row();
+        add(UiText.title("EL ORÁCULO CEDE", skin)).padBottom(14).row();
         Group scene = new Group();
         place(scene, picture(skin, "booth", 760, 280), 0, 0);
-        var host = picture(skin, won ? "dealer-oracle" : "owner", 280, 225);
-        var leftDoor = picture(skin, "door-leaf", 220, 270);
-        var rightDoor = picture(skin, "door-leaf", 220, 270);
+        var host = picture(skin, "dealer-oracle", 280, 225);
         place(scene, host, 392, 32);
-        place(scene, leftDoor, 0, 4);
-        place(scene, rightDoor, 540, 4);
-        leftDoor.setVisible(false);
-        rightDoor.setVisible(false);
         host.getColor().a = 0;
         TableCharacterPose protagonist = session.presentation() == null ? null
                 : new TableCharacterPose(game, session.presentation());
@@ -52,7 +44,7 @@ final class CasinoFinale extends Panel {
             place(scene, companion, 247, 18);
         }
         add(scene).size(760, 280).row();
-        var speech = UiText.accent(won ? "El Oráculo inclina la cabeza." : "El encargado se acerca a la mesa.", skin);
+        var speech = UiText.accent("El Oráculo inclina la cabeza.", skin);
         add(speech).height(48).row();
         Runnable finish = () -> {
             if (completed) return;
@@ -70,28 +62,19 @@ final class CasinoFinale extends Panel {
         addAction(Actions.sequence(Actions.delay(.55f), Actions.run(() -> {
             host.addAction(Actions.parallel(Actions.fadeIn(.6f), Actions.moveBy(-32, 0, .6f)));
             game.audio().play(Cue.DIALOGUE);
-            speech.setText(won ? "Oráculo · «Has demostrado tu lógica. El casino se inclina ante ti.»"
-                    : "Encargado · «Me temo que su tiempo aquí ha terminado.»");
+            speech.setText("Oráculo · «Has demostrado tu lógica. El casino se inclina ante ti.»");
         }), Actions.delay(2.1f), Actions.run(() -> {
-            speech.setText(won ? (analytical ? "«Una demostración completa.»" : "«¡Lo conseguimos, Tato!»")
-                    : (analytical ? "«Tomaré nota para la próxima.»" : "«Vamos, Tato. Hoy toca marcharse.»"));
+            speech.setText(analytical ? "«Una demostración completa.»" : "«¡Lo conseguimos, Tato!»");
             if (protagonist != null) {
-                protagonist.addAction(Actions.parallel(Actions.moveBy(won ? 90 : -200, 0, 1.25f,
-                        Interpolation.sine), Actions.alpha(won ? 1f : .12f, 1.25f)));
+                protagonist.addAction(Actions.moveBy(90, 0, 1.25f, Interpolation.sine));
             }
             if (companion != null) {
-                companion.addAction(Actions.moveBy(won ? 94 : -220, won ? 11 : 0, 1.15f, Interpolation.sine));
+                companion.addAction(Actions.moveBy(94, 11, 1.15f, Interpolation.sine));
             }
-            if (won) game.audio().play(Cue.VICTORY);
+            game.audio().play(Cue.VICTORY);
         }), Actions.delay(1.65f), Actions.run(() -> {
-            speech.setText(won ? "El salón celebra al vencedor." : "Las puertas se cierran.");
-            game.audio().play(won ? Cue.PROFILE_WIN : Cue.DOOR);
-            if (!won) {
-                leftDoor.setVisible(true);
-                rightDoor.setVisible(true);
-                leftDoor.addAction(Actions.moveTo(164, 4, .82f, Interpolation.sine));
-                rightDoor.addAction(Actions.moveTo(378, 4, .82f, Interpolation.sine));
-            }
+            speech.setText("El salón celebra al vencedor.");
+            game.audio().play(Cue.PROFILE_WIN);
         }), Actions.delay(1.4f), Actions.run(finish)));
     }
 
