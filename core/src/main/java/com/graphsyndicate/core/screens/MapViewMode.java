@@ -4,6 +4,10 @@ package com.graphsyndicate.core.screens;
 enum MapViewMode {
     PLAYER, MATHEMATICAL;
 
+    boolean showsRoute(MapLayout.Edge edge) {
+        return this == MATHEMATICAL || !edge.bonus();
+    }
+
     boolean showsWeight(boolean offered, boolean focused) {
         return this == MATHEMATICAL || offered || focused;
     }

@@ -2,12 +2,15 @@ package com.graphsyndicate.core.screens.table;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 
 import com.graphsyndicate.core.ui.theme.Styles;
+import com.graphsyndicate.core.ui.theme.Theme;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -84,12 +87,16 @@ public final class BlackjackRenderer implements RoundRenderer {
             stage.add(shoe);
             add(stage).growX().minWidth(320).minHeight(325).row();
             float last = 0;
-            com.badlogic.gdx.scenes.scene2d.ui.Label playerLabel = null;
+            List<Label> scores = new ArrayList<>(2);
+            List<Color> scoreColors = new ArrayList<>(2);
             for (String owner : List.of("dealer", "player")) {
                 var cards = view.items().stream().filter(i -> i.id().startsWith(owner + ".card.")).toList();
                 var score = view.items().stream().filter(i -> i.id().equals(owner + ".score")).findFirst().orElseThrow();
                 var label = UiText.accent((owner.equals("dealer") ? "CASA" : "TU MANO") + "  ·  " + score.value(), skin);
-                if (owner.equals("player")) playerLabel = label;
+                scores.add(label);
+                int total = Integer.parseInt(score.value());
+                scoreColors.add(total > 21 ? Theme.WARNING : total == 21 ? Theme.SUCCESS
+                        : total >= 17 ? Theme.GOLD : Color.WHITE);
                 felt.add(label).pad(3).row();
                 Table row = new Table();
                 felt.add(row).row();
@@ -144,12 +151,15 @@ public final class BlackjackRenderer implements RoundRenderer {
                     label.addAction(Actions.sequence(Actions.delay(last), Actions.fadeIn(.1f)));
                 }
             }
-            if (motion && previous != null && !view.finished()) {
-                // Mark a safe hit only after its card lands and the official score appears.
-                playerLabel.addAction(Actions.sequence(Actions.delay(last + .12f),
-                        Actions.run(() -> sound.accept(Cue.SELECT)),
-                        Actions.color(com.badlogic.gdx.graphics.Color.GOLD, .12f),
-                        Actions.color(com.badlogic.gdx.graphics.Color.WHITE, .28f)));
+            for (int i = 0; i < scores.size(); i++) {
+                Label score = scores.get(i);
+                Color accent = scoreColors.get(i);
+                if (motion) {
+                    // Start the accent after both the official card and score have been revealed.
+                    score.addAction(Actions.sequence(Actions.delay(last + .12f), Actions.color(accent, .2f)));
+                } else {
+                    score.setColor(accent);
+                }
             }
             revealTime = last;
             Table controls = new Table();

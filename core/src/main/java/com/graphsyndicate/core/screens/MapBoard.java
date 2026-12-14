@@ -38,10 +38,12 @@ final class MapBoard extends Group {
     private static final Color QUIET = Color.valueOf("87a295");
     private static final Color STRUCTURE = Color.valueOf("cfbea1");
     private static final Color EMERALD = Color.valueOf("64e3af");
+    private static final Color BONUS = Color.valueOf("ccb1f5");
     private static final Color LOCKED = Color.valueOf("cd966f");
 
     private final GraphSyndicateGame game;
     private final TextureRegion pixel;
+    private final Color selectionInk;
     private final MapMedallion.Art art;
     private final List<Track> tracks = new ArrayList<>();
     private final Map<Vertex, Place> places = new EnumMap<>(Vertex.class);
@@ -60,6 +62,7 @@ final class MapBoard extends Group {
         this.art = art;
         Skin skin = game.skin();
         pixel = skin.getRegion(Styles.WHITE);
+        selectionInk = game.characterTheme().route();
         setSize(MapLayout.WIDTH, MapLayout.HEIGHT);
         setTouchable(Touchable.childrenOnly);
         RouteLayer layer = new RouteLayer();
@@ -84,8 +87,8 @@ final class MapBoard extends Group {
         this.mode = mode;
         if (!game.ambientMotion()) {
             modeBlend = mode == MapViewMode.MATHEMATICAL ? 1 : 0;
-            updatePlates();
         }
+        updatePlates();
     }
 
     void update(GameState state, List<MoveOption> options, Vertex selected, Vertex arriving) {
@@ -114,7 +117,7 @@ final class MapBoard extends Group {
     /** Returns null for transitions with no drawn route, such as entering or leaving SLOT. */
     MapCurve curve(Vertex from, Vertex to) {
         for (Track track : tracks) {
-            if (track.edge.from() == from && track.edge.to() == to) {
+            if (!track.edge.bonus() && track.edge.from() == from && track.edge.to() == to) {
                 return track.edge.curve();
             }
         }
@@ -134,6 +137,12 @@ final class MapBoard extends Group {
 
     private void updatePlates() {
         for (Track track : tracks) {
+            if (track.edge.bonus()) {
+                track.plate.setVisible(mode.showsRoute(track.edge));
+                track.plate.getColor().a = 1;
+                track.label.setColor(BONUS);
+                continue;
+            }
             boolean focus = track.chosen() || track.hovers();
             boolean visible = MapViewMode.PLAYER.showsWeight(track.option() != null, focus);
             float alpha = visible ? 1 : modeBlend;
@@ -237,7 +246,7 @@ final class MapBoard extends Group {
             boolean enabled = option != null && option.enabled();
             boolean locked = option != null && option.reason() == MoveStatus.ORACLE_LOCKED;
             boolean done = state.playedTables().contains(vertex);
-            Color rim = current ? Theme.CREAM : chosen || landing ? Theme.GOLD : enabled ? EMERALD
+            Color rim = current ? Theme.CREAM : chosen || landing ? selectionInk : enabled ? EMERALD
                     : locked ? LOCKED : Theme.GOLD_DARK;
             icon.appearance(rim, current || landing || enabled || done ? 1 : locked ? .57f : .72f,
                     current || landing || chosen ? .93f : enabled ? .77f : locked ? .58f : .16f,
@@ -301,21 +310,21 @@ final class MapBoard extends Group {
         }
 
         MoveOption option() {
-            return state != null && edge.from() == state.currentVertex() ? moves.get(edge.to()) : null;
+            return !edge.bonus() && state != null && edge.from() == state.currentVertex() ? moves.get(edge.to()) : null;
         }
 
         boolean chosen() {
-            return state != null && edge.from() == state.currentVertex()
+            return !edge.bonus() && state != null && edge.from() == state.currentVertex()
                     && (arriving == edge.to() || edge.to() == selected && option() != null && option().enabled());
         }
 
         boolean hovers() {
-            return state != null && edge.from() == state.currentVertex() && edge.to() == hovered;
+            return !edge.bonus() && state != null && edge.from() == state.currentVertex() && edge.to() == hovered;
         }
 
         Color ink() {
             MoveOption option = option();
-            if (chosen()) return Theme.GOLD;
+            if (chosen()) return selectionInk;
             if (option == null) return Theme.CREAM;
             return option.enabled() ? EMERALD : LOCKED;
         }
@@ -345,7 +354,7 @@ final class MapBoard extends Group {
             }
             neutral.set(QUIET).lerp(STRUCTURE, modeBlend);
             for (Track track : tracks) {
-                drawTrack(batch, parentAlpha, track);
+                if (mode.showsRoute(track.edge)) drawTrack(batch, parentAlpha, track);
             }
             batch.setPackedColor(previous);
         }
@@ -354,14 +363,15 @@ final class MapBoard extends Group {
             MoveOption option = track.option();
             boolean chosen = track.chosen();
             boolean hover = track.hovers();
-            Color ink = option == null && !chosen ? neutral : track.ink();
+            boolean bonus = track.edge.bonus();
+            Color ink = bonus ? BONUS : option == null && !chosen ? neutral : track.ink();
             boolean blocked = option != null && !option.enabled();
-            float alpha = option != null || chosen ? 1 : MathUtils.lerp(.26f, .87f, modeBlend);
+            float alpha = bonus || option != null || chosen ? 1 : MathUtils.lerp(.26f, .87f, modeBlend);
             if (hover) alpha = Math.max(alpha, .76f);
             boolean inspected = blocked && track.edge.to() == selected;
             float width = chosen ? 4.4f : inspected ? 3.9f : hover || option != null ? 3.1f : 2.4f;
             for (int i = 0; i < track.segments.length; i += 4) {
-                if (blocked && i / 4 % 4 == 2) continue;
+                if (bonus ? i / 4 % 6 >= 3 : blocked && i / 4 % 4 == 2) continue;
                 batch.setColor(0, .045f, .03f, alpha * parentAlpha * .73f);
                 stroke(batch, track.segments, i, width + 1.8f);
                 batch.setColor(ink.r, ink.g, ink.b, alpha * parentAlpha);

@@ -43,3 +43,10 @@ Para revisar manualmente, ejecuta `./gradlew :lwjgl3:run`. Inicia una partida, s
 | A2. Navegación entre pantallas de prueba | Recorridos ejecutados en ventana. El cierre de partida depende de los futuros estados terminales de S1-06 |
 | A3. Contrato respetado y ausencia de acceso a graphMap | Las pantallas usan `SessionController`. Los costos, bloqueos, saldos y resultados se leen mediante `GameApi`. `domain` se conservó |
 | A4. Ricardo puede verificar la integración | Comandos, recorrido manual, vistas y pruebas del contrato documentados. La revisión humana de Ricardo queda pendiente |
+
+## Oráculo e introducción
+
+El Oráculo se comprobó con el caso de la caja fuerte y un caso generado de cinco preguntas, incluida una resolución fallida con veredictos por pista.
+
+- [Caso activo del Oráculo](capturas/graph-syndicate/oraculo.png), [resultado con una pista incumplida](capturas/graph-syndicate/oraculo-resuelto.png) y [pantalla completa](capturas/graph-syndicate/oraculo-pantalla-completa.png).
+- [Las seis escenas de la introducción](CINEMATICA.md#capturas).

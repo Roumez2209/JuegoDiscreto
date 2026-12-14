@@ -57,7 +57,7 @@ public final class MapScreen extends BaseScreen {
         super(game);
         session = game.session();
         root.padBottom(20);
-        background.frontPalette("153e33", "ae7843");
+        if (!game.hasSession()) background.frontPalette("153e33", "ae7843");
         art = new MapMedallion.Art();
 
         NavigationBar nav = new NavigationBar("Mapa del casino", skin);
@@ -126,7 +126,7 @@ public final class MapScreen extends BaseScreen {
         mathematical.setStyle(mode == MapViewMode.MATHEMATICAL ? modeActive : modeInactive);
         legend.setText(mode == MapViewMode.PLAYER
                 ? "Elige una mesa para consultar el viaje · ✓ Mesa completada"
-                : "Grafo dirigido · Una flecha por sentido · Pesos en fichas · ✓ Mesa completada");
+                : "Grafo dirigido · Pesos en fichas · Discontinuas violetas: transiciones del bonus SLOT");
     }
 
     @Override
@@ -143,6 +143,10 @@ public final class MapScreen extends BaseScreen {
     protected void onShow() {
         if (session == null) {
             goTo(ScreenId.MAIN_MENU);
+            return;
+        }
+        if (session.slotBonusReady()) {
+            goTo(ScreenId.TABLE);
             return;
         }
         if (session.gameStatus() != GameStatus.IN_PROGRESS) {

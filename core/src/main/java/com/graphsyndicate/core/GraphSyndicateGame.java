@@ -13,11 +13,13 @@ import com.graphsyndicate.core.audio.AvSettings.Option;
 import com.graphsyndicate.core.character.CharacterArt;
 import com.graphsyndicate.core.character.CharacterCatalog;
 import com.graphsyndicate.core.character.CharacterDefinition;
+import com.graphsyndicate.core.character.CharacterTheme;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.screens.CharacterSelectionScreen;
 import com.graphsyndicate.core.navigation.ScreenNavigator;
 import com.graphsyndicate.core.screens.BaseScreen;
 import com.graphsyndicate.core.screens.MainMenuScreen;
+import com.graphsyndicate.core.screens.IntroScreen;
 import com.graphsyndicate.core.screens.MapScreen;
 import com.graphsyndicate.core.screens.ResultScreen;
 import com.graphsyndicate.core.screens.TicketScreen;
@@ -27,6 +29,8 @@ import com.graphsyndicate.core.screens.table.BlackjackRenderer;
 import com.graphsyndicate.core.screens.table.RoundRenderers;
 import com.graphsyndicate.core.screens.table.RouletteRoundRenderer;
 import com.graphsyndicate.core.screens.table.TableScreen;
+import com.graphsyndicate.core.screens.table.SlotRenderer;
+import com.graphsyndicate.core.screens.table.OracleRenderer;
 import com.graphsyndicate.core.session.GameApiFactories;
 import com.graphsyndicate.core.session.SessionController;
 import com.graphsyndicate.core.ui.ScreenTransition;
@@ -81,19 +85,15 @@ public class GraphSyndicateGame extends Game {
         this.roundRenderers = new RoundRenderers(new GenericRoundRenderer())
                 .register(TableType.BLACKJACK, new BlackjackRenderer(this::ambientMotion, cue -> audio.play(cue)))
                 .register(TableType.POKER, new PokerRoundRenderer(this::ambientMotion, cue -> audio.play(cue)))
-                .register(TableType.ROULETTE, new RouletteRoundRenderer(this));
+                .register(TableType.ROULETTE, new RouletteRoundRenderer(this))
+                .register(TableType.SLOT, new SlotRenderer(this))
+                .register(TableType.ORACLE, new OracleRenderer(this));
     }
 
     @Override
     public void create() {
         settings = new AvSettings(Gdx.app.getPreferences("graph-syndicate"));
-        Preferences historyStorage = null;
-        try {
-            historyStorage = Gdx.app.getPreferences("graph-syndicate-roulette-history");
-        } catch (RuntimeException failure) {
-            Gdx.app.error("Ruleta", "No se pudo abrir el historial local", failure);
-        }
-        rouletteHistory = new RouletteHistory(historyStorage, message -> Gdx.app.error("Ruleta", message));
+        rouletteHistory = new RouletteHistory(rouletteHistoryStorage(), message -> Gdx.app.error("Ruleta", message));
         audio = new AudioManager();
         applyAudioLevels();
         effects = new AmbientShader();
@@ -102,6 +102,7 @@ public class GraphSyndicateGame extends Game {
         characterArt = new CharacterArt();
         skin.add("button-audio", (CasinoButton.Feedback) audio::play, CasinoButton.Feedback.class);
         navigator = new ScreenNavigator(this)
+                .register(ScreenId.INTRO, () -> new IntroScreen(this))
                 .register(ScreenId.MAIN_MENU, () -> new MainMenuScreen(this))
                 .register(ScreenId.CHARACTER_SELECTION, () -> new CharacterSelectionScreen(this))
                 .register(ScreenId.TICKET, () -> new TicketScreen(this, null))
@@ -109,7 +110,30 @@ public class GraphSyndicateGame extends Game {
                 .register(ScreenId.MAP, () -> new MapScreen(this))
                 .register(ScreenId.TABLE, () -> new TableScreen(this))
                 .register(ScreenId.RESULT, () -> new ResultScreen(this));
-        navigator.goTo(ScreenId.MAIN_MENU);
+        openInitialScreen();
+        navigator.applyPending();
+    }
+
+    protected Preferences rouletteHistoryStorage() {
+        try {
+            return Gdx.app.getPreferences("graph-syndicate-roulette-history");
+        } catch (RuntimeException failure) {
+            Gdx.app.error("Ruleta", "No se pudo abrir el historial local", failure);
+            return null;
+        }
+    }
+
+    protected void openInitialScreen() {
+        navigator.goTo(ScreenId.INTRO);
+    }
+
+    /** Opens a prepared session before the next screen renders. */
+    protected final void openTableSession(SessionController prepared) {
+        session = Objects.requireNonNull(prepared, "session");
+        admission = null;
+        pendingNotice = null;
+        coverRemaining = 0f;
+        navigator.goTo(ScreenId.TABLE);
         navigator.applyPending();
     }
 
@@ -143,8 +167,11 @@ public class GraphSyndicateGame extends Game {
             return;
         }
         AudioManager.Theme theme = switch (navigator.current()) {
+            case INTRO -> getScreen() instanceof IntroScreen story ? story.musicTheme() : AudioManager.Theme.MAIN;
             case MAIN_MENU, CHARACTER_SELECTION, TICKET -> AudioManager.Theme.MAIN;
-            case MAP, RESULT -> AudioManager.Theme.SHOP;
+            case MAP -> AudioManager.Theme.SHOP;
+            case RESULT -> session != null && session.gameStatus() == com.graphsyndicate.domain.GameStatus.WON
+                    ? AudioManager.Theme.CELESTIAL : AudioManager.Theme.SHOP;
             case TABLE, DEALER -> session == null ? AudioManager.Theme.MAIN
                     : switch (session.state().currentVertex()) {
                         case ORACLE -> AudioManager.Theme.BOSS;
@@ -237,6 +264,10 @@ public class GraphSyndicateGame extends Game {
         admission = null;
         pendingNotice = null;
         navigator.goTo(ScreenId.MAIN_MENU);
+    }
+
+    public CharacterTheme characterTheme() {
+        return CharacterTheme.of(session == null ? null : session.character());
     }
 
     public boolean hasSession() {

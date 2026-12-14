@@ -17,6 +17,10 @@ final class MapLayout {
     private static final List<Vertex> VERTICES = List.of(Vertex.values());
 
     record Edge(Vertex from, Vertex to, int weight, MapCurve curve) {
+        boolean bonus() {
+            return from == SLOT || to == SLOT;
+        }
+
         boolean loop() {
             return from == to;
         }
@@ -42,9 +46,8 @@ final class MapLayout {
     static List<Edge> edges(Graph graph) {
         List<Edge> edges = new ArrayList<>();
         for (Vertex from : vertices()) {
-            if (from == SLOT) continue;
             for (Vertex to : vertices()) {
-                if (to != SLOT && graph.existsEdge(from, to)) {
+                if (graph.existsEdge(from, to)) {
                     edges.add(new Edge(from, to, graph.getEdgeWeight(from, to),
                             curve(from, to, graph.existsEdge(to, from))));
                 }
@@ -72,8 +75,17 @@ final class MapLayout {
                     end.cpy().mulAdd(outward, 124).mulAdd(sideways, -sweep), end, .5f, 0);
         }
         Vector2 across = end.cpy().sub(start).nor().rotate90(1);
-        float spread = paired ? (from == ROULETTE || to == ROULETTE ? 18 : 29) : 7;
+        float spread = paired ? laneSpread(from, to) : 7;
+        float badgeAlong = from == SLOT && to == ROULETTE ? .22f : .5f;
+        float badgeAcross = (from == SLOT && to == POKER || from == BLACKJACK && to == SLOT) ? -8 : 0;
         return new MapCurve(start, start.cpy().lerp(end, 1f / 3).mulAdd(across, spread),
-                start.cpy().lerp(end, 2f / 3).mulAdd(across, spread), end, .5f, 0);
+                start.cpy().lerp(end, 2f / 3).mulAdd(across, spread), end, badgeAlong, badgeAcross);
+    }
+
+    private static float laneSpread(Vertex from, Vertex to) {
+        if (from == ROULETTE || to == ROULETTE) {
+            return from == SLOT || to == SLOT ? 13 : 18;
+        }
+        return from == SLOT || to == SLOT ? 31 : 29;
     }
 }

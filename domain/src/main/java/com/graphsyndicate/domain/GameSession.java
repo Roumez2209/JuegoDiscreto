@@ -1,5 +1,6 @@
 package com.graphsyndicate.domain;
 
+import com.graphsyndicate.domain.games.poker.PokerCard;
 import com.graphsyndicate.domain.table.InspectableTable;
 import com.graphsyndicate.domain.table.PlayerAction;
 import com.graphsyndicate.domain.table.RoundOutcome;
@@ -11,19 +12,16 @@ import com.graphsyndicate.domain.table.TurnResult;
 import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.map.Vertex;
 
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Random;
-import java.util.Set;
+import java.util.*;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 
-// The frontend sends requests through GameApi. This class coordinates the map, the player and the table.
-// A normal entry goes from NONE or FINISHED to READY when we pay, then to ACTIVE when the table starts.
-// When the round ends, we pay the result and keep the view in FINISHED. A table failure takes us
-// back to the point before the entry, so we can continue from the same place and balance.
+/**
+ * Coordinates the map, the player balance and the current table through {@link GameApi}.
+ * Entry charges advance the round to READY, starting advances it to ACTIVE, and
+ * settlement records the gross payout and final view in FINISHED. A technical
+ * failure restores the location, balance and view saved before entry.
+ */
 public class GameSession implements GameApi {
 
     private static final System.Logger LOGGER = System.getLogger(GameSession.class.getName());
@@ -39,8 +37,8 @@ public class GameSession implements GameApi {
     private final Predicate<Vertex> slotBonusPolicy;
     private final LongSupplier seedSource; // The session gets the table's seed from here when the round starts.
     private Vertex currentVertex; // The player's current location on the map.
-    private final EnumSet<Vertex> playedTables; //Like an ArrayList of enums duo=plicates are not allowes
-    private Vertex bonusOrigin; //Before going to the bonus we need to keep the vertex where we have to return
+    private final EnumSet<Vertex> playedTables; // Unique vertices at which the player completed a round.
+    private Vertex bonusOrigin; // Vertex restored after the free bonus settles or fails.
     private int winStreak; // How many rounds the player has won in a row.
     private int paidEntry; // The entry fee we already paid. We pass it to the table when the round starts.
     private GameStatus gameStatus = GameStatus.IN_PROGRESS;
@@ -73,20 +71,25 @@ public class GameSession implements GameApi {
 
     /** Internal policy evaluated once after successfully settling a main-table round. */
     GameSession(Graph graph, TableFactory tableFactory, LongSupplier seedSource, Predicate<Vertex> slotBonusPolicy) {
+        this(graph, tableFactory, seedSource, slotBonusPolicy, new Player(), Vertex.START, Set.of());
+    }
+
+    GameSession(Graph graph, TableFactory tableFactory, LongSupplier seedSource, Predicate<Vertex> slotBonusPolicy,
+                Player player, Vertex currentVertex, Set<Vertex> playedTables) {
         this.slotBonusPolicy = Objects.requireNonNull(slotBonusPolicy, "Slot bonus policy cannot be null");
         this.graph = Objects.requireNonNull(graph, "Graph cannot be null");
         this.tableFactory = Objects.requireNonNull(tableFactory, "Table factory cannot be null");
         this.seedSource = Objects.requireNonNull(seedSource, "Seed source cannot be null");
-        this.player = new Player();
-        this.currentVertex = Vertex.START;
+        this.player = Objects.requireNonNull(player, "Player cannot be null");
+        this.currentVertex = Objects.requireNonNull(currentVertex, "Current vertex cannot be null");
         this.playedTables = EnumSet.noneOf(Vertex.class);
+        this.playedTables.addAll(playedTables);
         this.bonusOrigin = null;
         this.winStreak = 0; // A new session starts before the player has won any rounds.
         updateGameOver();
     }
 
-    //GETTERS
-    // Synchronized getters use the same lock as moveTo and playAction so they read the state between operations.
+        // Synchronized getters use the same lock as moveTo and playAction so they read the state between operations.
     // The map uses this vertex to show where the player is after a move or a refund.
     public synchronized Vertex getCurrentVertex() {
         return currentVertex;
@@ -103,7 +106,7 @@ public class GameSession implements GameApi {
     }
 
     public synchronized EnumSet<Vertex> getPlayedTables() {
-        //Returns a Copy because an EnumSet is mutable so in that way we avoid that other class edit it
+        // Keep callers from modifying the session's completion records.
         return EnumSet.copyOf(playedTables);
     }
 
@@ -400,6 +403,7 @@ public class GameSession implements GameApi {
         return result;
     }
 
+    /** Applies a validated gross payout once, then resolves bonus and terminal transitions. */
     private void settleRound(ActionResult result) {
         player.addTokens(result.paidOut());
         playedTables.add(currentVertex);

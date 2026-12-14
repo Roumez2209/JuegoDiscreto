@@ -35,6 +35,8 @@ public class MessageBanner extends Container<Label> {
         pad(4, 12, 4, 12);
         fillX();
         getColor().a = 0f;
+        setVisible(false);
+        invalidateHierarchy();
     }
 
     /** Shows the message; null or blank messages are ignored. */
@@ -46,11 +48,15 @@ public class MessageBanner extends Container<Label> {
         getActor().setColor(tone.color);
         clearActions();
         getColor().a = 1f;
-        addAction(Actions.sequence(Actions.delay(VISIBLE_SECONDS), Actions.fadeOut(0.6f)));
+        setVisible(true);
+        invalidateHierarchy();
+        addAction(Actions.sequence(Actions.delay(VISIBLE_SECONDS), Actions.fadeOut(0.6f), Actions.run(this::clearMessage)));
     }
 
     public void clearMessage() {
         clearActions();
         getColor().a = 0f;
+        setVisible(false);
+        invalidateHierarchy();
     }
 }

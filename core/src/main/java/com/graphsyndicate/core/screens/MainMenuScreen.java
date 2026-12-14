@@ -36,12 +36,13 @@ public final class MainMenuScreen extends BaseScreen {
                 }
             }
         };
-        menu.add(logo).size(570, 316).padBottom(Theme.PAD_S).row();
+        menu.add(logo).size(520, 280).padBottom(Theme.PAD_S).row();
         addButton(menu, "Nueva partida", CasinoButton.Variant.PRIMARY, this::onNewGame);
         if (game.hasSession()) {
             addButton(menu, "Continuar", CasinoButton.Variant.SECONDARY, () -> goTo(ScreenId.MAP));
         }
         addButton(menu, "Configuración", CasinoButton.Variant.SECONDARY, this::showSettings);
+        addButton(menu, "Ver historia", CasinoButton.Variant.SECONDARY, () -> goTo(ScreenId.INTRO));
         addButton(menu, "Salir", CasinoButton.Variant.SECONDARY, game::exitWithMusicFade);
         root.add(menu);
     }

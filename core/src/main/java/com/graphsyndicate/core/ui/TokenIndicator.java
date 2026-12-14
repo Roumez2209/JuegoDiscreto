@@ -1,6 +1,7 @@
 package com.graphsyndicate.core.ui;
 
 import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Vector2;
 import java.util.function.Consumer;
 import java.text.DecimalFormat;
@@ -23,6 +24,7 @@ public class TokenIndicator extends Table {
     private final DecimalFormat format = new DecimalFormat("#,##0",
             DecimalFormatSymbols.getInstance(Locale.forLanguageTag("es-CO")));
     private final Label value;
+    private Color accent = Theme.GOLD;
     private final Image chip;
     private final CasinoButton.Feedback feedback;
     private int target;
@@ -42,6 +44,11 @@ public class TokenIndicator extends Table {
         add(UiText.muted("fichas", skin)).center();
     }
 
+    void accent(Color color) {
+        accent = color;
+        value.setColor(accent);
+    }
+
     public Consumer<Vector2> chipAnchor() {
         return ChipFlight.anchor(chip, .5f, .5f);
     }
@@ -57,7 +64,7 @@ public class TokenIndicator extends Table {
             elapsed = 0f;
             value.clearActions();
             value.setColor(tokens > displayed ? Theme.SUCCESS : Theme.RED_HOVER);
-            value.addAction(Actions.color(Theme.GOLD, 0.7f));
+            value.addAction(Actions.color(accent, 0.7f));
         }
     }
 
@@ -66,7 +73,7 @@ public class TokenIndicator extends Table {
         target = tokens;
         elapsed = DURATION;
         value.clearActions();
-        value.setColor(Theme.GOLD);
+        value.setColor(accent);
         display(tokens);
     }
 

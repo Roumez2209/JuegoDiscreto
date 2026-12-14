@@ -10,6 +10,9 @@ import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.character.CatReaction;
 import com.graphsyndicate.core.character.CharacterEmotion;
+import com.graphsyndicate.core.character.TableMood;
+import com.graphsyndicate.core.character.TatoReaction;
+import com.graphsyndicate.core.ui.TableDialogue;
 import com.graphsyndicate.core.ui.ResultReactionOverlay;
 import com.graphsyndicate.core.ui.ReplayControl;
 import com.graphsyndicate.core.ui.TableCharacterPose;
@@ -30,6 +33,7 @@ import com.graphsyndicate.core.ui.Panel;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.core.ui.theme.Theme;
 import com.graphsyndicate.domain.RoundPhase;
+import com.graphsyndicate.domain.GameStatus;
 import com.graphsyndicate.domain.MoveStatus;
 import com.graphsyndicate.domain.map.Vertex;
 import com.graphsyndicate.domain.table.ActionOption;
@@ -52,13 +56,16 @@ public final class TableScreen extends BaseScreen {
     private final Hud hud;
     private final MessageBanner banner;
     private final Label roundMessage;
+    private final TableDialogue dialogue;
     private final TableCharacterPose tablePose;
     private ResultReactionOverlay overlay;
     private final Cell<?> medallionCell;
     private final Cell<?> reactionCell;
+    private final boolean compactTable;
     private boolean revealing;
     private BlackjackRenderer.Board blackjack;
     private PokerRoundRenderer.Board poker;
+    private SlotRenderer.Reels slot;
     private final MapTravel replay = new MapTravel();
     private ReplayControl tableReplay;
     private ReplayControl overlayReplay;
@@ -70,31 +77,36 @@ public final class TableScreen extends BaseScreen {
         super(game);
         session = game.session();
         boolean rouletteTable = session != null && session.state().currentVertex() == Vertex.ROULETTE;
+        boolean oracleTable = session != null && session.state().currentVertex() == Vertex.ORACLE;
+        boolean slotTable = session != null && session.state().currentVertex() == Vertex.SLOT;
+        compactTable = oracleTable || slotTable;
+        if (compactTable) root.pad(14, 22, 14, 22);
         if (rouletteTable) {
             root.padTop(13).padBottom(12);
-            background.frontPalette("153e33", "ae7843");
+            if (!game.hasSession()) background.frontPalette("153e33", "ae7843");
         }
 
         nav = new NavigationBar("Mesa", skin);
         nav.addButton("Mapa", CasinoButton.Variant.SECONDARY, () -> {
             if (!revealing && !replay.locked()) goTo(ScreenId.MAP);
         });
-        nav.addButton("Abandonar partida", CasinoButton.Variant.DANGER, () -> {
+        nav.addButton(compactTable ? "Abandonar" : "Abandonar partida", CasinoButton.Variant.DANGER, () -> {
             if (!revealing && !replay.locked()) confirmAbandon();
         });
-        hud = new Hud(game, rouletteTable);
+        hud = new Hud(game, rouletteTable, compactTable);
         history = rouletteTable ? new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()) : null;
         var presentation = session == null ? null : session.presentation();
         trackCharacterActivity(presentation);
         tablePose = presentation != null && !rouletteTable ? new TableCharacterPose(game, presentation) : null;
         banner = new MessageBanner(skin);
+        dialogue = new TableDialogue(game, skin);
 
         boolean characterStage = presentation != null && game.characterArt().available();
         Panel panel = new FeltPanel(skin, !characterStage);
         if (rouletteTable) panel.pad(9, 16, 9, 16);
         panel.top();
         roundMessage = UiText.wrap(UiText.body("", skin));
-        if (!rouletteTable) panel.add(roundMessage).growX().left().pad(2, 49, 0, 49).row();
+        if (!rouletteTable && !slotTable) panel.add(roundMessage).growX().left().pad(2, 12, 0, 12).row();
         Table content = new Table();
         content.add(roundBody).grow();
         if (rouletteTable) {
@@ -112,7 +124,7 @@ public final class TableScreen extends BaseScreen {
         } else if (presentation != null) {
             Table side = new Panel(skin, Panel.Look.DARK);
             side.pad(6);
-            reactionCell = characterStage ? side.add(tablePose).size(174, 205) : null;
+            reactionCell = characterStage ? side.add(tablePose).size(174, oracleTable ? 105 : 205) : null;
             if (reactionCell != null) {
                 side.row();
             }
@@ -122,12 +134,25 @@ public final class TableScreen extends BaseScreen {
             medallionCell = null;
             reactionCell = null;
         }
-        if (!rouletteTable) panel.add(content).grow().padTop(Theme.PAD_M);
+        if (!rouletteTable) panel.add(content).grow().padTop(slotTable ? 0 : Theme.PAD_M);
 
-        root.add(nav).growX().row();
-        root.add(hud).growX().padTop(Theme.PAD_S).row();
-        if (!rouletteTable) root.add(banner).growX().minHeight(40).padTop(Theme.PAD_S).row();
-        root.add(panel).grow().padTop(Theme.PAD_S);
+        if (compactTable) {
+            Table header = new Table();
+            header.add(nav).growX();
+            header.add(hud).padLeft(8);
+            root.add(header).growX().row();
+            root.add(banner).growX().height(new com.badlogic.gdx.scenes.scene2d.ui.Value() {
+                        @Override public float get(com.badlogic.gdx.scenes.scene2d.Actor actor) {
+                            return banner.isVisible() ? banner.getPrefHeight() : 0;
+                        }
+                    }).row();
+        } else {
+            root.add(nav).growX().row();
+            root.add(hud).growX().padTop(Theme.PAD_S).row();
+            if (!rouletteTable) root.add(banner).growX().minHeight(40).padTop(Theme.PAD_S).row();
+        }
+        root.add(panel).grow().padTop(Theme.PAD_S).row();
+        if (presentation != null) root.add(dialogue).growX().height(34).padTop(4);
     }
 
     @Override
@@ -135,7 +160,7 @@ public final class TableScreen extends BaseScreen {
         if (medallionCell != null && tablePose != null) {
             medallionCell.height(tall ? Theme.MEDALLION_TALL_HEIGHT : Theme.MEDALLION_HEIGHT);
             if (reactionCell != null) {
-                reactionCell.height(tall ? 242 : 205);
+                reactionCell.height(session.state().currentVertex() == Vertex.ORACLE ? 105 : tall ? 242 : 205);
             }
             medallionCell.getTable().invalidateHierarchy();
         }
@@ -159,8 +184,12 @@ public final class TableScreen extends BaseScreen {
         if (revealing || game.navigator().hasPending()) {
             return;
         }
-        if (roulette != null || poker != null) revealing = true;
+        if (roulette != null || poker != null || slot != null) revealing = true;
         UiStep step = session.act(option);
+        presentAction(option, step);
+    }
+
+    private void presentAction(ActionOption option, UiStep step) {
         if (step.kind() != UiStep.Kind.ROUND_FINISHED) {
             revealing = false;
             if (blackjack != null && step.kind() == UiStep.Kind.STAY) blackjack.enable(true);
@@ -170,6 +199,19 @@ public final class TableScreen extends BaseScreen {
             return;
         }
 
+        if (step.round().table() == TableType.ORACLE && game.ambientMotion()) {
+            revealing = true;
+            banner.show("Oráculo · Cada decisión tiene una consecuencia.", MessageBanner.Tone.INFO);
+            game.audio().play(Cue.DIALOGUE);
+            roundBody.addAction(Actions.sequence(Actions.delay(.85f), Actions.run(() -> showResolvedAction(step))));
+            return;
+        }
+        if (slot != null) {
+            reactAtSlot(CharacterEmotion.FOCUSED, CatReaction.WATCH, TatoReaction.ALERT);
+            slot.reveal(step.round(), () -> reactAtSlot(CharacterEmotion.NERVOUS, CatReaction.WATCH, TatoReaction.WATCH),
+                    () -> showResolvedAction(step));
+            return;
+        }
         if (roulette != null) {
             var winner = RouletteRoundRenderer.winningNumber(step.round());
             if (winner.isPresent()) {
@@ -198,7 +240,40 @@ public final class TableScreen extends BaseScreen {
 
     private void showResolvedAction(UiStep step) {
         revealing = false;
+        if (slot != null && step.round().table() == TableType.SLOT) {
+            var celebration = slot.showResult(step.round(), step.paidOut());
+            presentMood(step.round());
+            if (celebration.jackpot) {
+                reactAtSlot(CharacterEmotion.CELEBRATING, CatReaction.DANCE, TatoReaction.JACKPOT);
+            } else if (celebration.won) {
+                reactAtSlot(CharacterEmotion.SURPRISED, CatReaction.TOUCH_CHIP, TatoReaction.CHIPS);
+            } else {
+                reactAtSlot(CharacterEmotion.SAD, CatReaction.COMFORT, TatoReaction.COMFORT);
+            }
+            hud.update(session.state(), session.roundPhase());
+            hud.updateStatus(session.gameStatus());
+            scheduleDeparture(game.ambientMotion() ? celebration.jackpot ? 5f : 4f : 2f,
+                    session.gameStatus() == GameStatus.IN_PROGRESS ? ScreenId.MAP : ScreenId.RESULT);
+            return;
+        }
         apply(step);
+        if (poker == null && session.slotBonusReady()) {
+            revealing = true;
+            banner.show("Bonus SLOT · entrada gratuita", MessageBanner.Tone.SUCCESS);
+            float revealTime = blackjack != null ? blackjack.revealTime : 0;
+            scheduleDeparture(revealTime + (game.ambientMotion() ? 1.8f : .55f), ScreenId.TABLE);
+            return;
+        }
+        if (poker == null && session.gameStatus() != GameStatus.IN_PROGRESS) {
+            revealing = true;
+            if (step.round().table() == TableType.ORACLE) {
+                reactToResult(step.round().outcome() == RoundOutcome.WON);
+                return;
+            }
+            float revealTime = blackjack != null ? blackjack.revealTime : 0;
+            scheduleDeparture(revealTime + (game.ambientMotion() ? 2.2f : 1f), ScreenId.RESULT);
+            return;
+        }
         if (blackjack != null) {
             if (step.round().outcome() == RoundOutcome.WON || step.round().outcome() == RoundOutcome.LOST) {
                 blackjack.addAction(Actions.sequence(Actions.delay(blackjack.revealTime + (game.ambientMotion() ? .85f : 0f)),
@@ -207,6 +282,10 @@ public final class TableScreen extends BaseScreen {
                                 showResultOverlay(step.round(), step.paidOut(), step.round().outcome() == RoundOutcome.WON);
                         })));
             }
+            return;
+        }
+        if (step.round().table() == TableType.ORACLE) {
+            reactToResult(step.round().outcome() == RoundOutcome.WON);
             return;
         }
         RoundOutcome outcome = step.round().outcome();
@@ -227,6 +306,17 @@ public final class TableScreen extends BaseScreen {
             game.audio().play(Cue.REFUND);
             showPayout(step.paidOut(), false);
         }
+    }
+
+    private void scheduleDeparture(float delay, ScreenId destination) {
+        roundBody.addAction(Actions.sequence(Actions.delay(delay), Actions.run(() -> {
+            if (!game.navigator().hasPending()) goTo(destination);
+        })));
+    }
+
+    private void reactAtSlot(CharacterEmotion emotion, CatReaction cat, TatoReaction dog) {
+        var character = session.character();
+        if (character != null) hud.medallion().react(emotion, character.hasCat() ? cat : dog);
     }
 
     private void reactToResult(boolean won) {
@@ -303,7 +393,7 @@ public final class TableScreen extends BaseScreen {
     }
 
     private String payoutText(RoundOutcome outcome, int paidOut) {
-        if (poker != null || blackjack != null) return "Premio bruto: " + paidOut + " fichas";
+        if (slot != null || poker != null || blackjack != null) return "Premio bruto: " + paidOut + " fichas";
         if (outcome == RoundOutcome.WON) {
             long gain = (long) paidOut - session.acceptedEntryCost();
             return gain > 0 ? "Ganancia neta: +" + gain + " fichas" : "Premio: " + paidOut + " fichas";
@@ -318,12 +408,12 @@ public final class TableScreen extends BaseScreen {
         switch (step.kind()) {
             case SHOW_ROUND -> {
                 showRound(step.round(), step.paidOut());
-                if (blackjack != null) banner.clearMessage();
+                if (blackjack != null || compactTable) banner.clearMessage();
                 else banner.show(step.message(), MessageBanner.Tone.INFO);
             }
             case ROUND_FINISHED -> {
                 showRound(step.round(), step.paidOut());
-                if (blackjack != null) banner.clearMessage();
+                if (blackjack != null || compactTable) banner.clearMessage();
                 else banner.show(poker == null ? step.message() : null, MessageBanner.Tone.INFO);
             }
             case STAY -> {
@@ -349,18 +439,6 @@ public final class TableScreen extends BaseScreen {
         if (tablePose != null) {
             tablePose.watch(view.table());
         }
-        if (view.finished()) {
-            hud.medallion().rest(CharacterEmotion.NEUTRAL);
-        } else {
-            boolean humo = session.character() != null && session.character().hasCat();
-            hud.medallion().rest(switch (view.table()) {
-                case ROULETTE -> humo ? CharacterEmotion.THOUGHTFUL : CharacterEmotion.FOCUSED;
-                case POKER -> humo ? CharacterEmotion.THOUGHTFUL : CharacterEmotion.CONFIDENT;
-                case BLACKJACK -> CharacterEmotion.FOCUSED;
-                case ORACLE -> CharacterEmotion.THOUGHTFUL;
-                case SLOT -> CharacterEmotion.SURPRISED;
-            });
-        }
         nav.setIcon(new TableIcon(view.table(), skin));
         RoundRenderer renderer = game.roundRenderers().forTable(view.table());
         if (roulette == null || !view.finished() || RouletteRoundRenderer.winningNumber(view).isEmpty()) {
@@ -369,10 +447,17 @@ public final class TableScreen extends BaseScreen {
                     ? new BlackjackRenderer.Board(view, blackjack.view, skin, this::onAction, game.ambientMotion(), game.audio()::play)
                     : renderer.render(view, skin, this::onAction);
             blackjack = board instanceof BlackjackRenderer.Board hand ? hand : null;
+            slot = board instanceof SlotRenderer.Reels reels ? reels : null;
             poker = board instanceof PokerRoundRenderer.Board cards ? cards : null;
             roulette = board instanceof RouletteRoundRenderer.Presentation specialized ? specialized : null;
             roundBody.add(board).grow();
             if ((poker == null && blackjack == null) || !view.finished()) roundBody.row();
+        }
+        if (blackjack == null || blackjack.revealTime == 0) {
+            presentMood(view);
+        } else if (!view.finished()) {
+            blackjack.addAction(Actions.sequence(Actions.delay(blackjack.revealTime),
+                    Actions.run(() -> presentMood(view))));
         }
         if (roulette != null) {
             roundMessage.setText(view.finished() ? "Resultado confirmado" : "Elige una apuesta y confirma el giro");
@@ -397,12 +482,43 @@ public final class TableScreen extends BaseScreen {
                     roundMessage.setText(view.message());
                     if (view.outcome() == RoundOutcome.DRAW) game.audio().play(Cue.REFUND);
                     else reactToResult(view.outcome() == RoundOutcome.WON);
+                    presentMood(view);
                 })));
-            } else if (view.finished()) roundBody.add(resultPanel(view, paidOut)).padTop(Theme.PAD_M);
+            } else if (view.finished()) {
+                Table result = resultPanel(view, paidOut);
+                roundBody.add(result).padTop(Theme.PAD_S);
+            }
         }
     }
 
+    private void presentMood(RoundView view) {
+        var character = session.character();
+        if (character == null) return;
+        boolean analytical = character.hasCat();
+        var mood = TableMood.atTable(view, session.state().tokens(), session.acceptedEntryCost(),
+                session.state().winStreak());
+        hud.medallion().rest(mood.emotion(analytical));
+        dialogue.show(view.table(), mood, character.name(), analytical);
+    }
+
     private Table resultPanel(RoundView view, int paidOut) {
+        if (view.table() == TableType.ORACLE) {
+            Table footer = new Table();
+            var outcome = UiText.accent(com.graphsyndicate.core.ui.DisplayText.outcome(view.outcome()), skin);
+            outcome.setColor(switch (view.outcome()) {
+                case WON -> Theme.SUCCESS;
+                case LOST -> Theme.RED_HOVER;
+                default -> Theme.CREAM;
+            });
+            Table settlement = new Table();
+            settlement.add(outcome).padRight(10);
+            footer.add(settlement).padBottom(4).row();
+            footer.add(new CasinoButton(session.gameStatus() == GameStatus.IN_PROGRESS ? "Volver al mapa" : "Ver desenlace",
+                    CasinoButton.Variant.SECONDARY, skin, () -> goTo(
+                            session.gameStatus() == GameStatus.IN_PROGRESS ? ScreenId.MAP : ScreenId.RESULT)))
+                    .height(44);
+            return footer;
+        }
         ResultBanner result = new ResultBanner(view.outcome(), skin);
         if (game.ambientMotion()) {
             result.reveal();
@@ -440,7 +556,9 @@ public final class TableScreen extends BaseScreen {
             })).minWidth(142).height(48).padRight(4);
         }
         CasinoButton map = poker == null
-                ? new CasinoButton("Volver al mapa", CasinoButton.Variant.PRIMARY, skin, () -> goTo(ScreenId.MAP))
+                ? new CasinoButton(session.gameStatus() == GameStatus.IN_PROGRESS ? "Volver al mapa" : "Ver desenlace",
+                        CasinoButton.Variant.PRIMARY, skin, () -> goTo(
+                                session.gameStatus() == GameStatus.IN_PROGRESS ? ScreenId.MAP : ScreenId.RESULT))
                 : new PokerControl("Volver al mapa", CasinoButton.Variant.SECONDARY, skin, () -> goTo(ScreenId.MAP));
         choices.add(map).minWidth(poker == null ? Theme.BUTTON_MIN_WIDTH : 142).height(poker == null ? Theme.BUTTON_HEIGHT : 48);
         if (poker != null) result.add(choices);
