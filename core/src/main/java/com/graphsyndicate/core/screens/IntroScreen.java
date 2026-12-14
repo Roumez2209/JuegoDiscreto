@@ -148,7 +148,7 @@ public final class IntroScreen extends BaseScreen {
             }
             if (scene == 1) {
                 float width = 185 + 180 * MathUtils.clamp((t - .5f) / 3, 0, 1);
-                float y = h * .55f + MathUtils.sin(t * 3) * 11;
+                float y = h * .64f + MathUtils.sin(t * 3) * 11;
                 box(batch, "bb894f", center - width / 2, y, width, 114);
                 box(batch, "171323", center - width / 2 + 4, y + 4, width - 8, 106);
                 drawSign(batch, center, y + 48);
