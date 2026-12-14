@@ -1,6 +1,5 @@
-package com.graphsyndicate.domain;
+package com.graphsyndicate.domain.games.slot;
 
-import com.graphsyndicate.domain.games.slot.SlotRules;
 import com.graphsyndicate.domain.table.ActionOption;
 import com.graphsyndicate.domain.table.InspectableTable;
 import com.graphsyndicate.domain.table.PlayerAction;
@@ -16,7 +15,7 @@ import java.util.Random;
 import java.util.stream.IntStream;
 
 /** Free bonus spin. Three matching symbols pay 60 tokens and a pair pays 15. */
-final class SlotTable implements InspectableTable {
+public final class SlotTable implements InspectableTable {
     private static final List<ActionOption> ACTIONS = List.of(new ActionOption(Action.SPIN, "Girar"));
 
     private enum Action implements PlayerAction { SPIN }

@@ -1,12 +1,12 @@
 package com.graphsyndicate.domain;
 
-import com.graphsyndicate.domain.demo.DemoTableFactory;
 import com.graphsyndicate.domain.games.blackjack.BlackjackTable;
 import com.graphsyndicate.domain.games.oracle.OracleAction;
 import com.graphsyndicate.domain.games.oracle.OraclePuzzle;
 import com.graphsyndicate.domain.games.oracle.OracleTable;
 import com.graphsyndicate.domain.games.poker.PokerTable;
 import com.graphsyndicate.domain.games.roulette.RouletteTable;
+import com.graphsyndicate.domain.games.slot.SlotTable;
 import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.map.Vertex;
 import com.graphsyndicate.domain.table.CasinoTableFactory;
@@ -23,17 +23,18 @@ class OracleSessionTest {
     private static final int ORACLE_ENTRY = 40;
 
     @Test
-    void factoryRegistersRealTablesAndPreservesSlot() {
+    void factoryRegistersRealTablesAndRequiresFreeSlotEntry() {
         var factory = new CasinoTableFactory();
         assertInstanceOf(OracleTable.class, factory.create(TableType.ORACLE));
         assertInstanceOf(RouletteTable.class, factory.create(TableType.ROULETTE));
         assertInstanceOf(PokerTable.class, factory.create(TableType.POKER));
         assertInstanceOf(BlackjackTable.class, factory.create(TableType.BLACKJACK));
-        var slot = factory.create(TableType.SLOT);
-        var demo = new DemoTableFactory().create(TableType.SLOT);
-        slot.start(15, SEED);
-        demo.start(15, SEED);
-        assertEquals(demo.view(), slot.view());
+        var slot = assertInstanceOf(SlotTable.class, factory.create(TableType.SLOT));
+        assertThrows(IllegalArgumentException.class, () -> slot.start(15, SEED));
+        slot.start(0, SEED);
+        assertEquals(RoundOutcome.PENDING, slot.view().outcome());
+        assertEquals(3, slot.view().items().size());
+        assertEquals(1, slot.view().actions().size());
     }
 
     @Test

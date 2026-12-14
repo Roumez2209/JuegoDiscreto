@@ -37,7 +37,7 @@ public final class DevelopmentSession {
         Random followingSeeds = new Random(seed);
         var initialSeeds = (bonus ? LongStream.of(0L, seed) : LongStream.of(seed)).iterator();
         var session = new GameSession(graph,
-                type -> type == TableType.SLOT ? new SlotTable() : casino.create(type),
+                casino,
                 () -> initialSeeds.hasNext() ? initialSeeds.nextLong() : followingSeeds.nextLong(),
                 vertex -> triggerBonus.getAndSet(false),
                 new Player(1000), origin, completed);
