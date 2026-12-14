@@ -28,6 +28,7 @@ import com.graphsyndicate.core.screens.table.RoundRenderers;
 import com.graphsyndicate.core.screens.table.RouletteRoundRenderer;
 import com.graphsyndicate.core.screens.table.TableScreen;
 import com.graphsyndicate.core.screens.table.SlotRenderer;
+import com.graphsyndicate.core.screens.table.OracleRenderer;
 import com.graphsyndicate.core.session.GameApiFactories;
 import com.graphsyndicate.core.session.SessionController;
 import com.graphsyndicate.core.ui.ScreenTransition;
@@ -83,7 +84,8 @@ public class GraphSyndicateGame extends Game {
                 .register(TableType.BLACKJACK, new BlackjackRenderer(this::ambientMotion, cue -> audio.play(cue)))
                 .register(TableType.POKER, new PokerRoundRenderer(this::ambientMotion, cue -> audio.play(cue)))
                 .register(TableType.ROULETTE, new RouletteRoundRenderer(this))
-                .register(TableType.SLOT, new SlotRenderer(this));
+                .register(TableType.SLOT, new SlotRenderer(this))
+                .register(TableType.ORACLE, new OracleRenderer(this));
     }
 
     @Override
