@@ -19,6 +19,7 @@ import com.graphsyndicate.core.screens.CharacterSelectionScreen;
 import com.graphsyndicate.core.navigation.ScreenNavigator;
 import com.graphsyndicate.core.screens.BaseScreen;
 import com.graphsyndicate.core.screens.MainMenuScreen;
+import com.graphsyndicate.core.screens.IntroScreen;
 import com.graphsyndicate.core.screens.MapScreen;
 import com.graphsyndicate.core.screens.ResultScreen;
 import com.graphsyndicate.core.screens.TicketScreen;
@@ -107,6 +108,7 @@ public class GraphSyndicateGame extends Game {
         characterArt = new CharacterArt();
         skin.add("button-audio", (CasinoButton.Feedback) audio::play, CasinoButton.Feedback.class);
         navigator = new ScreenNavigator(this)
+                .register(ScreenId.INTRO, () -> new IntroScreen(this))
                 .register(ScreenId.MAIN_MENU, () -> new MainMenuScreen(this))
                 .register(ScreenId.CHARACTER_SELECTION, () -> new CharacterSelectionScreen(this))
                 .register(ScreenId.TICKET, () -> new TicketScreen(this, null))
@@ -114,7 +116,7 @@ public class GraphSyndicateGame extends Game {
                 .register(ScreenId.MAP, () -> new MapScreen(this))
                 .register(ScreenId.TABLE, () -> new TableScreen(this))
                 .register(ScreenId.RESULT, () -> new ResultScreen(this));
-        navigator.goTo(ScreenId.MAIN_MENU);
+        navigator.goTo(ScreenId.INTRO);
         navigator.applyPending();
     }
 
@@ -148,7 +150,7 @@ public class GraphSyndicateGame extends Game {
             return;
         }
         AudioManager.Theme theme = switch (navigator.current()) {
-            case MAIN_MENU, CHARACTER_SELECTION, TICKET -> AudioManager.Theme.MAIN;
+            case INTRO, MAIN_MENU, CHARACTER_SELECTION, TICKET -> AudioManager.Theme.MAIN;
             case MAP -> AudioManager.Theme.SHOP;
             case RESULT -> session != null && session.gameStatus() == com.graphsyndicate.domain.GameStatus.WON
                     ? AudioManager.Theme.CELESTIAL : AudioManager.Theme.SHOP;
