@@ -4,11 +4,13 @@
 ./gradlew lwjgl3:run -PdebugTable=SLOT -Pseed=6
 ```
 
-El acceso de desarrollo activa el bonus al liquidar una ronda real de Ruleta. El juego normal comparte la mesa de dominio y mantiene desactivada su política de activación automática hasta acordar la regla. La entrada a SLOT es gratuita y solo admite un giro. Al terminar, la sesión vuelve a Ruleta y la pantalla presenta el resultado antes de regresar al mapa. El mapa conserva las rutas originales.
+El acceso de desarrollo activa el bonus al liquidar una ronda real de Ruleta. En una partida normal hay un 20 % de probabilidad de activar el bonus después de liquidar cada ronda de Ruleta, Póker o Blackjack, incluso si la ronda se pierde. Después de cada bonus se completa una ronda principal sin posibilidad de SLOT antes de volver a sortearlo. La entrada a SLOT es gratuita y solo admite un giro. Al terminar, la sesión vuelve a la mesa de origen y la pantalla presenta el resultado antes de regresar al mapa. El mapa conserva las rutas originales.
 
 Cada rodillo elige uno de cinco símbolos con la misma probabilidad. Las 125 ternas ordenadas tienen 5 triples, 60 pares exactos y 60 combinaciones sin coincidencias.
 
-Los rodillos se detienen a los 1,8, 2,4 y 3 segundos. Sus tiras son decorativas. La posición final y el premio salen del resultado de la sesión. La opción de movimiento reducido muestra directamente la combinación final. Los premios siguen siendo 15 fichas por un par y 60 por tres símbolos iguales. El botón **Premios** muestra ambas combinaciones con los sprites.
+Los rodillos se detienen uno por uno a los 2,40, 3,55 y 5,25 segundos. Cada parada enciende el borde del gabinete y marca el rodillo fijo. En el último tramo, las luces aceleran y el gabinete avisa si los dos primeros símbolos coinciden. Sus tiras son decorativas. La posición final y el premio salen del resultado de la sesión. La opción de movimiento reducido muestra directamente la combinación final. Los premios siguen siendo 15 fichas por un par y 60 por tres símbolos iguales. El botón **Premios** muestra ambas combinaciones con los sprites.
+
+El giro tiene un motor con tres pulsos, golpes individuales y un redoble para el último rodillo. El jackpot reproduce una fanfarria y mantiene el resultado visible ocho segundos. Un cartel grande ocupa el centro de la pantalla, con luces multicolor, destellos y confeti en varias oleadas. El movimiento reducido muestra el premio de inmediato y conserva la fanfarria con luces fijas.
 
 ## Capturas del juego
 

@@ -35,6 +35,10 @@ public final class GameApiFactories {
         return new CasinoTableFactory();
     }
 
+    public static Supplier<GameApi> casino(Graph graph) {
+        return () -> GameSession.withSlotBonus(graph, casinoTables());
+    }
+
     public static Supplier<GameApi> withTables(Graph graph, TableFactory tables) {
         Objects.requireNonNull(graph, "graph");
         Objects.requireNonNull(tables, "tables");

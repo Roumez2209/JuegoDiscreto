@@ -75,13 +75,21 @@ public class GraphSyndicateGame extends Game {
 
     /** Uses the casino table factory for the desktop game. */
     public GraphSyndicateGame() {
-        this(new Graph(), GameApiFactories.casinoTables());
+        this(new Graph());
+    }
+
+    private GraphSyndicateGame(Graph graph) {
+        this(graph, GameApiFactories.casino(graph));
     }
 
     /** Custom tables use the same graph instance that the map draws. */
     public GraphSyndicateGame(Graph graph, TableFactory tables) {
+        this(graph, GameApiFactories.withTables(graph, tables));
+    }
+
+    private GraphSyndicateGame(Graph graph, Supplier<GameApi> sessionFactory) {
         this.graph = Objects.requireNonNull(graph, "graph");
-        this.sessionFactory = GameApiFactories.withTables(this.graph, tables);
+        this.sessionFactory = sessionFactory;
         this.roundRenderers = new RoundRenderers(new GenericRoundRenderer())
                 .register(TableType.BLACKJACK, new BlackjackRenderer(this::ambientMotion, cue -> audio.play(cue)))
                 .register(TableType.POKER, new PokerRoundRenderer(this::ambientMotion, cue -> audio.play(cue)))
@@ -124,7 +132,7 @@ public class GraphSyndicateGame extends Game {
     }
 
     protected void openInitialScreen() {
-        navigator.goTo(ScreenId.INTRO);
+        navigator.goTo(settings.get(Option.SKIP) ? ScreenId.MAIN_MENU : ScreenId.INTRO);
     }
 
     /** Opens a prepared session before the next screen renders. */

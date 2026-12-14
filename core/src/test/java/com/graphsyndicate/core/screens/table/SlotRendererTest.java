@@ -48,9 +48,11 @@ class SlotRendererTest {
 
     @Test
     void allReelsStopAtExactlyThePublishedSymbolsAfterTheirBounce() {
-        assertEquals(1.8f, SlotMotion.stopTime(0));
-        assertEquals(2.4f, SlotMotion.stopTime(1));
-        assertEquals(3f, SlotMotion.stopTime(2));
+        assertEquals(2.4f, SlotMotion.stopTime(0));
+        assertEquals(3.55f, SlotMotion.stopTime(1));
+        assertEquals(5.25f, SlotMotion.stopTime(2));
+        assertTrue(SlotMotion.stopTime(2) - SlotMotion.stopTime(1)
+                > SlotMotion.stopTime(1) - SlotMotion.stopTime(0));
         int count = SlotRules.SYMBOLS.size();
         for (int reel = 0; reel < SlotMotion.REELS; reel++) {
             for (int published = 0; published < count; published++) {

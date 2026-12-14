@@ -32,6 +32,7 @@ public final class OracleCapture extends GraphSyndicateGame {
 
     @Override protected void openInitialScreen() {
         settings().set(Option.REDUCED, reduced);
+        settings().set(Option.SKIP, false);
         openTableSession(DevelopmentSession.prepare(graph(), GameApiFactories.casinoTables(), TableType.ORACLE,
                 0, CharacterCatalog.ALL.get(reduced ? 1 : 0)));
     }
@@ -44,6 +45,7 @@ public final class OracleCapture extends GraphSyndicateGame {
         check(Gdx.graphics.getBackBufferWidth() == width && Gdx.graphics.getBackBufferHeight() == height,
                 "Requested framebuffer dimensions");
         int paid = session().state().tokens();
+        boolean victory = width >= 1366;
         snap("guia");
         click("Continuar");
         click("A: apagada");
@@ -72,25 +74,46 @@ public final class OracleCapture extends GraphSyndicateGame {
         for (String key : new String[]{"A", "B", "C", "D"}) click(key + ":Verdadero");
         click("Presentar teoría");
         check(remaining() == (reduced ? 2 : 3), "Reduced motion dispatches immediately, animated motion waits");
-        if (!reduced) clickWhenDisabled("Presentar teoría");
-        tick();
+        if (!reduced) {
+            clickWhenDisabled("Presentar teoría");
+            clock(12);
+            snap("evaluacion");
+            if (width == 1280) {
+                click("Omitir animación");
+                check(remaining() == 2, "Skipping dispatches exactly one theory");
+            }
+        }
+        // En 1280 se deja correr el segundo plazo mientras el primero aún estaba pendiente.
+        if (width != 1280) tick();
         check(remaining() == 2, "Exactly one attempt was used");
         check(!button("Presentar teoría").isDisabled(), "The theory remains on the board");
         snap("primer-error");
         click("Presentar teoría");
+        if (width == 1280) {
+            clock(42);
+            check(remaining() == 2, "A skipped timer must not dispatch a later theory");
+        }
         tick();
         check(remaining() == 1 && !item("contradiction").isEmpty(), "Second error has a real evidence reference");
         snap("contradiccion");
-        if (reduced) click("D:Falso");
+        if (victory) click("D:Falso");
         click("Presentar teoría");
-        tick();
-        check(session().roundView().outcome() == (reduced ? RoundOutcome.WON : RoundOutcome.LOST), "Round settled");
-        check(session().gameStatus() == (reduced ? GameStatus.WON : GameStatus.IN_PROGRESS), "Game status");
+        if (width == 1366 || width == 1024) {
+            for (int i = 0; i < 15; i++) {
+                clock(8);
+                snap("secuencia-" + String.format("%02d", i));
+            }
+        } else {
+            tick();
+        }
+        check(session().roundView().outcome() == (victory ? RoundOutcome.WON : RoundOutcome.LOST), "Round settled");
+        check(session().gameStatus() == (victory ? GameStatus.WON : GameStatus.IN_PROGRESS), "Game status");
         check(session().state().tokens() == paid, "Attempts share the original entry");
+        tick();
         snap("desenlace");
-        if (reduced) {
+        if (victory) {
             click("Ver desenlace");
-            super.render();
+            navigator().applyPending();
             tick();
             check(navigator().current() == com.graphsyndicate.core.navigation.ScreenId.RESULT, "Victory ends at the finale");
             snap("victoria-global");
@@ -100,15 +123,28 @@ public final class OracleCapture extends GraphSyndicateGame {
             tick();
             check(navigator().current() == com.graphsyndicate.core.navigation.ScreenId.MAP, "Loss returns to map");
             snap("mapa");
+            var replay = session().availableMoves().stream()
+                    .filter(move -> move.destination() == com.graphsyndicate.domain.map.Vertex.ORACLE)
+                    .findFirst().orElseThrow();
+            check(session().move(replay).kind() == com.graphsyndicate.core.session.UiStep.Kind.OPEN_TABLE, "Replay is available");
+            openTableSession(session());
+            tick();
+            check(remaining() == 3 && session().state().tokens() == paid - replay.cost(), "Replay pays once and resets attempts");
+            snap("reentrada");
         }
         Gdx.app.exit();
     }
 
     private void tick() {
-        var stage = (Stage) Gdx.input.getInputProcessor();
-        for (int i = 0; i < 35; i++) stage.act(1f / 60);
+        clock(65);
         getScreen().render(0);
     }
+
+    private void clock(int frames) {
+        var stage = (Stage) Gdx.input.getInputProcessor();
+        for (int i = 0; i < frames; i++) stage.act(1f / 60);
+    }
+
     private String item(String id) {
         return session().roundView().items().stream().filter(i -> i.id().equals(id))
                 .map(i -> i.value()).findFirst().orElse("");

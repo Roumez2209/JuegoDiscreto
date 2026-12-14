@@ -5,7 +5,7 @@
 La aplicación de escritorio usa `CasinoTableFactory`. Ruleta, Póker, Blackjack y Oráculo se resuelven con las mesas reales de dominio. `SessionController` traduce los resultados para la pantalla. Los renderizadores consumen `RoundView`, y las acciones vuelven a la sesión mediante `ActionOption`. La presentación no decide resultados ni consume la semilla de una ronda.
 
 - **Blackjack** conserva el reparto, el dorso de la carta oculta, los controles HIT y STAND, la revelación de la casa y la repetición pagada. La respuesta emocional al marcador del jugador se aplica cuando la carta y el marcador ya son visibles.
-- **SLOT** comienza en la sesión después de liquidar una mesa principal. La mesa anuncia el bonus, abre la ronda pendiente y reproduce los símbolos identificados por `reel.0`, `reel.1` y `reel.2`. Los rodillos dejan ver esos valores por turnos. El resultado presenta el premio bruto y el saldo confirmados. Después del resumen, se vuelve al mapa con el vértice restaurado por el dominio. La política de producción continúa desactivada. La fábrica contiene la mesa real y sigue pendiente la condición oficial de activación.
+- **SLOT** comienza en la sesión después de liquidar una mesa principal. La mesa anuncia el bonus, abre la ronda pendiente y reproduce los símbolos identificados por `reel.0`, `reel.1` y `reel.2`. Los rodillos dejan ver esos valores por turnos. El resultado presenta el premio bruto y el saldo confirmados. Después del resumen, se vuelve al mapa con el vértice restaurado por el dominio. El juego de escritorio tiene un 20 % de probabilidad de abrir SLOT tras una ronda principal elegible. La primera después de un bonus queda excluida.
 - **Oráculo** muestra el retrato del atlas del casino, la fórmula publicada y un control por variable. Envía una única `OracleAction` desde el formulario. El backend decide si la asignación es válida y satisface la fórmula.
 - **Mapa** muestra 13 conexiones de navegación en Jugador y 19 en Matemático. Las seis de SLOT son violetas discontinuas y se excluyen de la navegación voluntaria.
 
@@ -17,7 +17,7 @@ La aplicación de escritorio usa `CasinoTableFactory`. Ruleta, Póker, Blackjack
 
 ## Cierre
 
-El controlador permite consumir la secuencia una vez por sesión y solo si `GameStatus` es terminal. En la derrota, el encargado anuncia el cierre y las puertas se cierran tras la salida. En la victoria, el Oráculo reconoce la solución, se celebra y suena la pista Celestial. Se puede omitir la escena. El resumen presenta saldo, mesas y racha, y ofrece nueva partida o menú.
+El controlador permite consumir la secuencia una vez por sesión y solo si `GameStatus` es terminal. En la derrota, dos guardias agarran y levantan al personaje, lo lanzan al exterior y cierran las puertas. [Cinemáticas](CINEMATICA.md). En la victoria, el Oráculo reconoce la solución y una cinemática muestra un salto de celebración del personaje y su mascota, una medalla y una fanfarria. Se puede omitir la escena. El resumen presenta saldo, mesas y racha, y ofrece nueva partida o menú.
 
 ## Audio y recursos
 
@@ -32,7 +32,7 @@ Se reutilizan las pistas del proyecto, los efectos PCM de `assets/casino/audio` 
 git diff --check
 ```
 
-`SlotPresentationFlowTest` inyecta una política controlada dentro de la prueba con una sesión real. `FinaleFlowTest` alcanza ambos estados terminales con mesas reales. `TableMoodTest` verifica las prioridades de contexto y la independencia respecto a la carta oculta. Para revisar la presentación, seleccionar un perfil, completar las mesas principales y visitar el Oráculo. Otra partida puede terminar al agotar las rutas pagables. El flujo de SLOT requiere el fixture de prueba mientras siga desactivada su condición de producción.
+`SlotPresentationFlowTest` inyecta una política controlada dentro de la prueba con una sesión real. `FinaleFlowTest` alcanza ambos estados terminales con mesas reales. `TableMoodTest` verifica las prioridades de contexto y la independencia respecto a la carta oculta. Para revisar la presentación, seleccionar un perfil, completar las mesas principales y visitar el Oráculo. Otra partida puede terminar al agotar las rutas pagables. El acceso de desarrollo permite probar SLOT con una semilla fija.
 
 ### Validación de esta integración
 

@@ -14,7 +14,7 @@
 
 ## SLOT
 
-La política inyectable dentro del dominio se consulta una vez después de liquidar una ronda de Ruleta, Póker o Blackjack. Su valor predeterminado desactiva el evento hasta que se defina una regla oficial de activación. La política y la fábrica se pueden controlar en pruebas. SLOT sigue siendo un destino excluido de las operaciones de movimiento voluntario.
+La política inyectable dentro del dominio se consulta una vez después de liquidar una ronda de Ruleta, Póker o Blackjack. La fábrica de sesiones del juego de escritorio activa el evento con probabilidad del 20 % por ronda principal elegible y omite la primera ronda principal después de cada bonus. La política y la fábrica se pueden controlar en pruebas. SLOT sigue siendo un destino excluido de las operaciones de movimiento voluntario.
 
 Tras autorizar el bonus, se conserva `bonusOrigin` y se entra a SLOT con coste cero. El resultado de la acción que terminó la ronda principal aún contiene la vista final de esa ronda. La siguiente consulta de sesión indica SLOT en `READY`, y `startRound()` abre el bonus. Las fases `READY` y `ACTIVE` bloquean los desplazamientos. Al terminar, se acredita el premio bruto del bonus y se regresa al vértice de origen en `FINISHED`. La vista final corresponde al bonus y `bonusOrigin` se limpia. La racha conserva el resultado de la ronda principal.
 

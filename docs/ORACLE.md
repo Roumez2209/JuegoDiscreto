@@ -47,3 +47,24 @@ Con Java 21 y una sesión gráfica, ejecuta `bash tools/oracle-visual-test/run.s
 La verificación con Java 21 ejecutó `:domain:test`, `:core:test` y `build`. Los informes registraron 209 pruebas aprobadas. La prueba gráfica verificó cómo abrir y volver a consultar la guía, examinar evidencias, resaltar los hechos vinculados, cambiar los tres estados, y conservar las fichas en el mismo expediente. Las dos resoluciones menores usan animaciones y recorren el regreso al mapa tras la derrota. Las dos mayores usan movimiento reducido y llegan al desenlace de victoria.
 
 Las capturas del tablero previo están en `build/oracle-redesign/antes` a 1280 × 720 y 1920 × 1080. Durante la captura se ejecutó la selección de la pista musical del Oráculo con salida de audio desactivada. Queda pendiente comprobarla de oído.
+
+## Animaciones de la cámara
+
+El retrato lee un atlas de diez poses originales de 224 × 224 píxeles. Se compusieron a partir de dos láminas generadas por separado y se registraron sobre la misma cuadrícula antes de integrarlas. Los perfiles de Sexpeda y Dr. Humo tienen un segundo atlas, con cuatro expresiones nuevas por personaje, y conservan los medallones, las transiciones y las mascotas del juego. Las seis ilustraciones de consulta añadidas muestran testigos, equipo y documentos sin representar el valor lógico de la pista.
+
+| Estado | Pasos de reproducción | Duración |
+| --- | ---: | ---: |
+| Reposo con parpadeo | 8 | 2,08 s en bucle |
+| Observación / pensamiento | 3 / 4 | 0,84 / 0,76 s |
+| Diálogo / intriga | 5 / 4 | 0,75 / 0,92 s |
+| Advertencia / decepción | 4 / 4 | 0,80 / 0,80 s |
+| Presentación | 5 | 0,85 s hasta el envío |
+| Victoria / derrota | 4 / 4 | 0,96 s y pose final sostenida |
+
+Los pasos combinan poses del atlas, incluidas pausas. La llama y el humo están en capas detrás del tablero. La bola usa un sigilo animado y partículas controladas por el ajuste de intensidad. En la victoria salen destellos y aparece el sello de caso resuelto. En la derrota se apaga la habitación, se atenúa el archivo y aparece el sello de caso sin resolver. El importe oficial continúa en cero.
+
+La secuencia mantiene una referencia al único envío pendiente. Al omitir la animación o vencer el plazo se consume esa referencia antes de llamar a la sesión. Un plazo omitido tampoco puede ejecutar una teoría posterior. El modo de movimiento reducido y la preferencia de omitir introducciones entregan la teoría de inmediato. Las texturas se cargan una sola vez en el `Skin` compartido y se liberan con él.
+
+`bash tools/oracle-visual-test/run.sh` guarda la prueba de animaciones en `build/oracle-animation/despues`. Las vistas previas GIF se ensamblaron con Pillow e ImageMagick a partir de las poses revisadas y de los fotogramas capturados en LWJGL3. El juego consume PNG.
+
+Los 12 PNG nuevos ocupan 1,97 MiB en disco. Si se cargan los doce, sus dimensiones equivalen a unos 4,59 MiB de píxeles RGBA8 sin mipmaps. La cifra no incluye las texturas previas ni el coste del controlador. La prueba de escritorio ejercita ambas salidas, regresa al mapa, paga la repetición y confirma que la cámara se abre con tres oportunidades. El capturador registra la selección de música y utiliza una salida de audio nula. Quedan pendientes una prueba auditiva y mediciones de memoria y FPS en hardware real.

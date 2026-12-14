@@ -1,9 +1,9 @@
 package com.graphsyndicate.core.screens;
 
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -12,27 +12,32 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.audio.AudioManager;
+import com.graphsyndicate.core.audio.AvSettings.Level;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.core.ui.theme.Styles;
 
 public final class IntroScreen extends BaseScreen {
-    private static final float[] ENDS = {5, 11, 17, 23, 30, 35};
+    private static final float[] ENDS = {3.25f, 6.35f, 11.6f};
+    private static final String[] CAPTIONS = {
+            "Una invitación. Cincuenta fichas.",
+            "Tres mesas abren el camino al Oráculo.",
+            "La suerte abre la puerta. La lógica te deja salir."
+    };
     private final Label caption;
     private float time;
     private int scene;
-    private int dialogue = -1;
     private int soundedScene = -1;
 
     public IntroScreen(GraphSyndicateGame game) {
-        super(game, true);
-        var picture = new Picture();
+        super(game);
+        var picture = new Picture(new CinematicArt(skin));
         stage.addActor(picture);
         picture.setZIndex(1);
-        root.bottom().padBottom(24);
-        caption = UiText.body("", skin);
-        root.add(caption).expandX().padRight(15);
+        root.bottom().pad(28, 36, 24, 36);
+        caption = UiText.wrap(UiText.body(CAPTIONS[0], skin));
+        root.add(caption).growX().padRight(18);
         root.add(new CasinoButton("Omitir", CasinoButton.Variant.SECONDARY, skin, this::finish)).size(130, 42);
         stage.addListener(new InputListener() {
             @Override public boolean keyDown(InputEvent event, int keycode) {
@@ -59,178 +64,127 @@ public final class IntroScreen extends BaseScreen {
     }
 
     public AudioManager.Theme musicTheme() {
-        return switch (scene) {
-            case 0, 1 -> AudioManager.Theme.SHOP;
-            case 2, 3 -> AudioManager.Theme.ARCANA;
-            case 4 -> AudioManager.Theme.BOSS;
-            default -> AudioManager.Theme.MAIN;
-        };
+        return scene == 0 ? AudioManager.Theme.SHOP : AudioManager.Theme.MAIN;
     }
 
     @Override public void render(float delta) {
         if (!game.navigator().hasPending()) time += Math.max(0f, delta);
         while (scene < ENDS.length - 1 && time >= ENDS[scene]) scene++;
         if (time >= ENDS[ENDS.length - 1]) finish();
-        float local = time - (scene == 0 ? 0 : ENDS[scene - 1]);
         if (scene != soundedScene) {
             soundedScene = scene;
-            switch (scene) {
-                case 0 -> game.audio().play(AudioManager.Cue.INTRO_RAIN, 1f, 0f);
-                case 1 -> {
-                    game.audio().stop(AudioManager.Cue.INTRO_RAIN);
-                    game.audio().play(AudioManager.Cue.CARD_SLIDE);
-                }
-                case 2, 4 -> game.audio().play(AudioManager.Cue.DOOR);
-                case 3 -> game.audio().play(AudioManager.Cue.STACK);
-                case 5 -> game.audio().play(AudioManager.Cue.TRANSITION);
-                default -> { }
+            caption.setText(CAPTIONS[scene]);
+            if (scene == 0) game.audio().play(AudioManager.Cue.INTRO_RAIN);
+            else {
+                game.audio().stop(AudioManager.Cue.INTRO_RAIN);
+                game.audio().play(scene == 1 ? AudioManager.Cue.DOOR : AudioManager.Cue.CARD_FLIP);
             }
-        }
-        int line = local < 3 ? 0 : 1;
-        if (scene * 2 + line != dialogue) {
-            dialogue = scene * 2 + line;
-            caption.setText(switch (scene) {
-                case 0 -> "Todo comenzó una noche cualquiera.";
-                case 1 -> line == 0 ? "GRAPH SYNDICATE · Una invitación. Cincuenta fichas. Una oportunidad."
-                        : "Dr. Humo · Sexpeda, ¿quién sabía que pasaríamos por aquí?";
-                case 2 -> "Ninguno de los dos conocía aquel lugar.";
-                case 3 -> line == 0 ? "Empiezan con cincuenta fichas."
-                        : "Jueguen en las tres mesas y podrán desafiar al Oráculo.";
-                case 4 -> line == 0 ? "La suerte les permitió entrar..." : "Solo la lógica les permitirá salir.";
-                default -> "";
-            });
         }
         super.render(delta);
     }
 
     private final class Picture extends Actor {
+        private final TextureRegion[] locations;
+        private final TextureRegion cardBack;
+        private final TextureRegion cardFace;
+        private final TextureRegion chip;
+        private final TextureRegion curtain;
+        private final TextureRegion smoke;
+        private final TextureRegion plaque;
         private final TextureRegion pixel = skin.getRegion(Styles.WHITE);
-        private final Label sign = UiText.heading("GRAPH SYNDICATE", skin);
-        private final Label invitation = UiText.small("Una invitación. Cincuenta fichas.\nUna oportunidad.", skin);
-        private final Label tables = UiText.accent("RULETA     ·     PÓKER     ·     BLACKJACK", skin);
+        private final Label title = UiText.title("GRAPH SYNDICATE", skin);
 
-        Picture() {
+        Picture(CinematicArt art) {
+            locations = new TextureRegion[]{art.image("fachada"), art.image("salon"), art.image("tapete")};
+            cardBack = art.image("dorso");
+            cardFace = art.image("naipe");
+            chip = art.image("ficha");
+            curtain = art.image("cortina");
+            smoke = art.image("niebla");
+            plaque = art.image("placa");
+            title.setFontScale(1.36f);
+            title.setColor(com.graphsyndicate.core.ui.theme.Theme.GOLD);
+            title.pack();
             setTouchable(Touchable.disabled);
-            invitation.setAlignment(com.badlogic.gdx.utils.Align.center);
         }
 
         @Override public void draw(Batch batch, float parentAlpha) {
             float w = stage.getWidth(), h = stage.getHeight();
-            float t = time - (scene == 0 ? 0 : ENDS[scene - 1]);
-            float center = w / 2;
-            float floor = h * .27f;
-            float packed = batch.getPackedColor();
-            if (scene < 3) {
-                box(batch, "101527", 0, 0, w, h);
-                for (int layer = 0; layer < 2; layer++) {
-                    for (int i = -1; i < 18; i++) {
-                        float x = i * w / 15f - (t * (layer + 1) * 8) % (w / 15);
-                        float height = h * (.23f + ((i + 21) * 17 % 13) * .018f);
-                        float base = floor + (1 - layer) * 55;
-                        box(batch, layer == 0 ? "22243d" : "32223d", x, base, w / 16, height);
-                        for (int j = 0; j < 7; j++) {
-                            if ((j + i + (int) (t * 2)) % 5 != 0)
-                                box(batch, i % 2 == 0 ? "b1527e" : "417a97", x + 12, base + 20 + j * 16, 13, 5);
-                        }
-                    }
-                }
-                box(batch, "211d31", 0, 0, w, floor);
-                for (int i = 0; i < 85; i++) {
-                    float x = (i * 127f + 23) % w;
-                    float y = (i * 61f + h * 4 - time * 195 % h) % h;
-                    box(batch, y < floor ? "4a3552" : "7491ab", x, y, y < floor ? 16 : 2, y < floor ? 2 : 12);
-                }
+            float local = time - (scene == 0 ? 0 : ENDS[scene - 1]);
+            float t = game.ambientMotion() ? local : (scene == 2 ? 2.7f : 2.4f);
+            float original = batch.getPackedColor();
+            batch.setColor(1, 1, 1, 1);
+            CinematicArt.cover(batch, locations[scene], 0, 0, w, h);
+            switch (scene) {
+                case 0 -> rain(batch, w, h, t);
+                case 1 -> openCurtains(batch, w, h, t);
+                default -> revealTitle(batch, w, h, t);
             }
-            if (scene == 2 || scene == 4) {
-                float gap = 190 * MathUtils.clamp(scene == 2 ? (t - 2) / 3 : 1 - t / 3, 0, 1);
-                box(batch, "694c42", center - 220, floor, 440, h * .54f);
-                box(batch, "241727", center - 204, floor + 8, 408, h * .49f);
-                if (scene == 2) {
-                    batch.setColor(Color.WHITE);
-                    batch.draw(skin.getRegion("salon"), center - 204, floor + 8, 408, h * .49f);
-                }
-                box(batch, "ab7840", center - 204, floor + 8, 200 - gap, h * .49f);
-                box(batch, "ab7840", center + 4 + gap, floor + 8, 200 - gap, h * .49f);
-                if (scene == 2 && (t > 1.7 || (int) (t * 12) % 3 == 0))
-                    drawSign(batch, center, floor + h * .49f);
-            }
-            if (scene < 5) {
-                float walk = scene == 0 ? (t - 2.5f) * 76 : scene == 2 ? (t - 3) * 32 : 0;
-                float x = center + walk - (scene >= 3 ? w * .29f : 105);
-                float bob = scene == 0 || scene == 2 ? Math.abs(MathUtils.sin(t * 11)) * 7 : MathUtils.sin(t * 2) * 2;
-                sprite(batch, game.characterArt().region("sexpeda/cuerpo"), x, floor - 16 + bob, 225);
-                sprite(batch, game.characterArt().region("humo/cuerpo"), x + 152, floor - 16 - bob, 225);
-                sprite(batch, game.characterArt().frame("gato/caminar", t, .16f, true), x + 188, floor - 27, 50);
-                sprite(batch, game.characterArt().region("tato/sentado"), x - 55, floor - 30 + bob, 66);
-            }
-            if (scene == 1) {
-                float width = 185 + 335 * MathUtils.clamp((t - .5f) / 3, 0, 1);
-                float y = h * .64f + MathUtils.sin(t * 3) * 11;
-                box(batch, "bb894f", center - width / 2, y, width, 114);
-                box(batch, "171323", center - width / 2 + 4, y + 4, width - 8, 106);
-                drawSign(batch, center, y + 60);
-                if (width > invitation.getPrefWidth() + 30) drawLabel(batch, invitation, center, y + 15);
-            }
-            if (scene == 3) {
-                sprite(batch, game.characterArt().region("taquilla/owner-deal"), center + 115, floor + 55, 305);
-                box(batch, "81523c", center - 30, floor + 35, w * .46f, 69);
-                box(batch, "c89659", center - 30, floor + 96, w * .46f, 8);
-                for (int i = 0; i < 12; i++) {
-                    float fall = Math.max(0, t - .6f - i * .11f);
-                    sprite(batch, skin.getRegion(Styles.CHIP), center + 72 + 20 * i,
-                            floor + 105 + Math.max(0, 135 - fall * fall * 590), 24);
-                }
-                drawLabel(batch, tables, center + 180, floor + 56);
-            }
-            if (scene == 4) {
-                box(batch, "25122c", center + 14, floor + 14, w * .42f, h * .55f);
-                for (int i = 0; i < 17; i++)
-                    box(batch, "401c48", center + 20 + i * w / 43, floor + 14, 7, h * .55f);
-                sprite(batch, skin.getRegion("dealer-oracle"), center + w * .18f, floor + 21, h * .57f);
-                float pulse = 14 + t * 4 + MathUtils.sin(t * 5) * 4;
-                box(batch, "aa6ee2", center + w * .18f - pulse / 2, floor + 43, pulse, pulse);
-            }
-            if (scene == 5) {
-                sprite(batch, skin.getRegion("logo"), center, h * .24f, h * .58f);
-                for (int i = 0; i < 48; i++) {
-                    float x = (i * 173) % w;
-                    float y = (i * 41 + t * (13 + i % 5)) % h;
-                    box(batch, i % 3 == 0 ? "ffe19a" : "a5774e", x, y, 2 + i % 4, 2 + i % 4);
-                }
-                for (int i = 0; i < 5; i++) {
-                    sprite(batch, skin.getRegion(i % 2 == 0 ? Styles.CHIP : Styles.CARD_BACK),
-                            w * (.17f + .16f * i), floor + 20 + MathUtils.sin(t * 2 + i) * 22, 42);
-                }
-            }
-            float fade = 1 - MathUtils.clamp(Math.min(t, ENDS[scene] - time) / .38f, 0, 1);
-            batch.setColor(0, 0, 0, fade);
+            float mask = game.ambientMotion()
+                    ? .68f * (1f - MathUtils.clamp(Math.min(local, ENDS[scene] - time) / .28f, 0, 1))
+                    : 0f;
+            batch.setColor(.04f, .028f, .075f, mask);
             batch.draw(pixel, 0, 0, w, h);
-            batch.setColor(0.04f, .04f, .09f, .88f);
-            batch.draw(pixel, 0, 0, w, 82);
-            batch.setPackedColor(packed);
+            batch.setColor(.03f, .02f, .06f, .92f);
+            batch.draw(pixel, 0, 0, w, 94);
+            batch.setPackedColor(original);
         }
 
-        private void drawSign(Batch batch, float center, float y) {
-            drawLabel(batch, sign, center, y);
+        private void rain(Batch batch, float w, float h, float t) {
+            float particles = game.settings().get(Level.PARTICLES);
+            if (game.ambientMotion()) {
+                int drops = Math.round(90 * particles);
+                batch.setColor(.60f, .76f, .88f, .33f);
+                for (int i = 0; i < drops; i++) {
+                    float x = (i * 173f + w * 2 - t * 96) % w;
+                    float y = (i * 211f + h * 4 - t * 460) % h;
+                    batch.draw(pixel, x, y, 1.4f, 13 + i % 12);
+                }
+            }
+            batch.setColor(.92f, .62f, .78f, .26f * particles);
+            batch.draw(smoke, w * .03f + t * 38f, h * .12f, w * .49f, h * .29f);
         }
 
-        private void drawLabel(Batch batch, Label label, float center, float y) {
-            label.pack();
-            label.setPosition(center - label.getWidth() / 2, y);
-            batch.setColor(Color.WHITE);
-            label.draw(batch, 1);
+        private void openCurtains(Batch batch, float w, float h, float t) {
+            float opening = Interpolation.pow3Out.apply(MathUtils.clamp(t / 1.7f, 0, 1));
+            batch.setColor(1, .89f, .91f, 1);
+            float width = w * .28f;
+            float offset = opening * w * .20f;
+            batch.draw(curtain, -offset, 0, width, h);
+            batch.draw(curtain, w + offset, 0, -width, h);
+            float glow = (1f - opening) * .28f;
+            batch.setColor(1, .68f, .32f, glow);
+            batch.draw(smoke, w * .20f, h * .40f, w * .60f, h * .43f);
         }
 
-        private void sprite(Batch batch, TextureRegion region, float center, float y, float height) {
-            if (region == null) return;
-            float width = height * region.getRegionWidth() / region.getRegionHeight();
-            batch.setColor(Color.WHITE);
-            batch.draw(region, center - width / 2, y, width, height);
-        }
-
-        private void box(Batch batch, String color, float x, float y, float width, float height) {
-            batch.setColor(Color.valueOf(color));
-            batch.draw(pixel, x, y, width, height);
+        private void revealTitle(Batch batch, float w, float h, float t) {
+            float opening = Interpolation.pow3Out.apply(MathUtils.clamp((t - .65f) / 1.15f, 0, 1));
+            batch.setColor(1, .86f, .67f, .30f * opening * game.settings().get(Level.PARTICLES));
+            batch.draw(smoke, w * .11f + 25 * t, h * .25f, w * .72f, h * .45f);
+            if (opening > 0) {
+                batch.setColor(1, 1, 1, opening);
+                CinematicArt.fit(batch, plaque, w * .5f, h * .34f, w * .69f, h * .37f);
+                title.setPosition((w - title.getWidth()) / 2f, h * .49f);
+                title.draw(batch, opening);
+            }
+            for (int i = 0; i < 4; i++) {
+                float p = MathUtils.clamp((t - i * .11f) / (1.55f + i * .12f), 0, 1);
+                float x = w * (.50f + (i - 1.5f) * (.11f + .14f * p));
+                float y = h * (.20f + .34f * MathUtils.sin(p * MathUtils.PI) + i * .025f);
+                float turn = MathUtils.cos(p * MathUtils.PI2 + i);
+                float sw = h * .12f * Math.max(.12f, Math.abs(turn));
+                batch.setColor(1, 1, 1, 1);
+                batch.draw(turn < 0 ? cardBack : cardFace, x - sw / 2, y, sw / 2, h * .08f,
+                        sw, h * .16f, 1, 1, (i - 1.5f) * 17 + p * 160);
+            }
+            for (int i = 0; i < 5; i++) {
+                float p = MathUtils.clamp((t - .15f - i * .12f) / .9f, 0, 1);
+                float size = h * .05f;
+                float y = h * (.17f + MathUtils.sin(p * MathUtils.PI) * .22f);
+                float x = w * (.22f + i * .14f);
+                batch.draw(chip, x, y, size / 2, size / 2, size, size,
+                        1, .55f + .45f * Math.abs(MathUtils.cos(p * MathUtils.PI2)), p * 265);
+            }
         }
     }
 }

@@ -13,6 +13,27 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SlotPresentationFlowTest {
     @Test
+    void bonusCanOpenAgainAndTakesPriorityOverReplay() {
+        var api = new GameSession(new Graph(), new CasinoTableFactory(), () -> 42, origin -> true);
+        var controller = new SessionController(api);
+        for (int i = 0; i < 2; i++) {
+            assertTrue(api.moveTo(Vertex.ROULETTE).success());
+            var roulette = controller.enterRound().round();
+            assertEquals(UiStep.Kind.ROUND_FINISHED, controller.act(roulette.actions().getFirst()).kind());
+            assertTrue(controller.slotBonusReady());
+            assertEquals(MoveStatus.ROUND_NOT_STARTED, api.moveTo(Vertex.ROULETTE).status());
+            int balance = api.getTokens();
+            var slot = controller.enterRound().round();
+            assertEquals(TableType.SLOT, slot.table());
+            var result = controller.act(slot.actions().getFirst());
+            assertEquals(UiStep.Kind.ROUND_FINISHED, result.kind());
+            assertEquals(balance + result.paidOut(), api.getTokens());
+            assertEquals(Vertex.ROULETTE, api.getCurrentVertex());
+            assertFalse(controller.slotBonusReady());
+        }
+    }
+
+    @Test
     void opensTheFreeBonusAndKeepsTheSettledOrigin() {
         var api = new GameSession(new Graph(), new CasinoTableFactory(), () -> 42, vertex -> true);
         var controller = new SessionController(api);

@@ -63,6 +63,7 @@ public final class TableScreen extends BaseScreen {
     private final Cell<?> reactionCell;
     private final boolean compactTable;
     private boolean revealing;
+    private OraclePerformance.Beat lastOracleBeat;
     private BlackjackRenderer.Board blackjack;
     private PokerRoundRenderer.Board poker;
     private SlotRenderer.Reels slot;
@@ -96,19 +97,17 @@ public final class TableScreen extends BaseScreen {
         hud = new Hud(game, rouletteTable, compactTable);
         history = rouletteTable ? new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()) : null;
         var presentation = session == null ? null : session.presentation();
+        if (oracleTable && presentation != null) {
+            hud.medallion().useScenePortraits(new OracleArtwork(skin).playerFaces(presentation.character().hasCat()));
+        }
         trackCharacterActivity(presentation);
         tablePose = presentation != null && !rouletteTable ? new TableCharacterPose(game, presentation) : null;
         banner = new MessageBanner(skin);
         dialogue = new TableDialogue(game, skin);
 
         boolean characterStage = presentation != null && game.characterArt().available();
-        Panel panel = new FeltPanel(skin, !characterStage);
-        if (oracleTable) {
-            var chamber = new OracleArtwork(skin).image("camara-oraculo");
-            chamber.setMinWidth(0);
-            chamber.setMinHeight(0);
-            panel.setBackground(chamber);
-        }
+        Panel panel = oracleTable ? new OracleChamber(game, skin, this::oracleBeat)
+                : new FeltPanel(skin, !characterStage);
         if (rouletteTable) panel.pad(9, 16, 9, 16);
         panel.top();
         roundMessage = UiText.wrap(UiText.body("", skin));
@@ -243,6 +242,7 @@ public final class TableScreen extends BaseScreen {
             var celebration = slot.showResult(step.round(), step.paidOut());
             presentMood(step.round());
             if (celebration.jackpot) {
+                shakeCamera();
                 reactAtSlot(CharacterEmotion.CELEBRATING, CatReaction.DANCE, TatoReaction.JACKPOT);
             } else if (celebration.won) {
                 reactAtSlot(CharacterEmotion.SURPRISED, CatReaction.TOUCH_CHIP, TatoReaction.CHIPS);
@@ -251,12 +251,12 @@ public final class TableScreen extends BaseScreen {
             }
             hud.update(session.state(), session.roundPhase());
             hud.updateStatus(session.gameStatus());
-            scheduleDeparture(game.ambientMotion() ? celebration.jackpot ? 5f : 4f : 2f,
+            scheduleDeparture(game.ambientMotion() ? celebration.jackpot ? 8f : 4f : celebration.jackpot ? 4.2f : 2f,
                     session.gameStatus() == GameStatus.IN_PROGRESS ? ScreenId.MAP : ScreenId.RESULT);
             return;
         }
         apply(step);
-        if (poker == null && session.slotBonusReady()) {
+        if (session.slotBonusReady()) {
             revealing = true;
             banner.show("Bonus SLOT · entrada gratuita", MessageBanner.Tone.SUCCESS);
             float revealTime = blackjack != null ? blackjack.revealTime : 0;
@@ -305,6 +305,11 @@ public final class TableScreen extends BaseScreen {
             game.audio().play(Cue.REFUND);
             showPayout(step.paidOut(), false);
         }
+    }
+
+    @Override public void hide() {
+        if (slot != null) slot.stopAudio();
+        super.hide();
     }
 
     private void scheduleDeparture(float delay, ScreenId destination) {
@@ -431,6 +436,31 @@ public final class TableScreen extends BaseScreen {
         }
         hud.update(session.state(), session.roundPhase(), roulette == null || step.kind() != UiStep.Kind.ROUND_FINISHED);
         hud.updateStatus(session.gameStatus());
+    }
+
+    @Override public void render(float delta) {
+        super.render(delta);
+        var investigation = oracleInvestigation();
+        if (investigation == null || lastOracleBeat == investigation.beat()) return;
+        lastOracleBeat = investigation.beat();
+        var character = session.character();
+        if (character == null) return;
+        // Las reacciones a la edición describen la actividad, nunca la corrección del hecho.
+        switch (lastOracleBeat) {
+            case OBSERVE, INTRIGUE -> hud.medallion().react(CharacterEmotion.THOUGHTFUL,
+                    character.hasCat() ? CatReaction.WATCH : TatoReaction.WATCH);
+            case THINK -> hud.medallion().rest(CharacterEmotion.FOCUSED);
+            case SURPRISE -> hud.medallion().react(CharacterEmotion.NERVOUS,
+                    character.hasCat() ? CatReaction.WATCH : TatoReaction.ALERT);
+            case WARN, DISAPPOINT -> hud.medallion().react(CharacterEmotion.WORRIED,
+                    character.hasCat() ? CatReaction.COMFORT : TatoReaction.COMFORT);
+            default -> { }
+        }
+    }
+
+    private OraclePerformance.Beat oracleBeat() {
+        var investigation = oracleInvestigation();
+        return investigation == null ? OraclePerformance.Beat.REST : investigation.beat();
     }
 
     private boolean oracleEvaluating() {
