@@ -8,6 +8,7 @@ import com.graphsyndicate.domain.games.roulette.RouletteAction;
 import com.graphsyndicate.domain.games.roulette.RouletteBet;
 import com.graphsyndicate.domain.games.roulette.RouletteBetType;
 import com.graphsyndicate.domain.games.roulette.RouletteRules;
+import com.graphsyndicate.domain.games.slot.SlotRules;
 import com.graphsyndicate.domain.games.roulette.RouletteTable;
 import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.map.Vertex;
@@ -56,7 +57,8 @@ class RouletteIntegrationTest {
         var slot = tables.create(TableType.SLOT);
         slot.start(0, SEED);
         assertTrue(slot.act(slot.view().actions().getFirst().action()).accepted());
-        assertEquals(RoundOutcome.DEMO, slot.view().outcome());
+        assertEquals(RoundOutcome.WON, slot.view().outcome());
+        assertEquals(SlotRules.PAIR_PAYOUT, slot.payout());
         var factory = GameApiFactories.withTables(new Graph(), tables);
         var first = new SessionController(factory.get());
         var second = new SessionController(factory.get());
