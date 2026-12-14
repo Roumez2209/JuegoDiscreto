@@ -161,12 +161,12 @@ public final class IntroScreen extends BaseScreen {
                 sprite(batch, game.characterArt().region("tato/sentado"), x - 55, floor - 30 + bob, 66);
             }
             if (scene == 1) {
-                float width = 185 + 180 * MathUtils.clamp((t - .5f) / 3, 0, 1);
+                float width = 185 + 335 * MathUtils.clamp((t - .5f) / 3, 0, 1);
                 float y = h * .64f + MathUtils.sin(t * 3) * 11;
                 box(batch, "bb894f", center - width / 2, y, width, 114);
                 box(batch, "171323", center - width / 2 + 4, y + 4, width - 8, 106);
                 drawSign(batch, center, y + 60);
-                if (width > 300) drawLabel(batch, invitation, center, y + 27);
+                if (width > invitation.getPrefWidth() + 30) drawLabel(batch, invitation, center, y + 27);
             }
             if (scene == 3) {
                 sprite(batch, game.characterArt().region("taquilla/owner-deal"), center + 115, floor + 55, 305);
