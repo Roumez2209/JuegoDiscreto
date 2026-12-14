@@ -59,6 +59,7 @@ public final class TableScreen extends BaseScreen {
     private boolean revealing;
     private BlackjackRenderer.Board blackjack;
     private PokerRoundRenderer.Board poker;
+    private SlotRenderer.Reels slot;
     private final MapTravel replay = new MapTravel();
     private ReplayControl tableReplay;
     private ReplayControl overlayReplay;
@@ -159,7 +160,7 @@ public final class TableScreen extends BaseScreen {
         if (revealing || game.navigator().hasPending()) {
             return;
         }
-        if (roulette != null || poker != null) revealing = true;
+        if (roulette != null || poker != null || slot != null) revealing = true;
         UiStep step = session.act(option);
         if (step.kind() != UiStep.Kind.ROUND_FINISHED) {
             revealing = false;
@@ -170,6 +171,11 @@ public final class TableScreen extends BaseScreen {
             return;
         }
 
+        if (slot != null) {
+            hud.medallion().react(CharacterEmotion.NERVOUS, CatReaction.WATCH);
+            slot.reveal(step.round(), () -> showResolvedAction(step));
+            return;
+        }
         if (roulette != null) {
             var winner = RouletteRoundRenderer.winningNumber(step.round());
             if (winner.isPresent()) {
@@ -199,6 +205,23 @@ public final class TableScreen extends BaseScreen {
     private void showResolvedAction(UiStep step) {
         revealing = false;
         apply(step);
+        if (step.round().table() == TableType.SLOT) {
+            if (step.paidOut() > 0) {
+                reactToResult(true);
+                showPayout(step.paidOut(), true);
+            }
+            roundBody.addAction(Actions.sequence(Actions.delay(game.ambientMotion() ? 4f : 2f),
+                    Actions.run(() -> { if (!game.navigator().hasPending()) goTo(ScreenId.MAP); })));
+            return;
+        }
+        if (session.slotBonusReady()) {
+            revealing = true;
+            banner.show("Bonus SLOT · entrada gratuita", MessageBanner.Tone.SUCCESS);
+            float revealTime = blackjack == null ? 0 : blackjack.revealTime;
+            roundBody.addAction(Actions.sequence(Actions.delay(revealTime + (game.ambientMotion() ? 1.8f : .55f)),
+                    Actions.run(() -> { if (!game.navigator().hasPending()) goTo(ScreenId.TABLE); })));
+            return;
+        }
         if (blackjack != null) {
             if (step.round().outcome() == RoundOutcome.WON || step.round().outcome() == RoundOutcome.LOST) {
                 blackjack.addAction(Actions.sequence(Actions.delay(blackjack.revealTime + (game.ambientMotion() ? .85f : 0f)),
@@ -303,7 +326,7 @@ public final class TableScreen extends BaseScreen {
     }
 
     private String payoutText(RoundOutcome outcome, int paidOut) {
-        if (poker != null || blackjack != null) return "Premio bruto: " + paidOut + " fichas";
+        if (slot != null || poker != null || blackjack != null) return "Premio bruto: " + paidOut + " fichas";
         if (outcome == RoundOutcome.WON) {
             long gain = (long) paidOut - session.acceptedEntryCost();
             return gain > 0 ? "Ganancia neta: +" + gain + " fichas" : "Premio: " + paidOut + " fichas";
@@ -369,6 +392,7 @@ public final class TableScreen extends BaseScreen {
                     ? new BlackjackRenderer.Board(view, blackjack.view, skin, this::onAction, game.ambientMotion(), game.audio()::play)
                     : renderer.render(view, skin, this::onAction);
             blackjack = board instanceof BlackjackRenderer.Board hand ? hand : null;
+            slot = board instanceof SlotRenderer.Reels reels ? reels : null;
             poker = board instanceof PokerRoundRenderer.Board cards ? cards : null;
             roulette = board instanceof RouletteRoundRenderer.Presentation specialized ? specialized : null;
             roundBody.add(board).grow();

@@ -159,6 +159,12 @@ public final class SessionController {
         return finished ? UiStep.finished(view, null, lastPaidOut) : UiStep.showRound(view, null);
     }
 
+    public boolean slotBonusReady() {
+        var state = api.getState();
+        return state.currentVertex() == Vertex.SLOT && state.bonusOrigin() != null
+                && api.getRoundPhase() == RoundPhase.READY;
+    }
+
     /** Action button clicked: sends exactly the action object stored in the option. */
     public UiStep act(ActionOption option) {
         Objects.requireNonNull(option, "option");

@@ -145,6 +145,10 @@ public final class MapScreen extends BaseScreen {
             goTo(ScreenId.MAIN_MENU);
             return;
         }
+        if (session.slotBonusReady()) {
+            goTo(ScreenId.TABLE);
+            return;
+        }
         if (session.gameStatus() != GameStatus.IN_PROGRESS) {
             goTo(ScreenId.RESULT);
             return;
