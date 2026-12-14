@@ -431,7 +431,7 @@ public final class TableScreen extends BaseScreen {
             poker = board instanceof PokerRoundRenderer.Board cards ? cards : null;
             roulette = board instanceof RouletteRoundRenderer.Presentation specialized ? specialized : null;
             roundBody.add(board).grow();
-            if ((poker == null && blackjack == null) || !view.finished()) roundBody.row();
+            if ((poker == null && blackjack == null && holdem == null) || !view.finished()) roundBody.row();
         }
         if (holdem != null && holdem.revealTime > 0) {
             if (!view.finished()) holdem.addAction(Actions.sequence(Actions.delay(holdem.revealTime),
@@ -469,7 +469,8 @@ public final class TableScreen extends BaseScreen {
                 })));
             } else if (view.finished()) {
                 Table result = resultPanel(view, paidOut);
-                roundBody.add(result).padTop(Theme.PAD_M);
+                if (holdem != null) roundBody.add(result).padLeft(8);
+                else roundBody.add(result).padTop(Theme.PAD_M);
                 if (holdem != null && holdem.revealTime > 0) {
                     result.setVisible(false);
                     holdem.addAction(Actions.sequence(Actions.delay(holdem.revealTime), Actions.run(() -> {

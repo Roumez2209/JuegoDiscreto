@@ -49,14 +49,14 @@ public final class HoldemRenderer implements RoundRenderer {
         Hand(GraphSyndicateGame game, RoundView view, RoundView previous, Skin skin, Consumer<ActionOption> send) {
             this.view = view;
             var felt = new FeltPanel(skin);
-            felt.pad(12);
+            felt.pad(8);
             add(felt).grow().row();
             var rival = new DealerPortrait(game, view.table());
             var shoe = new Image(skin.getRegion(Styles.CARD_BACK));
             Table header = new Table();
-            header.add(rival).size(100, 60).padRight(9);
+            header.add(rival).size(78, 46).padRight(9);
             header.add(UiText.accent(value("holdem.street") + " · " + value("holdem.button"), skin)).growX();
-            header.add(shoe).size(29, 40).padLeft(10);
+            header.add(shoe).size(23, 31).padLeft(10);
             felt.add(header).growX().row();
             var upper = new Table();
             felt.add(upper).row();
@@ -76,7 +76,8 @@ public final class HoldemRenderer implements RoundRenderer {
                     ? "" : "   ·   Por igualar " + value("holdem.call")), skin)).pad(3).row();
             var log = view.items().stream().filter(item -> item.id().startsWith("holdem.log."))
                     .map(ViewItem::value).toList();
-            if (!log.isEmpty()) felt.add(UiText.muted(String.join("   /   ", log), skin)).pad(5).row();
+            if (!log.isEmpty()) felt.add(UiText.wrap(UiText.muted(String.join("   /   ",
+                    log.subList(Math.max(0, log.size() - 2), log.size())), skin))).width(365).pad(3).row();
             revealTime = Math.max(rivalReveal, Math.max(boardReveal, playerReveal));
             if (view.finished() && !value("holdem.best.player").isEmpty()) {
                 var handRanks = UiText.accent(bestLabel("player") + "   /   Rival: " + bestLabel("house"), skin);
@@ -108,7 +109,7 @@ public final class HoldemRenderer implements RoundRenderer {
                 if (!card.id().startsWith(owner + ".card.")) continue;
                 var frame = new Table();
                 frame.add(new PokerCardActor(card.value(), skin, true)).grow();
-                row.add(frame).size(55, 70).pad(3);
+                row.add(frame).size(50, 58).pad(2);
                 String old = previous == null ? "" : item(previous, card.id());
                 boolean animate = game.ambientMotion() && !old.equals(card.value());
                 if (animate) {
@@ -155,8 +156,10 @@ public final class HoldemRenderer implements RoundRenderer {
                     buttons.add(control(option.label(), skin, () -> submit(option, send))).height(38).pad(3);
                 }
             }
-            add(buttons).row();
-            if (wagers.isEmpty()) return;
+            if (wagers.isEmpty()) {
+                add(buttons).row();
+                return;
+            }
             var select = new Table();
             var confirm = control(wagers.getFirst().label(), skin, () -> submit(wagers.get(selectedWager), send));
             select.add(control("-", skin, () -> {
@@ -168,7 +171,10 @@ public final class HoldemRenderer implements RoundRenderer {
                 selectedWager = Math.min(wagers.size() - 1, selectedWager + 1);
                 confirm.setText(wagers.get(selectedWager).label());
             })).size(44, 36);
-            add(select).row();
+            var strip = new Table();
+            strip.add(buttons).padRight(8);
+            strip.add(select);
+            add(strip).row();
         }
 
         private CasinoButton control(String text, Skin skin, Runnable runnable) {
