@@ -14,6 +14,8 @@
 
 ## SLOT
 
+**Dependencia pendiente:** la condición oficial de activación se definirá en una tarea posterior. La política de producción permanece desactivada. Mostrar las aristas del bonus en el modo Matemático no activa el evento.
+
 La política inyectable dentro del dominio se consulta una vez después de liquidar una ronda de Ruleta, Póker o Blackjack. Su valor predeterminado desactiva el evento hasta que se defina una regla oficial de activación. La política y la fábrica se pueden controlar en pruebas. SLOT sigue siendo un destino excluido de las operaciones de movimiento voluntario.
 
 Tras autorizar el bonus, se conserva `bonusOrigin` y se entra a SLOT con coste cero. El resultado de la acción que terminó la ronda principal aún contiene la vista final de esa ronda. La siguiente consulta de sesión indica SLOT en `READY`, y `startRound()` abre el bonus. Las fases `READY` y `ACTIVE` bloquean los desplazamientos. Al terminar, se acredita el premio bruto del bonus y se regresa al vértice de origen en `FINISHED`. La vista final corresponde al bonus y `bonusOrigin` se limpia. La racha conserva el resultado de la ronda principal.
