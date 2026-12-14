@@ -38,6 +38,7 @@ final class MapBoard extends Group {
     private static final Color QUIET = Color.valueOf("87a295");
     private static final Color STRUCTURE = Color.valueOf("cfbea1");
     private static final Color EMERALD = Color.valueOf("64e3af");
+    private static final Color BONUS = Color.valueOf("ccb1f5");
     private static final Color LOCKED = Color.valueOf("cd966f");
 
     private final GraphSyndicateGame game;
@@ -84,8 +85,8 @@ final class MapBoard extends Group {
         this.mode = mode;
         if (!game.ambientMotion()) {
             modeBlend = mode == MapViewMode.MATHEMATICAL ? 1 : 0;
-            updatePlates();
         }
+        updatePlates();
     }
 
     void update(GameState state, List<MoveOption> options, Vertex selected, Vertex arriving) {
@@ -114,7 +115,7 @@ final class MapBoard extends Group {
     /** Returns null for transitions with no drawn route, such as entering or leaving SLOT. */
     MapCurve curve(Vertex from, Vertex to) {
         for (Track track : tracks) {
-            if (track.edge.from() == from && track.edge.to() == to) {
+            if (!track.edge.bonus() && track.edge.from() == from && track.edge.to() == to) {
                 return track.edge.curve();
             }
         }
@@ -134,6 +135,12 @@ final class MapBoard extends Group {
 
     private void updatePlates() {
         for (Track track : tracks) {
+            if (track.edge.bonus()) {
+                track.plate.setVisible(mode.showsRoute(track.edge));
+                track.plate.getColor().a = 1;
+                track.label.setColor(BONUS);
+                continue;
+            }
             boolean focus = track.chosen() || track.hovers();
             boolean visible = MapViewMode.PLAYER.showsWeight(track.option() != null, focus);
             float alpha = visible ? 1 : modeBlend;
@@ -301,16 +308,16 @@ final class MapBoard extends Group {
         }
 
         MoveOption option() {
-            return state != null && edge.from() == state.currentVertex() ? moves.get(edge.to()) : null;
+            return !edge.bonus() && state != null && edge.from() == state.currentVertex() ? moves.get(edge.to()) : null;
         }
 
         boolean chosen() {
-            return state != null && edge.from() == state.currentVertex()
+            return !edge.bonus() && state != null && edge.from() == state.currentVertex()
                     && (arriving == edge.to() || edge.to() == selected && option() != null && option().enabled());
         }
 
         boolean hovers() {
-            return state != null && edge.from() == state.currentVertex() && edge.to() == hovered;
+            return !edge.bonus() && state != null && edge.from() == state.currentVertex() && edge.to() == hovered;
         }
 
         Color ink() {
@@ -345,7 +352,7 @@ final class MapBoard extends Group {
             }
             neutral.set(QUIET).lerp(STRUCTURE, modeBlend);
             for (Track track : tracks) {
-                drawTrack(batch, parentAlpha, track);
+                if (mode.showsRoute(track.edge)) drawTrack(batch, parentAlpha, track);
             }
             batch.setPackedColor(previous);
         }
@@ -354,14 +361,15 @@ final class MapBoard extends Group {
             MoveOption option = track.option();
             boolean chosen = track.chosen();
             boolean hover = track.hovers();
-            Color ink = option == null && !chosen ? neutral : track.ink();
+            boolean bonus = track.edge.bonus();
+            Color ink = bonus ? BONUS : option == null && !chosen ? neutral : track.ink();
             boolean blocked = option != null && !option.enabled();
-            float alpha = option != null || chosen ? 1 : MathUtils.lerp(.26f, .87f, modeBlend);
+            float alpha = bonus || option != null || chosen ? 1 : MathUtils.lerp(.26f, .87f, modeBlend);
             if (hover) alpha = Math.max(alpha, .76f);
             boolean inspected = blocked && track.edge.to() == selected;
             float width = chosen ? 4.4f : inspected ? 3.9f : hover || option != null ? 3.1f : 2.4f;
             for (int i = 0; i < track.segments.length; i += 4) {
-                if (blocked && i / 4 % 4 == 2) continue;
+                if (bonus ? i / 4 % 6 >= 3 : blocked && i / 4 % 4 == 2) continue;
                 batch.setColor(0, .045f, .03f, alpha * parentAlpha * .73f);
                 stroke(batch, track.segments, i, width + 1.8f);
                 batch.setColor(ink.r, ink.g, ink.b, alpha * parentAlpha);

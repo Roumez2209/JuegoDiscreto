@@ -1,5 +1,9 @@
 # S2-05 · Rediseño visual del mapa
 
+## Conexiones de SLOT en el mapa
+
+El modo Jugador muestra las 13 aristas de navegación. El modo Matemático muestra las 19 aristas del dominio con sus pesos. Las seis flechas violetas discontinuas indican transiciones especiales de SLOT. El medallón «Solo bonus» permanece visible en ambos modos. Cambiar de modo no habilita esas rutas como movimientos voluntarios.
+
 ## Auditoría
 
 La intervención comenzó en `feature/front-map-hud`, commit `6103e51`. El índice y los archivos versionados estaban limpios. Ya existían localmente `MapTravel.java`, `MapIntegrationTest.java` y el informe con tres capturas de la primera iteración en `docs/s2-05/`. Se conservó ese trabajo y se amplió la prueba local.
