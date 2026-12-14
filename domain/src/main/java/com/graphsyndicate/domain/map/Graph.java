@@ -1,5 +1,6 @@
 package com.graphsyndicate.domain.map;
 
+/** Directed, weighted casino map. Matrix indices follow the declaration order of {@link Vertex}. */
 public class Graph {
 
     // -1 means that no edge exists between two vertices.
@@ -38,10 +39,24 @@ public class Graph {
             {-1,  0,  0,  0, -1, -1}
     };
 
+    /**
+     * Checks adjacency in constant time, including free edges and self-loops.
+     *
+     * @param origin vertex at which the edge starts
+     * @param destination vertex at which the edge ends
+     * @return whether the matrix contains an edge for the ordered pair
+     */
     public boolean existsEdge(Vertex origin, Vertex destination) {
         return graphMap[origin.ordinal()][destination.ordinal()] != NO_EDGE;
     }
 
+    /**
+     * Reads the entry cost in constant time.
+     *
+     * @param origin vertex at which the edge starts
+     * @param destination vertex at which the edge ends
+     * @return edge cost, or -1 if the vertices are not adjacent in this direction
+     */
     public int getEdgeWeight(Vertex origin, Vertex destination) {
         return graphMap[origin.ordinal()][destination.ordinal()];
     }

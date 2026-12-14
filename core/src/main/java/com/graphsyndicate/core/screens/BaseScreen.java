@@ -52,6 +52,10 @@ public abstract class BaseScreen implements Screen {
         this.stage = new DesignStage(game.batch());
 
         background = new AnimatedBackground(game, skin, salon);
+        if (game.hasSession()) {
+            var identity = game.characterTheme();
+            background.frontPalette(identity.ambient(), identity.trim());
+        }
         stage.addActor(background);
 
         root = new Table();

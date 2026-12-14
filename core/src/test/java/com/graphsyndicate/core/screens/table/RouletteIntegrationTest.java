@@ -8,6 +8,7 @@ import com.graphsyndicate.domain.games.roulette.RouletteAction;
 import com.graphsyndicate.domain.games.roulette.RouletteBet;
 import com.graphsyndicate.domain.games.roulette.RouletteBetType;
 import com.graphsyndicate.domain.games.roulette.RouletteRules;
+import com.graphsyndicate.domain.games.slot.SlotRules;
 import com.graphsyndicate.domain.games.roulette.RouletteTable;
 import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.map.Vertex;
@@ -44,13 +45,20 @@ class RouletteIntegrationTest {
         assertNotSame(poker, anotherPoker);
         poker.start(25, SEED);
         assertThrows(IllegalStateException.class, anotherPoker::view);
-        for (TableType type : Set.of(TableType.ORACLE, TableType.SLOT)) {
-            var table = tables.create(type);
-            table.start(15, SEED);
-            var action = table.view().actions().get(0);
-            assertTrue(table.act(action.action()).accepted());
-            assertEquals(RoundOutcome.DEMO, table.view().outcome());
-        }
+        var oracle = assertInstanceOf(com.graphsyndicate.domain.games.oracle.OracleTable.class,
+                tables.create(TableType.ORACLE));
+        oracle.start(40, SEED);
+        assertTrue(oracle.view().actions().isEmpty());
+        var challenge = com.graphsyndicate.domain.games.oracle.OraclePuzzle.generate(SEED).challenge();
+        var answer = challenge.truthTable().stream().filter(row -> row.value()).findFirst().orElseThrow();
+        assertTrue(oracle.act(new com.graphsyndicate.domain.games.oracle.OracleAction(answer.assignment())).finished());
+        assertEquals(RoundOutcome.WON, oracle.view().outcome());
+
+        var slot = tables.create(TableType.SLOT);
+        slot.start(0, SEED);
+        assertTrue(slot.act(slot.view().actions().getFirst().action()).accepted());
+        assertEquals(RoundOutcome.WON, slot.view().outcome());
+        assertEquals(SlotRules.PAIR_PAYOUT, slot.payout());
         var factory = GameApiFactories.withTables(new Graph(), tables);
         var first = new SessionController(factory.get());
         var second = new SessionController(factory.get());

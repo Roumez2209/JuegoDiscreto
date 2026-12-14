@@ -1,80 +1,23 @@
-# El Oráculo y la satisfacibilidad proposicional
+# Deducción en el Oráculo
 
-El objetivo es proponer valores booleanos que hagan verdadera una fórmula. El Oráculo se abre tras completar una ronda en Ruleta, Póker y Blackjack. Una derrota en cualquiera de esas mesas cuenta como ronda completada. SLOT queda fuera del requisito. La arista al Oráculo cuesta 40 fichas, que cobra `GameSession` al aceptar el movimiento.
+El Oráculo se abre tras completar Ruleta, Póker y Blackjack. Entrar cuesta 40 fichas. Cada entrada permite una confirmación completa. Resolver el caso da la victoria global, con premio bruto de cero fichas. Una respuesta incompleta conserva la ronda.
 
-## Operadores
+## Cómo se construyen los casos
 
-| A | ¬A |
-| --- | --- |
-| F | V |
-| V | F |
+Cada `OraclePuzzle` tiene semilla, identificador, escenario, introducción, dificultad, preguntas y pistas. Una pista contiene una frase y su propio árbol `BooleanExpression`. La asignación debe satisfacer simultáneamente todas las pistas, es decir, P1 ∧ P2 ∧ … ∧ Pn.
 
-| A | B | AND ∧ | OR ∨ | XOR ⊕ | IMPLIES → | IFF ↔ |
-| --- | --- | --- | --- | --- | --- | --- |
-| F | F | F | F | F | V | V |
-| F | V | F | V | V | V | F |
-| V | F | F | V | V | F | F |
-| V | V | V | V | F | V | V |
+El generador selecciona uno de diez escenarios y ordena de tres a cinco hechos relacionados. Publica un hecho inicial y conecta cada hecho con el siguiente mediante una implicación o una disyunción exclusiva. Las polaridades están fijadas por la semilla. En la construcción, el hecho inicial determina el siguiente y el proceso continúa hasta fijar todos los valores. Cada paso admite un valor compatible, por lo que hay exactamente una solución y la generación termina sin reintentos. La semilla cero sirve como caso introductorio fijo. `OracleChallenge.truthTable()` permite comprobar todas las asignaciones, con un máximo de 32.
 
-La negación invierte el valor. AND requiere dos valores verdaderos. OR requiere al menos uno. XOR requiere valores distintos. La implicación equivale a `¬A ∨ B`. El bicondicional exige valores iguales.
+El jugador lee las pistas y responde **Sí** o **No**. **Ver lógica** alterna entre el texto y la expresión de cada pista. **Limpiar respuestas** restablece todas las elecciones. Al confirmar, el dominio evalúa la asignación y publica el veredicto por pista y el razonamiento. La vista previa expone las preguntas y las restricciones, sin una tabla de verdad, una asignación de solución ni indicadores de acierto.
 
-## Fórmulas y asignaciones
+## Ejemplos reproducibles
 
-`BooleanExpression` representa un árbol inmutable. Las hojas son variables, `Not` tiene un hijo y `Binary` tiene dos. Se obtiene la representación textual al recorrer el árbol. La evaluación aplica `LogicalOperator` a los resultados de los hijos.
+[Cinco desafíos completos con preguntas, pistas, expresiones y soluciones](ORACLE_EJEMPLOS.md).
 
-Una fórmula es satisfacible si alguna asignación produce verdadero. Una tautología siempre es verdadera y una contradicción siempre es falsa. Una contingencia tiene ambos resultados posibles. En el Oráculo cada variable además debe ser influyente. Para cada variable existe un par de asignaciones que solo difieren en ella y cambian el resultado.
+En «La caja fuerte», las cinco restricciones son A → B, B → C, C, A ⊕ D y ¬D. Con la alarma apagada, la cuarta pista obliga a que el guardia estuviera distraído. Las dos implicaciones fijan B y C.
 
-Ejemplo con `((A ∧ B) ∨ ¬C)` y la asignación `A=V, B=F, C=V`. Primero `V ∧ F = F` y `¬V = F`. Por tanto, `F ∨ F = F`. Cambiar solo `B` a verdadero da `V ∨ F = V`, y cambiar solo `C` a falso desde la asignación original da `F ∨ V = V`. Para comprobar la influencia de `A`, se fijan `B=V, C=V` y se compara `A=F` con `A=V`.
+## Contrato de presentación
 
-| A | B | C | A ∧ B | ¬C | (A ∧ B) ∨ ¬C |
-| --- | --- | --- | --- | --- | --- |
-| F | F | F | F | V | V |
-| F | F | V | F | F | F |
-| F | V | F | F | V | V |
-| F | V | V | F | F | F |
-| V | F | F | F | V | V |
-| V | F | V | F | F | F |
-| V | V | F | V | V | V |
-| V | V | V | V | F | V |
+`RoundView.items()` publica `story`, `narrative`, `difficulty`, `variable-<letra>`, `proposition-<letra>` y `clue-<índice>`. Cada pista lleva el texto en la etiqueta y la expresión en el valor. Tras confirmar se añaden `verdict-<índice>` y `reasoning`. La ronda recibe una única `OracleAction` con un mapa completo de booleanos. La lógica del dominio funciona sin LibGDX.
 
-La fórmula tiene cinco soluciones. La verificación acepta cualquiera de ellas.
-
-## Generación y complejidad
-
-Un `Random` con la semilla de la ronda elige entre 3 y 5 variables. En cada intento se barajan y la recursión las reparte en dos subárboles o introduce una negación si el subárbol cabe en la profundidad restante. Cada hoja usa una variable del reparto. El límite de profundidad es 4 operadores por camino. Con aridad máxima 2, los cuatro niveles contienen como máximo 1 + 2 + 4 + 8 = 15 operadores.
-
-`OracleChallenge` enumera hasta 32 asignaciones. El generador compara filas que difieren en un solo bit para verificar la influencia de cada variable. Un par con resultados distintos demuestra a la vez satisfacibilidad y contingencia. Tras 100 intentos, el respaldo determinista conjuga todas las variables. Todas verdaderas satisfacen la conjunción y cambiar cualquiera de ellas a falso altera el resultado. Una conjunción de cinco variables requiere cuatro operadores.
-
-Con `m` nodos y profundidad `h`, evaluar una asignación recorre cada nodo una vez, en `O(m)` tiempo y `O(h)` pila, suponiendo accesos constantes al mapa. Construir y conservar la tabla cuesta `O(2ⁿ(m+n))` tiempo y `O(n·2ⁿ+h)` espacio, pues cada fila guarda `n` valores. El descubrimiento de variables mediante uniones ordenadas cuesta a lo sumo `O(m n log(n+1))` por recorrido del árbol y se hace fuera del bucle de filas. Comprobar adicionalmente la influencia de las variables cuesta `O(n·2ⁿ)` tiempo y espacio auxiliar constante sobre la tabla. Se procesa un candidato a la vez y el coste por candidato se multiplica como máximo por 100.
-
-## Sesión y contrato de presentación
-
-`CasinoTableFactory` registra `OracleTable` junto a las mesas reales. `DemoTableFactory` conserva los demos para los consumidores que los piden. El consumidor que quiera el backend real crea `new GameSession(graph, new CasinoTableFactory())`. La aplicación de escritorio aún usa su propia composición de mesas.
-
-1. Obtener la ruta a `Vertex.ORACLE` con `getAvailableMoves()` y entrar con `moveTo(Vertex.ORACLE)`.
-2. Llamar a `startRound()`. Leer `formula` y los elementos `variable-<nombre>` desde `RoundView.items()`.
-3. Enviar `playAction(new OracleAction(Map.of("A", true, "B", true, "C", true)))` para el ejemplo anterior. El mapa debe incluir exactamente las variables publicadas. Los controles se construyen a partir de esos elementos porque la asignación completa es una acción compuesta.
-4. Leer `ActionResult`, la vista final y `getGameStatus()`. Una entrada inválida se rechaza y conserva la ronda. Una asignación completa falsa termina la ronda con `RoundOutcome.LOST` y la partida continúa. Aplica el lazo de repetición ya existente. Una asignación verdadera termina con `RoundOutcome.WON` y `GameStatus.WON`. Las acciones posteriores quedan bloqueadas por el estado final.
-
-### Uso con `SessionController`
-
-La interfaz lee el texto de la expresión en el valor del elemento `formula`. Los elementos `variable-<nombre>` contienen el nombre de cada variable en su valor. La lista `RoundView.actions()` está vacía incluso durante una ronda activa porque las elecciones individuales se reúnen en una única acción compuesta al enviar el formulario.
-
-```java
-var assignment = Map.of("A", true, "B", true, "C", true);
-var option = new ActionOption(new OracleAction(assignment), "Enviar asignación");
-var step = controller.act(option);
-```
-
-En este ejemplo, `controller` es el `SessionController` de la pantalla y la fórmula publica exactamente las variables A, B y C. El controlador pasa `option.action()` a `GameApi.playAction`. Una asignación inválida devuelve un paso que conserva la vista de la ronda. Una asignación completa devuelve un paso de ronda terminada. La victoria global se consulta con `GameApi.getGameStatus()`.
-
-El resultado de la ronda es explícito y su premio bruto es cero. Se reutiliza el cobro original. La vista pública expone fórmula y variables. La tabla de verdad permanece como herramienta del dominio.
-
-## Pruebas
-
-`OracleLogicTest` verifica las tablas de los seis conectivos, una fórmula anidada, asignaciones inválidas, soluciones múltiples, inmutabilidad, contingencia e influencia con 1000 semillas, reproducibilidad, diversidad, límites y respaldo. `OracleSessionTest` usa la sesión real con resultados controlados en las mesas previas. Comprueba el desbloqueo, el cobro, el saldo insuficiente, la conservación del desafío, la victoria global y el bloqueo de resoluciones posteriores. Las suites existentes cubren las demás mesas y el contrato de demostración.
-
-```bash
-./gradlew :domain:test
-./gradlew build
-```
+`OraclePuzzleTest` recorre 1000 semillas y enumera todas las asignaciones de cada caso. `OracleSessionTest` cubre el desbloqueo, cobro, rechazo de acciones inválidas, saldo insuficiente, intento único y victoria global.

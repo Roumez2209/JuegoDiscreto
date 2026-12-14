@@ -18,6 +18,18 @@ apply plugin: 'io.github.fourlastor.construo'
 
 import io.github.fourlastor.construo.Target
 
+sourceSets {
+  development {
+    compileClasspath += sourceSets.main.output
+    runtimeClasspath += sourceSets.main.output
+  }
+}
+
+configurations {
+  developmentImplementation.extendsFrom implementation
+  developmentRuntimeOnly.extendsFrom runtimeOnly
+}
+
 sourceSets.main.resources.srcDirs += [ rootProject.file('assets').path ]
 tasks.named("processResources") {
   exclude "audio/music/background.ogg"
@@ -36,6 +48,11 @@ dependencies {
   implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
   implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
   implementation project(':core')
+  developmentImplementation project(':domain')
+  testImplementation sourceSets.development.output
+  testImplementation project(':domain')
+  testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-backend-lwjgl3:$graalHelperVersion"
@@ -52,9 +69,21 @@ dependencies {
   }
 }
 
+tasks.named('test') {
+  useJUnitPlatform()
+}
+
 def os = System.properties['os.name'].toLowerCase(Locale.ROOT)
 
 run {
+  def debugTable = providers.gradleProperty('debugTable')
+  if (debugTable.present) {
+    mainClass.set('com.graphsyndicate.core.lwjgl3.DevelopmentLauncher')
+    classpath = sourceSets.development.runtimeClasspath
+    args debugTable.get()
+    def seed = providers.gradleProperty('seed')
+    if (seed.present) args seed.get()
+  }
   workingDir = rootProject.file('assets').path
 // You can uncomment the next line if your IDE claims a build failure even when the app closed properly.
   //setIgnoreExitValue(true)

@@ -1,12 +1,12 @@
 package com.graphsyndicate.domain;
 
-import com.graphsyndicate.domain.demo.DemoTableFactory;
 import com.graphsyndicate.domain.games.blackjack.BlackjackTable;
 import com.graphsyndicate.domain.games.oracle.OracleAction;
-import com.graphsyndicate.domain.games.oracle.OracleChallengeGenerator;
+import com.graphsyndicate.domain.games.oracle.OraclePuzzle;
 import com.graphsyndicate.domain.games.oracle.OracleTable;
 import com.graphsyndicate.domain.games.poker.PokerTable;
 import com.graphsyndicate.domain.games.roulette.RouletteTable;
+import com.graphsyndicate.domain.games.slot.SlotTable;
 import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.map.Vertex;
 import com.graphsyndicate.domain.table.CasinoTableFactory;
@@ -23,17 +23,18 @@ class OracleSessionTest {
     private static final int ORACLE_ENTRY = 40;
 
     @Test
-    void factoryRegistersRealTablesAndPreservesSlot() {
+    void factoryRegistersRealTablesAndRequiresFreeSlotEntry() {
         var factory = new CasinoTableFactory();
         assertInstanceOf(OracleTable.class, factory.create(TableType.ORACLE));
         assertInstanceOf(RouletteTable.class, factory.create(TableType.ROULETTE));
         assertInstanceOf(PokerTable.class, factory.create(TableType.POKER));
         assertInstanceOf(BlackjackTable.class, factory.create(TableType.BLACKJACK));
-        var slot = factory.create(TableType.SLOT);
-        var demo = new DemoTableFactory().create(TableType.SLOT);
-        slot.start(15, SEED);
-        demo.start(15, SEED);
-        assertEquals(demo.view(), slot.view());
+        var slot = assertInstanceOf(SlotTable.class, factory.create(TableType.SLOT));
+        assertThrows(IllegalArgumentException.class, () -> slot.start(15, SEED));
+        slot.start(0, SEED);
+        assertEquals(RoundOutcome.PENDING, slot.view().outcome());
+        assertEquals(3, slot.view().items().size());
+        assertEquals(1, slot.view().actions().size());
     }
 
     @Test
@@ -57,9 +58,9 @@ class OracleSessionTest {
         assertEquals(before - ORACLE_ENTRY, session.getTokens());
         assertTrue(session.startRound().success());
         var view = session.getRoundView();
-        var expected = new OracleChallengeGenerator().generate(SEED);
-        assertEquals(expected.formula().toString(), view.items().getFirst().value());
-        assertEquals(expected.variables(), view.items().subList(1, view.items().size()).stream()
+        var expected = OraclePuzzle.generate(SEED).challenge();
+        assertEquals(OraclePuzzle.generate(SEED).title(), view.items().getFirst().value());
+        assertEquals(expected.variables(), view.items().stream().filter(item -> item.id().startsWith("variable-"))
                 .map(item -> item.value()).toList());
         assertFalse(session.startRound().success());
         assertSame(view, session.getRoundView());
@@ -96,7 +97,7 @@ class OracleSessionTest {
         assertTrue(result.finished());
         assertEquals(RoundPhase.FINISHED, session.getRoundPhase());
         assertEquals(RoundOutcome.LOST, result.round().outcome());
-        assertEquals(items, result.round().items());
+        assertEquals(items, result.round().items().subList(0, items.size()));
         assertEquals(GameStatus.IN_PROGRESS, session.getGameStatus());
         assertEquals(0, result.paidOut());
         assertEquals(ActionStatus.NO_ACTIVE_ROUND, session.playAction(answer(true)).status());
@@ -126,7 +127,7 @@ class OracleSessionTest {
     }
 
     private OracleAction answer(boolean value) {
-        var challenge = new OracleChallengeGenerator().generate(SEED);
+        var challenge = OraclePuzzle.generate(SEED).challenge();
         return new OracleAction(challenge.truthTable().stream().filter(row -> row.value() == value)
                 .findFirst().orElseThrow().assignment());
     }

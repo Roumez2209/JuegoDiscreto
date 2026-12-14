@@ -1,6 +1,7 @@
 package com.graphsyndicate.core.screens;
 
 import com.graphsyndicate.core.GraphSyndicateGame;
+import com.graphsyndicate.core.audio.AvSettings.Option;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.session.SessionController;
 import com.graphsyndicate.core.character.CharacterEmotion;
@@ -12,11 +13,7 @@ import com.graphsyndicate.core.ui.theme.Theme;
 import com.graphsyndicate.domain.GameState;
 import com.graphsyndicate.domain.GameStatus;
 
-/**
- * End-of-game screen, opened by the map when {@code getGameStatus()} is no longer IN_PROGRESS.
- * In S1-06 the session always reports IN_PROGRESS, so this screen is ready for the future end rules
- * but is not reachable during a normal game yet.
- */
+/** Presents the terminal session and its one-time finale. */
 public final class ResultScreen extends BaseScreen {
 
     public ResultScreen(GraphSyndicateGame game) {
@@ -36,6 +33,8 @@ public final class ResultScreen extends BaseScreen {
         if (game.ambientMotion()) {
             panel.reveal();
         }
+        panel.add(UiText.accent(status == GameStatus.WON ? "Desafío del Oráculo superado"
+                : status == GameStatus.LOST ? "Se agotaron las rutas disponibles" : "Partida en curso", skin)).row();
         panel.add(UiText.body("Saldo final: " + state.tokens() + " fichas", skin)).padTop(Theme.PAD_M).row();
         panel.add(UiText.body("Mesas completadas: " + state.playedTables().size(), skin)).row();
         panel.add(UiText.body("Racha final: " + state.winStreak(), skin)).padBottom(Theme.PAD_M).row();
@@ -49,8 +48,18 @@ public final class ResultScreen extends BaseScreen {
             });
             panel.add(medallion).size(Theme.MEDALLION_WIDTH, Theme.MEDALLION_HEIGHT).padBottom(Theme.PAD_M).row();
         }
+        panel.add(new CasinoButton("Nueva partida", CasinoButton.Variant.PRIMARY, skin,
+                () -> goTo(ScreenId.CHARACTER_SELECTION))).width(320).height(Theme.BUTTON_HEIGHT).padBottom(5).row();
         panel.add(new CasinoButton("Menú principal", CasinoButton.Variant.PRIMARY, skin, game::abandonSession))
                 .width(320).height(Theme.BUTTON_HEIGHT);
-        root.add(panel);
+        boolean first = session.consumeFinale();
+        if (first && game.ambientMotion() && !game.settings().get(Option.SKIP)) {
+            root.add(new CasinoFinale(game, session, status, () -> {
+                root.clearChildren();
+                root.add(panel);
+            }));
+        } else {
+            root.add(panel);
+        }
     }
 }

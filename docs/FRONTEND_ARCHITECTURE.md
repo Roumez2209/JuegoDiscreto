@@ -104,8 +104,8 @@ Los recursos, su procedencia y los prompts se detallan en [ASSET_MANIFEST.md](AS
 2. `GameApi` publica las opciones de movimiento y el estado. El `Graph` compartido al construir el juego proporciona al mapa todas las conexiones y pesos. Las posiciones de los nodos pertenecen a `MapLayout`.
 3. `GameApi` no expone el nombre del jugador (existe `GameSession.getPlayerName()`, que no forma parte de la interfaz), por lo que el HUD no lo muestra.
 4. No hay operación para conocer la última devolución si se reentra a una ronda `FINISHED`. `SessionController` recuerda el `paidOut` de la acción que la cerró y, si no lo conoce, no lo muestra.
-5. SLOT no es alcanzable: se dibuja como nodo de bonus inactivo y su activación queda para la tarea del bonus.
-6. Póker, Blackjack, Oráculo y SLOT usan `DemoTableFactory`. Las rondas de demostración devuelven la entrada completa y publican `RoundOutcome.DEMO`. Ruleta utiliza el dominio real.
+5. El mapa excluye SLOT de los movimientos voluntarios. La sesión puede abrirlo como bonus cuando se autoriza el evento.
+6. El lanzador usa Ruleta, Póker de tres cartas, Blackjack, Oráculo y SLOT del dominio. `DemoTableFactory` se conserva para pruebas y demostraciones.
 7. El contrato identifica `ORACLE_LOCKED` cuando ese es el motivo de un movimiento publicado hacia el Oráculo. La interfaz lo muestra en el detalle de la ruta y conserva la precedencia de otros motivos que informe la sesión.
 
 ## Pruebas
