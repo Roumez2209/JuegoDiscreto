@@ -17,7 +17,7 @@ La aplicación de escritorio usa `CasinoTableFactory`. Ruleta, Póker, Blackjack
 
 ## Cierre
 
-El controlador permite consumir la secuencia una vez por sesión y solo si `GameStatus` es terminal. En la derrota, el encargado anuncia el cierre y las puertas se cierran tras la salida. En la victoria, el Oráculo reconoce la solución, se celebra y suena la pista Celestial. Se puede omitir la escena. El resumen presenta saldo, mesas y racha, y ofrece nueva partida o menú.
+El controlador permite consumir la secuencia una vez por sesión y solo si `GameStatus` es terminal. En la derrota, dos guardias agarran y levantan al personaje, lo lanzan al exterior y cierran las puertas. [Cinemáticas](CINEMATICA.md). En la victoria, el Oráculo reconoce la solución, se celebra y suena la pista Celestial. Se puede omitir la escena. El resumen presenta saldo, mesas y racha, y ofrece nueva partida o menú.
 
 ## Audio y recursos
 
