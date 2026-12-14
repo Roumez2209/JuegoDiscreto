@@ -57,7 +57,7 @@ public final class MapScreen extends BaseScreen {
         super(game);
         session = game.session();
         root.padBottom(20);
-        background.frontPalette("153e33", "ae7843");
+        if (!game.hasSession()) background.frontPalette("153e33", "ae7843");
         art = new MapMedallion.Art();
 
         NavigationBar nav = new NavigationBar("Mapa del casino", skin);

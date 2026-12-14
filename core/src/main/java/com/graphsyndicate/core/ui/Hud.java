@@ -41,6 +41,7 @@ public class Hud extends Panel {
         completed = UiText.muted("", skin);
         oracle = UiText.muted("", skin);
         tokens = new TokenIndicator(skin);
+        tokens.accent(game.characterTheme().route());
         streak = new StreakIndicator(skin);
         pad(4, Theme.PAD_M, 4, Theme.PAD_M);
         if (map) {
@@ -59,6 +60,7 @@ public class Hud extends Panel {
         Panel account = new Panel(skin, Look.DEFAULT);
         // The textured face has a three-unit border and a five-unit drop shadow.
         // Reserve insets independently of the text width and keep both rows centered in the face.
+        account.setBackground(skin.newDrawable(account.getBackground(), game.characterTheme().panel()));
         account.pad(6, 12, 11, 12);
         account.add(tokens).center().padRight(Theme.PAD_M);
         account.add(streak).center();

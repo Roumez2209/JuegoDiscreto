@@ -1,6 +1,7 @@
 package com.graphsyndicate.core.ui;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
@@ -61,6 +62,15 @@ public class CasinoButton extends TextButton {
                 }
             });
         }
+    }
+
+    public CasinoButton accent(Skin skin, Color tint) {
+        var style = new TextButtonStyle(getStyle());
+        style.up = skin.newDrawable(style.up, tint);
+        style.down = skin.newDrawable(style.down, tint);
+        style.over = skin.newDrawable(style.over, tint);
+        setStyle(style);
+        return this;
     }
 
     public CasinoButton enabled(boolean enabled) {

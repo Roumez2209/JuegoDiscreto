@@ -78,7 +78,7 @@ public final class TableScreen extends BaseScreen {
         boolean rouletteTable = session != null && session.state().currentVertex() == Vertex.ROULETTE;
         if (rouletteTable) {
             root.padTop(13).padBottom(12);
-            background.frontPalette("153e33", "ae7843");
+            if (!game.hasSession()) background.frontPalette("153e33", "ae7843");
         }
 
         nav = new NavigationBar("Mesa", skin);

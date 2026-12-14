@@ -50,7 +50,7 @@ public final class OracleRenderer implements RoundRenderer {
         var confirm = new CasinoButton("Presentar asignación", CasinoButton.Variant.PRIMARY, skin, () -> {
             onAction.accept(new ActionOption(new OracleAction(assignment), "Presentar asignación"));
         });
-        confirm.enabled(false);
+        confirm.accent(skin, game.characterTheme().button()).enabled(false);
         var variables = view.items().stream().filter(item -> item.id().startsWith("variable-")).toList();
         for (var variable : variables) {
             String name = variable.value();

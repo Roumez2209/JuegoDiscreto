@@ -13,6 +13,7 @@ import com.graphsyndicate.core.audio.AvSettings.Option;
 import com.graphsyndicate.core.character.CharacterArt;
 import com.graphsyndicate.core.character.CharacterCatalog;
 import com.graphsyndicate.core.character.CharacterDefinition;
+import com.graphsyndicate.core.character.CharacterTheme;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.screens.CharacterSelectionScreen;
 import com.graphsyndicate.core.navigation.ScreenNavigator;
@@ -243,6 +244,10 @@ public class GraphSyndicateGame extends Game {
         admission = null;
         pendingNotice = null;
         navigator.goTo(ScreenId.MAIN_MENU);
+    }
+
+    public CharacterTheme characterTheme() {
+        return CharacterTheme.of(session == null ? null : session.character());
     }
 
     public boolean hasSession() {

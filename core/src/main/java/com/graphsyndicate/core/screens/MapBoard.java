@@ -43,6 +43,7 @@ final class MapBoard extends Group {
 
     private final GraphSyndicateGame game;
     private final TextureRegion pixel;
+    private final Color selectionInk;
     private final MapMedallion.Art art;
     private final List<Track> tracks = new ArrayList<>();
     private final Map<Vertex, Place> places = new EnumMap<>(Vertex.class);
@@ -61,6 +62,7 @@ final class MapBoard extends Group {
         this.art = art;
         Skin skin = game.skin();
         pixel = skin.getRegion(Styles.WHITE);
+        selectionInk = game.characterTheme().route();
         setSize(MapLayout.WIDTH, MapLayout.HEIGHT);
         setTouchable(Touchable.childrenOnly);
         RouteLayer layer = new RouteLayer();
@@ -244,7 +246,7 @@ final class MapBoard extends Group {
             boolean enabled = option != null && option.enabled();
             boolean locked = option != null && option.reason() == MoveStatus.ORACLE_LOCKED;
             boolean done = state.playedTables().contains(vertex);
-            Color rim = current ? Theme.CREAM : chosen || landing ? Theme.GOLD : enabled ? EMERALD
+            Color rim = current ? Theme.CREAM : chosen || landing ? selectionInk : enabled ? EMERALD
                     : locked ? LOCKED : Theme.GOLD_DARK;
             icon.appearance(rim, current || landing || enabled || done ? 1 : locked ? .57f : .72f,
                     current || landing || chosen ? .93f : enabled ? .77f : locked ? .58f : .16f,
@@ -322,7 +324,7 @@ final class MapBoard extends Group {
 
         Color ink() {
             MoveOption option = option();
-            if (chosen()) return Theme.GOLD;
+            if (chosen()) return selectionInk;
             if (option == null) return Theme.CREAM;
             return option.enabled() ? EMERALD : LOCKED;
         }
