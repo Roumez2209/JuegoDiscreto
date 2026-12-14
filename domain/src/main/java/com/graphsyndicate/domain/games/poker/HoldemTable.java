@@ -38,6 +38,7 @@ public final class HoldemTable implements InspectableTable {
     private boolean playerButton = true;
     private RoundOutcome outcome = RoundOutcome.PENDING;
     private HoldemHand playerBest, rivalBest;
+    private HoldemAction.Kind event;
 
     public HoldemTable() { this(new HoldemOpponent()); }
 
@@ -84,6 +85,7 @@ public final class HoldemTable implements InspectableTable {
                 || !legal().contains(bet)) {
             return new TurnResult(false, isFinished(), "La acción no está disponible.");
         }
+        event = null;
         apply(bet);
         playRival();
         return new TurnResult(true, isFinished(), isFinished() ? verdict() : history.getLast());
@@ -125,6 +127,7 @@ public final class HoldemTable implements InspectableTable {
 
     private void apply(HoldemAction action) {
         history.add((seat == PLAYER ? "Tú · " : "Rival · ") + label(action));
+        if (action.kind() == ALL_IN || action.kind() == FOLD && event == null) event = action.kind();
         if (action.kind() == FOLD) {
             settle(1 - seat, seat == PLAYER ? RoundOutcome.FOLD : RoundOutcome.WON);
             return;
@@ -206,6 +209,7 @@ public final class HoldemTable implements InspectableTable {
         text(items, "holdem.player", "Tu stack", Integer.toString(stack[PLAYER]));
         text(items, "holdem.rival", "Stack rival", Integer.toString(stack[RIVAL]));
         text(items, "holdem.pot", isFinished() ? "Bote repartido" : "Bote", Integer.toString(isFinished() ? potAwarded : pot()));
+        if (event != null) text(items, "holdem.event", "Acción pública", event.name());
         if (!isFinished()) text(items, "holdem.call", "Por igualar", Integer.toString(due()));
         cards(items, "player", player, true);
         cards(items, "community", board, true);

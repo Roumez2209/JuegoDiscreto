@@ -31,8 +31,8 @@ public final class TableDialogue extends Panel {
 
     public void show(TableType table, TableMood mood, String protagonist, boolean analytical) {
         int nextPriority = switch (mood) {
-            case WIN, DRAW, LOSS, BUST -> 3;
-            case BONUS, PRESSURE, TWENTY_ONE -> 2;
+            case WIN, DRAW, LOSS, BUST, RETREAT -> 3;
+            case BONUS, PRESSURE, TWENTY_ONE, ALL_IN -> 2;
             default -> 1;
         };
         if (remaining > 0 && (mood == last || nextPriority <= priority)) return;
@@ -69,6 +69,8 @@ public final class TableDialogue extends Panel {
             case WIN, TWENTY_ONE -> table == TableType.ORACLE ? "Has encontrado la verdad." : "Bien jugado.";
             case LOSS, BUST -> "La mesa ha hablado.";
             case DRAW -> "La cuenta queda igualada.";
+            case RETREAT -> "Recojo la mano.";
+            case ALL_IN -> "Las fichas quedan sobre el fieltro.";
             case PRESSURE -> "¿Quieres seguir?";
             default -> switch (table) {
                 case ROULETTE -> "Cierren las apuestas cuando estén listos.";
@@ -98,6 +100,10 @@ public final class TableDialogue extends Panel {
             case WIN -> analytical ? new String[]{"Esa decisión funcionó.", "Buen resultado."}
                     : new String[]{"¡Esta es nuestra!", "Te dije que podíamos."};
             case DRAW -> new String[]{"Seguimos en pie.", "La casa y yo quedamos a mano."};
+            case RETREAT -> analytical ? new String[]{"Protejo el stack.", "Hasta aquí llega esta mano."}
+                    : new String[]{"Me guardo las fichas para otra.", "Esta no me convence."};
+            case ALL_IN -> analytical ? new String[]{"El bote ya está comprometido.", "Veamos la última carta."}
+                    : new String[]{"Ahora sí, todo sobre la mesa.", "Que hablen esas cartas."};
             case LOSS -> analytical ? new String[]{"Revisaré esa decisión.", "Todavía puedo cambiar el plan."}
                     : new String[]{"Esa dolió.", "La próxima será distinta."};
         };
