@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.HashSet;
 import java.util.Random;
 
+/** European roulette with one zero and 36 numbered red or black pockets. */
 public class RouletteRules {
 
     public static final int STAKE = 15;
@@ -125,6 +126,15 @@ public class RouletteRules {
         return numbers;
     }
 
+    /**
+     * Computes the gross return for a fixed stake. A winning bet covering k of
+     * the 37 pockets pays 36 times the stake divided by k, including the stake.
+     *
+     * @param bet selected wager and its set of winning pockets
+     * @param result number drawn by the wheel
+     * @return gross payout in tokens
+     * @throws IllegalArgumentException if the wheel result is outside 0 through 36
+     */
     public int calculatePayout(
             RouletteBet bet,
             int result

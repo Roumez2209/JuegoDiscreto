@@ -22,6 +22,15 @@ public record HoldemHand(Category category, List<Integer> ranks, List<PokerCard>
         cards = List.copyOf(cards);
     }
 
+    /**
+     * Compares all five-card subsets, including all 21 subsets of a seven-card hand.
+     * The mask scan takes O(n × 2ⁿ) time and uses O(1) auxiliary space for the
+     * fixed-size candidate hand and ranking data.
+     *
+     * @param available private and visible community cards available to this player
+     * @return the highest category and kicker sequence among all subsets
+     * @throws IllegalArgumentException if the input does not contain five to seven distinct cards
+     */
     public static HoldemHand best(List<PokerCard> available) {
         if (available.size() < 5 || available.size() > 7 || available.stream().distinct().count() != available.size()) {
             throw new IllegalArgumentException("Five to seven distinct cards are required");
@@ -46,6 +55,7 @@ public record HoldemHand(Category category, List<Integer> ranks, List<PokerCard>
                 .sorted(Comparator.<Integer>comparingInt(rank -> counts[rank])
                         .thenComparingInt(rank -> rank).reversed()).toList();
         int high = groups.getFirst();
+        // The wheel treats the ace as low and compares as a five-high straight.
         int straight = groups.size() != 5 ? 0
                 : high - groups.getLast() == 4 ? high
                 : groups.equals(List.of(14, 5, 4, 3, 2)) ? 5 : 0;
