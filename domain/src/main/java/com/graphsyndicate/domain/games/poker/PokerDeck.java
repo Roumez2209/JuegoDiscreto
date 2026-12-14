@@ -30,5 +30,4 @@ public class PokerDeck {
         int index = random.nextInt(deckCards.size());
         return deckCards.remove(index); //we return the card we just have deleted
     }
-
 }
