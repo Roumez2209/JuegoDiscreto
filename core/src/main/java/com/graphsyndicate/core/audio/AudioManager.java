@@ -31,7 +31,7 @@ public final class AudioManager implements Disposable {
 
     public enum Cue {
         CARD_SLIDE, CARD_FLIP, CHIP, COLLISION, STACK, COUNT, WELCOME, DOOR, HOVER, PRESS, SELECT,
-        TRANSITION, PAYMENT, VICTORY, LOSS, REFUND, CHARACTER, DIALOGUE,
+        INTRO_RAIN, TRANSITION, PAYMENT, VICTORY, LOSS, REFUND, CHARACTER, DIALOGUE,
         CHIP_SELECT, CHIP_REMOVE, BET_COMMIT, WHEEL_DRIVE, BALL_TICK, WHEEL_RESULT,
         BALANCE_TICK, WINDOW_OPEN, WINDOW_CLOSE, ERROR,
         PROFILE_SELECT, PROFILE_CONFIRM, PROFILE_WIN, PROFILE_LOSS, PROFILE_REACT,
@@ -221,6 +221,14 @@ public final class AudioManager implements Disposable {
         paused = false;
     }
 
+    public void stop(Cue cue) {
+        voices.removeIf(voice -> {
+            if (voice.cue() != cue) return false;
+            voice.sound().stop(voice.id());
+            return true;
+        });
+    }
+
     public void play(Cue cue) {
         play(cue, 0.96f + 0.013f * (variation++ & 7), 0f);
     }
@@ -275,6 +283,7 @@ public final class AudioManager implements Disposable {
             case PROFILE_WIN -> .84f;
             case PROFILE_LOSS -> .54f;
             case HOVER -> .16f;
+            case INTRO_RAIN -> .42f;
             case BALANCE_TICK -> .23f;
             case PRESS -> .32f;
             case BALL_TICK -> .48f;
@@ -290,6 +299,7 @@ public final class AudioManager implements Disposable {
             int duration = switch (cue) {
                 case VICTORY, WELCOME -> 650;
                 case DOOR -> 500;
+                case INTRO_RAIN -> 5000;
                 case CAT_DANCE -> 1850;
                 case TATO_DANCE, TATO_JACKPOT -> 1100;
                 case TATO_SALUTE, TATO_COMFORT -> 600;

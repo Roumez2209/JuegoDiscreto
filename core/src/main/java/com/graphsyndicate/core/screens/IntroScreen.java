@@ -49,6 +49,11 @@ public final class IntroScreen extends BaseScreen {
         });
     }
 
+    @Override public void hide() {
+        game.audio().stop(AudioManager.Cue.INTRO_RAIN);
+        super.hide();
+    }
+
     private void finish() {
         if (!game.navigator().hasPending()) goTo(ScreenId.MAIN_MENU);
     }
@@ -70,7 +75,11 @@ public final class IntroScreen extends BaseScreen {
         if (scene != soundedScene) {
             soundedScene = scene;
             switch (scene) {
-                case 1 -> game.audio().play(AudioManager.Cue.CARD_SLIDE);
+                case 0 -> game.audio().play(AudioManager.Cue.INTRO_RAIN, 1f, 0f);
+                case 1 -> {
+                    game.audio().stop(AudioManager.Cue.INTRO_RAIN);
+                    game.audio().play(AudioManager.Cue.CARD_SLIDE);
+                }
                 case 2, 4 -> game.audio().play(AudioManager.Cue.DOOR);
                 case 3 -> game.audio().play(AudioManager.Cue.STACK);
                 case 5 -> game.audio().play(AudioManager.Cue.TRANSITION);
@@ -97,6 +106,7 @@ public final class IntroScreen extends BaseScreen {
     private final class Picture extends Actor {
         private final TextureRegion pixel = skin.getRegion(Styles.WHITE);
         private final Label sign = UiText.heading("GRAPH SYNDICATE", skin);
+        private final Label invitation = UiText.small("Una invitación. Cincuenta fichas. Una oportunidad.", skin);
         private final Label tables = UiText.accent("RULETA     ·     PÓKER     ·     BLACKJACK", skin);
 
         Picture() { setTouchable(Touchable.disabled); }
@@ -132,6 +142,10 @@ public final class IntroScreen extends BaseScreen {
                 float gap = 190 * MathUtils.clamp(scene == 2 ? (t - 2) / 3 : 1 - t / 3, 0, 1);
                 box(batch, "694c42", center - 220, floor, 440, h * .54f);
                 box(batch, "241727", center - 204, floor + 8, 408, h * .49f);
+                if (scene == 2) {
+                    batch.setColor(Color.WHITE);
+                    batch.draw(skin.getRegion("salon"), center - 204, floor + 8, 408, h * .49f);
+                }
                 box(batch, "ab7840", center - 204, floor + 8, 200 - gap, h * .49f);
                 box(batch, "ab7840", center + 4 + gap, floor + 8, 200 - gap, h * .49f);
                 if (scene == 2 && (t > 1.7 || (int) (t * 12) % 3 == 0))
@@ -151,7 +165,8 @@ public final class IntroScreen extends BaseScreen {
                 float y = h * .64f + MathUtils.sin(t * 3) * 11;
                 box(batch, "bb894f", center - width / 2, y, width, 114);
                 box(batch, "171323", center - width / 2 + 4, y + 4, width - 8, 106);
-                drawSign(batch, center, y + 48);
+                drawSign(batch, center, y + 60);
+                if (width > 300) drawLabel(batch, invitation, center, y + 27);
             }
             if (scene == 3) {
                 sprite(batch, game.characterArt().region("taquilla/owner-deal"), center + 115, floor + 55, 305);
