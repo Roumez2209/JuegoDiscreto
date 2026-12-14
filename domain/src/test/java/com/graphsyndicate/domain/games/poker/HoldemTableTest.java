@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class HoldemTableTest {
     @Test
     void blindOptionThenCheckDownRevealsThreeOneOneAndKeepsHoleCardsPrivate() {
-        var table = new HoldemTable(new HoldemOpponent());
+        var table = passiveTable();
         table.start(25, 41);
         assertEquals("3", value(table, "holdem.pot"));
         assertEquals("1", value(table, "holdem.call"));
@@ -36,7 +36,7 @@ class HoldemTableTest {
 
     @Test
     void raisesAndAllInRespectTheEffectiveStackAndAClosedHandCannotPayAgain() {
-        var table = new HoldemTable(new HoldemOpponent());
+        var table = passiveTable();
         table.start(25, 73);
         assertTrue(table.act(new HoldemAction(RAISE, 4)).accepted());
         assertEquals("8", value(table, "holdem.pot"));
@@ -55,6 +55,35 @@ class HoldemTableTest {
         assertEquals(RoundOutcome.FOLD, table.view().outcome());
         assertEquals(24, table.payout());
         assertEquals("HIDDEN", value(table, "house.card.0"));
+    }
+
+    @Test
+    void rivalIsReproducibleAndCompletesAHandAcrossSeeds() {
+        for (int seed = 0; seed < 12; seed++) {
+            var left = new HoldemTable();
+            var right = new HoldemTable();
+            left.playerOnButton(seed % 2 == 0);
+            right.playerOnButton(seed % 2 == 0);
+            left.start(25, seed);
+            right.start(25, seed);
+            int actions = 0;
+            while (!left.isFinished()) {
+                assertEquals(left.view(), right.view());
+                var action = left.view().actions().getFirst().action();
+                assertEquals(left.act(action), right.act(action));
+                assertTrue(++actions < 20);
+            }
+            assertEquals(left.view(), right.view());
+            assertEquals(50, left.payout() + Integer.parseInt(value(left, "holdem.rival")));
+        }
+    }
+
+    private HoldemTable passiveTable() {
+        return new HoldemTable(new HoldemOpponent() {
+            @Override HoldemAction choose(Context context, List<HoldemAction> options) {
+                return options.getFirst();
+            }
+        });
     }
 
     private long community(HoldemTable table) {
