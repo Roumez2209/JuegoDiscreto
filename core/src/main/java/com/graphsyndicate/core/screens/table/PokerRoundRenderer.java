@@ -559,7 +559,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
 
                 var cell = strip.add(slot).size(
                         width,
-                        view.finished() ? 70 : 83
+                        view.finished() ? 80 : 83
                 );
 
                 if (community) {
