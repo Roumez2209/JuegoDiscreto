@@ -63,6 +63,10 @@ class DevelopmentSessionTest {
         if (table == TableType.SLOT) {
             assertEquals(Vertex.ROULETTE, session.state().currentVertex());
             assertNull(session.state().bonusOrigin());
+            assertFalse(session.slotBonusReady());
+            assertTrue(session.availableMoves().stream().noneMatch(move -> move.destination() == Vertex.SLOT));
+            assertEquals(UiStep.Kind.RETURN_TO_MAP, session.act(action).kind());
+            assertEquals(before + result.paidOut(), session.state().tokens());
         }
         if (table == TableType.ORACLE) assertEquals(GameStatus.WON, session.gameStatus());
     }
