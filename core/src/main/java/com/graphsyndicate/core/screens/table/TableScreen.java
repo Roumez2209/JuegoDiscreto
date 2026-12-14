@@ -63,6 +63,7 @@ public final class TableScreen extends BaseScreen {
     private boolean revealing;
     private BlackjackRenderer.Board blackjack;
     private PokerRoundRenderer.Board poker;
+    private HoldemRenderer.Hand holdem;
     private SlotRenderer.Reels slot;
     private final MapTravel replay = new MapTravel();
     private ReplayControl tableReplay;
@@ -172,6 +173,7 @@ public final class TableScreen extends BaseScreen {
             revealing = false;
             if (blackjack != null && step.kind() == UiStep.Kind.STAY) blackjack.enable(true);
             if (poker != null && step.kind() == UiStep.Kind.STAY) poker.ready();
+            if (holdem != null && step.kind() == UiStep.Kind.STAY) holdem.ready(true);
             if (roulette != null && step.kind() == UiStep.Kind.STAY) roulette.reject();
             apply(step);
             return;
@@ -227,16 +229,23 @@ public final class TableScreen extends BaseScreen {
                     session.gameStatus() == GameStatus.IN_PROGRESS ? ScreenId.MAP : ScreenId.RESULT);
             return;
         }
+        if (holdem != null && !session.slotBonusReady() && session.gameStatus() == GameStatus.IN_PROGRESS) {
+            holdem.addAction(Actions.sequence(Actions.delay(holdem.revealTime), Actions.run(() -> {
+                presentMood(step.round());
+                if (step.paidOut() > 0) showPayout(step.paidOut(), step.round().outcome() == RoundOutcome.WON);
+            })));
+            return;
+        }
         if (session.slotBonusReady()) {
             revealing = true;
             banner.show("Bonus SLOT · entrada gratuita", MessageBanner.Tone.SUCCESS);
-            float revealTime = blackjack == null ? 0 : blackjack.revealTime;
+            float revealTime = blackjack != null ? blackjack.revealTime : holdem != null ? holdem.revealTime : 0;
             scheduleDeparture(revealTime + (game.ambientMotion() ? 1.8f : .55f), ScreenId.TABLE);
             return;
         }
         if (session.gameStatus() != GameStatus.IN_PROGRESS) {
             revealing = true;
-            float revealTime = blackjack == null ? 0 : blackjack.revealTime;
+            float revealTime = blackjack != null ? blackjack.revealTime : holdem != null ? holdem.revealTime : 0;
             scheduleDeparture(revealTime + (game.ambientMotion() ? 2.2f : 1f), ScreenId.RESULT);
             return;
         }
@@ -350,7 +359,7 @@ public final class TableScreen extends BaseScreen {
     }
 
     private String payoutText(RoundOutcome outcome, int paidOut) {
-        if (slot != null || poker != null || blackjack != null) return "Premio bruto: " + paidOut + " fichas";
+        if (slot != null || poker != null || holdem != null || blackjack != null) return "Premio bruto: " + paidOut + " fichas";
         if (outcome == RoundOutcome.WON) {
             long gain = (long) paidOut - session.acceptedEntryCost();
             return gain > 0 ? "Ganancia neta: +" + gain + " fichas" : "Premio: " + paidOut + " fichas";
@@ -402,15 +411,21 @@ public final class TableScreen extends BaseScreen {
             roundBody.clearChildren();
             var board = renderer instanceof BlackjackRenderer && blackjack != null
                     ? new BlackjackRenderer.Board(view, blackjack.view, skin, this::onAction, game.ambientMotion(), game.audio()::play)
+                    : holdem != null && HoldemRenderer.supports(view)
+                    ? new HoldemRenderer.Hand(game, view, holdem.view, skin, this::onAction)
                     : renderer.render(view, skin, this::onAction);
             blackjack = board instanceof BlackjackRenderer.Board hand ? hand : null;
             slot = board instanceof SlotRenderer.Reels reels ? reels : null;
+            holdem = board instanceof HoldemRenderer.Hand hand ? hand : null;
             poker = board instanceof PokerRoundRenderer.Board cards ? cards : null;
             roulette = board instanceof RouletteRoundRenderer.Presentation specialized ? specialized : null;
             roundBody.add(board).grow();
             if ((poker == null && blackjack == null) || !view.finished()) roundBody.row();
         }
-        if (blackjack == null || blackjack.revealTime == 0) {
+        if (holdem != null && holdem.revealTime > 0) {
+            if (!view.finished()) holdem.addAction(Actions.sequence(Actions.delay(holdem.revealTime),
+                    Actions.run(() -> presentMood(view))));
+        } else if (blackjack == null || blackjack.revealTime == 0) {
             presentMood(view);
         } else if (!view.finished()) {
             blackjack.addAction(Actions.sequence(Actions.delay(blackjack.revealTime),
@@ -441,7 +456,18 @@ public final class TableScreen extends BaseScreen {
                     else reactToResult(view.outcome() == RoundOutcome.WON);
                     presentMood(view);
                 })));
-            } else if (view.finished()) roundBody.add(resultPanel(view, paidOut)).padTop(Theme.PAD_M);
+            } else if (view.finished()) {
+                Table result = resultPanel(view, paidOut);
+                roundBody.add(result).padTop(Theme.PAD_M);
+                if (holdem != null && holdem.revealTime > 0) {
+                    result.setVisible(false);
+                    holdem.addAction(Actions.sequence(Actions.delay(holdem.revealTime), Actions.run(() -> {
+                        result.setVisible(true);
+                        roundMessage.setText(view.message());
+                    })));
+                    roundMessage.setText("Revelando la mano");
+                }
+            }
         }
     }
 
@@ -479,6 +505,11 @@ public final class TableScreen extends BaseScreen {
                             new com.graphsyndicate.core.ui.PokerSummaryDialog(view, paidOut, session.state().tokens(), skin).show(stage, null);
                         else showResultOverlay(view, paidOut, view.outcome() == RoundOutcome.WON);
                     })).height(40).row();
+        }
+        if (holdem != null) {
+            tableReplay = new ReplayControl(skin, this::playAgain);
+            refreshReplay(null);
+            result.add(tableReplay).growX().padBottom(4).row();
         }
         Table choices = poker == null ? result : new Table();
         if (poker != null) {

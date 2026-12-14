@@ -32,7 +32,9 @@ public final class GameApiFactories {
     }
 
     public static TableFactory casinoTables() {
-        return new CasinoTableFactory();
+        TableFactory other = new CasinoTableFactory();
+        return type -> type == com.graphsyndicate.domain.table.TableType.POKER
+                ? new com.graphsyndicate.domain.games.poker.HoldemTable() : other.create(type);
     }
 
     public static Supplier<GameApi> withTables(Graph graph, TableFactory tables) {
