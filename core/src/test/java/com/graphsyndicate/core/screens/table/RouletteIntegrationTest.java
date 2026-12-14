@@ -48,7 +48,7 @@ class RouletteIntegrationTest {
                 tables.create(TableType.ORACLE));
         oracle.start(40, SEED);
         assertTrue(oracle.view().actions().isEmpty());
-        var challenge = new com.graphsyndicate.domain.games.oracle.OracleChallengeGenerator().generate(SEED);
+        var challenge = com.graphsyndicate.domain.games.oracle.OraclePuzzle.generate(SEED).challenge();
         var answer = challenge.truthTable().stream().filter(row -> row.value()).findFirst().orElseThrow();
         assertTrue(oracle.act(new com.graphsyndicate.domain.games.oracle.OracleAction(answer.assignment())).finished());
         assertEquals(RoundOutcome.WON, oracle.view().outcome());

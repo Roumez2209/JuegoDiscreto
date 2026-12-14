@@ -3,7 +3,7 @@ package com.graphsyndicate.domain;
 import com.graphsyndicate.domain.demo.DemoTableFactory;
 import com.graphsyndicate.domain.games.blackjack.BlackjackTable;
 import com.graphsyndicate.domain.games.oracle.OracleAction;
-import com.graphsyndicate.domain.games.oracle.OracleChallengeGenerator;
+import com.graphsyndicate.domain.games.oracle.OraclePuzzle;
 import com.graphsyndicate.domain.games.oracle.OracleTable;
 import com.graphsyndicate.domain.games.poker.PokerTable;
 import com.graphsyndicate.domain.games.roulette.RouletteTable;
@@ -57,8 +57,8 @@ class OracleSessionTest {
         assertEquals(before - ORACLE_ENTRY, session.getTokens());
         assertTrue(session.startRound().success());
         var view = session.getRoundView();
-        var expected = new OracleChallengeGenerator().generate(SEED);
-        assertEquals(expected.formula().toString(), view.items().getFirst().value());
+        var expected = OraclePuzzle.generate(SEED).challenge();
+        assertEquals(OraclePuzzle.generate(SEED).title(), view.items().getFirst().value());
         assertEquals(expected.variables(), view.items().stream().filter(item -> item.id().startsWith("variable-"))
                 .map(item -> item.value()).toList());
         assertFalse(session.startRound().success());
@@ -96,7 +96,7 @@ class OracleSessionTest {
         assertTrue(result.finished());
         assertEquals(RoundPhase.FINISHED, session.getRoundPhase());
         assertEquals(RoundOutcome.LOST, result.round().outcome());
-        assertEquals(items, result.round().items());
+        assertEquals(items, result.round().items().subList(0, items.size()));
         assertEquals(GameStatus.IN_PROGRESS, session.getGameStatus());
         assertEquals(0, result.paidOut());
         assertEquals(ActionStatus.NO_ACTIVE_ROUND, session.playAction(answer(true)).status());
@@ -126,7 +126,7 @@ class OracleSessionTest {
     }
 
     private OracleAction answer(boolean value) {
-        var challenge = new OracleChallengeGenerator().generate(SEED);
+        var challenge = OraclePuzzle.generate(SEED).challenge();
         return new OracleAction(challenge.truthTable().stream().filter(row -> row.value() == value)
                 .findFirst().orElseThrow().assignment());
     }

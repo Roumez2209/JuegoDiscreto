@@ -3,7 +3,7 @@ package com.graphsyndicate.domain;
 import com.graphsyndicate.core.session.SessionController;
 import com.graphsyndicate.domain.games.blackjack.BlackjackAction;
 import com.graphsyndicate.domain.games.oracle.OracleAction;
-import com.graphsyndicate.domain.games.oracle.OracleChallengeGenerator;
+import com.graphsyndicate.domain.games.oracle.OraclePuzzle;
 import com.graphsyndicate.domain.games.poker.PokerAction;
 import com.graphsyndicate.domain.map.Graph;
 import com.graphsyndicate.domain.map.Vertex;
@@ -41,7 +41,7 @@ class FinaleFlowTest {
         screen.act(new ActionOption(BlackjackAction.STAND, "Plantarse"));
         assertFalse(screen.consumeFinale());
         enter(game, screen, Vertex.ORACLE);
-        var assignment = new OracleChallengeGenerator().generate(42).truthTable().stream()
+        var assignment = OraclePuzzle.generate(42).challenge().truthTable().stream()
                 .filter(row -> row.value()).findFirst().orElseThrow().assignment();
         screen.act(new ActionOption(new OracleAction(assignment), "Presentar"));
         assertEquals(GameStatus.WON, screen.gameStatus());

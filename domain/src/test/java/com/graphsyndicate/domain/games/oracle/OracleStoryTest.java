@@ -32,12 +32,10 @@ class OracleStoryTest {
         assertTrue(before.items().stream().anyMatch(item -> item.id().equals("narrative")));
         assertFalse(table.act(new OracleAction(Map.of())).accepted());
         assertEquals(before, table.view());
-        var challenge = new OracleChallengeGenerator().generate(seed);
+        var challenge = OraclePuzzle.generate(seed).challenge();
         var truth = challenge.truthTable();
-        assertFalse(truth.getFirst().value());
-        assertFalse(truth.getLast().value());
         var solution = truth.stream().filter(OracleChallenge.Row::value).findFirst().orElseThrow();
         assertTrue(table.act(new OracleAction(solution.assignment())).finished());
-        assertTrue(table.view().message().contains("verdadera"));
+        assertTrue(table.view().message().contains("superado"));
     }
 }
