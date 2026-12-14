@@ -11,8 +11,13 @@ public class Player {
     * defined player and a defined quantity of tokens when we start we dont need to
     * write any different thing*/
     public Player() {
+        this(INITIAL_TOKENS);
+    }
+
+    Player(int initialTokens) {
+        if (initialTokens < 0) throw new IllegalArgumentException("Initial tokens cannot be negative");
         this.name = PLAYER_NAME;
-        this.tokens = INITIAL_TOKENS;
+        this.tokens = initialTokens;
     }
 
     public String getName() {

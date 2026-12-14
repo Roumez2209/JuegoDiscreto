@@ -75,13 +75,19 @@ public class GameSession implements GameApi {
 
     /** Internal policy evaluated once after successfully settling a main-table round. */
     GameSession(Graph graph, TableFactory tableFactory, LongSupplier seedSource, Predicate<Vertex> slotBonusPolicy) {
+        this(graph, tableFactory, seedSource, slotBonusPolicy, new Player(), Vertex.START, Set.of());
+    }
+
+    GameSession(Graph graph, TableFactory tableFactory, LongSupplier seedSource, Predicate<Vertex> slotBonusPolicy,
+                Player player, Vertex currentVertex, Set<Vertex> playedTables) {
         this.slotBonusPolicy = Objects.requireNonNull(slotBonusPolicy, "Slot bonus policy cannot be null");
         this.graph = Objects.requireNonNull(graph, "Graph cannot be null");
         this.tableFactory = Objects.requireNonNull(tableFactory, "Table factory cannot be null");
         this.seedSource = Objects.requireNonNull(seedSource, "Seed source cannot be null");
-        this.player = new Player();
-        this.currentVertex = Vertex.START;
+        this.player = Objects.requireNonNull(player, "Player cannot be null");
+        this.currentVertex = Objects.requireNonNull(currentVertex, "Current vertex cannot be null");
         this.playedTables = EnumSet.noneOf(Vertex.class);
+        this.playedTables.addAll(playedTables);
         this.bonusOrigin = null;
         this.winStreak = 0; // A new session starts before the player has won any rounds.
         updateGameOver();

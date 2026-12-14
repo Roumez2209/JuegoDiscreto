@@ -320,6 +320,23 @@ Para generar el JAR de escritorio:
 
 El proyecto incluye el **Gradle Wrapper**, por lo que no es necesario instalar Gradle globalmente. Ejecutar el lanzador **no significa todavía que exista una partida completa jugable**: el frontend y la integración con el dominio continúan en desarrollo.
 
+## Acceso directo a minijuegos
+
+Usa `-PdebugTable` con `ORACLE`, `POKER`, `BLACKJACK`, `ROULETTE` o `SLOT`.
+
+```bash
+./gradlew lwjgl3:run -PdebugTable=ORACLE -Pseed=123
+```
+
+La sesión parte con 1000 fichas antes de pagar la entrada del grafo. El Oráculo se abre con
+las tres mesas principales completadas. SLOT se abre como bonus gratuito tras liquidar una
+tirada de Ruleta. En el bonus, un par paga 15 fichas y tres símbolos iguales pagan 60.
+
+**F5** restaura la sesión con la misma semilla. **F6** restaura la sesión con una semilla nueva.
+El indicador **DEBUG** aparece durante toda la ejecución. La semilla activa se imprime en la
+consola y, si se omite `-Pseed`, la semilla inicial se elige al azar. El historial de ruleta
+de esta ejecución vive en memoria.
+
 ## Pruebas
 
 Usamos **JUnit 5** para validar reglas del módulo `domain` sin depender de las pantallas.

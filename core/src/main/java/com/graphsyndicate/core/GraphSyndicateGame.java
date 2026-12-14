@@ -93,13 +93,7 @@ public class GraphSyndicateGame extends Game {
     @Override
     public void create() {
         settings = new AvSettings(Gdx.app.getPreferences("graph-syndicate"));
-        Preferences historyStorage = null;
-        try {
-            historyStorage = Gdx.app.getPreferences("graph-syndicate-roulette-history");
-        } catch (RuntimeException failure) {
-            Gdx.app.error("Ruleta", "No se pudo abrir el historial local", failure);
-        }
-        rouletteHistory = new RouletteHistory(historyStorage, message -> Gdx.app.error("Ruleta", message));
+        rouletteHistory = new RouletteHistory(rouletteHistoryStorage(), message -> Gdx.app.error("Ruleta", message));
         audio = new AudioManager();
         applyAudioLevels();
         effects = new AmbientShader();
@@ -116,7 +110,30 @@ public class GraphSyndicateGame extends Game {
                 .register(ScreenId.MAP, () -> new MapScreen(this))
                 .register(ScreenId.TABLE, () -> new TableScreen(this))
                 .register(ScreenId.RESULT, () -> new ResultScreen(this));
+        openInitialScreen();
+        navigator.applyPending();
+    }
+
+    protected Preferences rouletteHistoryStorage() {
+        try {
+            return Gdx.app.getPreferences("graph-syndicate-roulette-history");
+        } catch (RuntimeException failure) {
+            Gdx.app.error("Ruleta", "No se pudo abrir el historial local", failure);
+            return null;
+        }
+    }
+
+    protected void openInitialScreen() {
         navigator.goTo(ScreenId.INTRO);
+    }
+
+    /** Opens a prepared session before the next screen renders. */
+    protected final void openTableSession(SessionController prepared) {
+        session = Objects.requireNonNull(prepared, "session");
+        admission = null;
+        pendingNotice = null;
+        coverRemaining = 0f;
+        navigator.goTo(ScreenId.TABLE);
         navigator.applyPending();
     }
 
