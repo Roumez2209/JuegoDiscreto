@@ -21,16 +21,17 @@ final class OracleArtwork {
 
     Illustration evidence(String text) {
         String reference = text.toLowerCase(Locale.ROOT);
-        if (reference.contains("cámara") || reference.contains("vigilancia")) return illustration("Registro", "camara");
-        if (reference.contains("llave") || reference.contains("cerrojo")) return illustration("Llave", "llave");
-        if (reference.contains("ficha") || reference.contains("bolsa")) return illustration("Fichas", "fichas");
-        if (reference.contains("caja") || reference.contains("cajón")) return illustration("Caja", "caja");
+        if (reference.contains("cámara") || reference.contains("vigilancia")) return illustration("Registro", "foto-vigilancia");
+        if (reference.contains("llave") || reference.contains("cerrojo")) return illustration("Llave", "foto-llave");
+        if (reference.contains("contó") || reference.contains("recuento")) return illustration("Recuento", "foto-recuento");
+        if (reference.contains("ficha") || reference.contains("bolsa")) return illustration("Fichas", "foto-fichas");
+        if (reference.contains("caja") || reference.contains("cajón")) return illustration("Caja", "foto-caja");
         if (reference.contains("carta") || reference.contains("baraja") || reference.contains("mazo")) {
-            return illustration("Baraja", "carta");
+            return illustration("Baraja", "foto-baraja");
         }
         if (reference.contains("guardia") || reference.contains("crupier") || reference.contains("gerente")
-                || reference.contains("cajera")) return illustration("Testimonio", "retrato");
-        return illustration("Expediente", "expediente");
+                || reference.contains("cajera")) return illustration("Testimonio", "foto-recuento");
+        return illustration("Expediente", "foto-recuento");
     }
 
     private Illustration illustration(String title, String name) {

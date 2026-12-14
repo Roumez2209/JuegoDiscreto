@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ProgressBar;
 import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -16,7 +17,6 @@ import com.badlogic.gdx.utils.Align;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.ui.CasinoButton;
-import com.graphsyndicate.core.ui.DealerPortrait;
 import com.graphsyndicate.core.ui.UiText;
 import com.graphsyndicate.core.ui.theme.Styles;
 import com.graphsyndicate.core.ui.theme.Theme;
@@ -74,7 +74,7 @@ public final class OracleRenderer implements RoundRenderer {
         private final ScrollPane archiveScroll;
         private final Label dialogue;
         private final Label opportunities;
-        private final Label progress;
+        private final ProgressBar progress;
         private final Label hint;
         private final CasinoButton submit;
         private final CasinoButton clear;
@@ -94,12 +94,12 @@ public final class OracleRenderer implements RoundRenderer {
             confirmedFact = factStyle(openFile);
             discardedFact = factStyle(disputedFile);
             pad(5);
-            progress = UiText.small("", skin);
+
             var header = new Table();
             header.setBackground(closedFile);
             header.pad(8);
-            var portrait = new DealerPortrait(game, view.table());
-            header.add(portrait).size(128, 66).padRight(10);
+            var portrait = new Image(artwork.image("retrato-oraculo"), Scaling.fit);
+            header.add(portrait).size(96, 86).padRight(12);
             var dossier = new Table();
             var chapter = UiText.small("EL ORÁCULO  /  LA ÚLTIMA MENTIRA", skin);
             chapter.setColor(GOLD);
@@ -111,16 +111,8 @@ public final class OracleRenderer implements RoundRenderer {
             header.add(dossier).minWidth(0).growX();
             opportunities = UiText.accent("", skin);
             var status = new Table();
-            var crystal = new Image(artwork.image("cristal"), Scaling.fit);
-            var remaining = new Table();
-            remaining.add(crystal).size(26).padRight(4);
-            remaining.add(opportunities);
-            status.add(remaining).row();
-            status.add(progress).row();
+            status.add(opportunities).row();
             status.add(new CasinoButton("Guía", CasinoButton.Variant.SECONDARY, skin, this::showGuide)).height(25);
-            if (game.ambientMotion()) {
-                crystal.addAction(Actions.forever(Actions.sequence(Actions.alpha(.6f, 1.5f), Actions.alpha(1f, 1.5f))));
-            }
             header.add(status).padLeft(8).right();
             add(header).growX().padBottom(6).row();
 
@@ -146,7 +138,7 @@ public final class OracleRenderer implements RoundRenderer {
             var columns = new Table();
             archiveScroll = scroll(archive);
             columns.add(column("Archivo de evidencias", archiveScroll)).uniformX().grow();
-            columns.add(column("Reconstrucción de los hechos", scroll(reconstruction))).uniformX().grow().padLeft(9);
+            columns.add(column("Reconstrucción", scroll(reconstruction))).uniformX().grow().padLeft(9);
             add(columns).grow().minHeight(80).row();
 
             dialogue = UiText.wrap(UiText.body("", skin));
@@ -177,8 +169,17 @@ public final class OracleRenderer implements RoundRenderer {
             footer.setBackground(closedFile);
             footer.pad(4);
             footer.add(hint).growX().minWidth(0).left().padRight(5);
-            footer.add(clear).height(38).padRight(6);
-            footer.add(submit).height(38);
+            footer.add(clear).height(28).row();
+            var track = skin.newDrawable(Styles.WHITE, Color.valueOf("494052"));
+            track.setMinHeight(5);
+            var filled = skin.newDrawable(Styles.WHITE, GOLD);
+            filled.setMinHeight(5);
+            var progressStyle = new ProgressBar.ProgressBarStyle(track, null);
+            progressStyle.knobBefore = filled;
+            progress = new ProgressBar(0, facts.size(), 1, false, progressStyle);
+            if (game.ambientMotion()) progress.setAnimateDuration(.18f);
+            footer.add(progress).colspan(2).growX().height(5).pad(3, 0, 5, 0).row();
+            footer.add(submit).colspan(2).growX().height(35);
             add(footer).growX();
             update(view);
             if (game.ambientMotion()) {
@@ -255,7 +256,7 @@ public final class OracleRenderer implements RoundRenderer {
         }
 
         private void refreshCards() {
-            progress.setText(theory.size() + " / " + facts.size() + " hechos determinados");
+            progress.setValue(theory.size());
             hint.setText(theory.size() + " / " + facts.size() + " determinados · "
                     + (finished ? "Expediente cerrado" : evaluating ? "Contrastando la teoría…"
                     : theory.size() == facts.size() ? "Teoría lista"
@@ -283,7 +284,7 @@ public final class OracleRenderer implements RoundRenderer {
             refreshCards();
             var detail = new Dialog("Evidencia " + (index + 1), skin);
             var body = detail.getContentTable();
-            body.add(new Image(card.illustration, Scaling.fit)).size(112).pad(6).row();
+            body.add(new Image(card.illustration, Scaling.fit)).size(380, 185).pad(6).row();
             body.add(UiText.wrap(UiText.body(card.clue.getText().toString(), skin))).width(380).pad(6).row();
             body.add(UiText.accent(card.expression + "   ·   Hechos " + letters(card.links), skin)).pad(6);
             detail.button(new CasinoButton("Volver al tablero", CasinoButton.Variant.PRIMARY, skin, null), true);
@@ -316,15 +317,25 @@ public final class OracleRenderer implements RoundRenderer {
                 inspect = new CasinoButton("Abrir evidencia " + (index + 1),
                         CasinoButton.Variant.SECONDARY, skin, () -> inspect(index));
                 inspect.setStyle(factStyle(pendingFact.up));
-                add(new Image(illustration, Scaling.fit)).size(49).padRight(7);
-                var file = new Table();
-                var heading = UiText.small(art.title(), skin);
+                var heading = UiText.small("EVIDENCIA " + (index + 1) + "  /  " + art.title(), skin);
                 heading.setColor(GOLD);
-                file.add(heading).left().row();
-                file.add(inspect).growX().height(25).row();
-                file.add(clue).growX().minWidth(0).left().padTop(3).row();
-                file.add(related).left();
-                add(file).growX().minWidth(0);
+                var preview = new Image(illustration, Scaling.fill);
+                // Recorta la foto panorámica al marco y conserva la proporción.
+                var frame = new com.badlogic.gdx.scenes.scene2d.ui.Container<>(preview);
+                frame.fill();
+                frame.setClip(true);
+                frame.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ClickListener() {
+                    @Override public void clicked(com.badlogic.gdx.scenes.scene2d.InputEvent event, float x, float y) {
+                        inspect(index);
+                    }
+                });
+                add(heading).left().row();
+                add(frame).growX().minWidth(0).height(100).padTop(5).row();
+                add(clue).growX().minWidth(0).left().padTop(5).row();
+                var tools = new Table();
+                tools.add(related).growX().left();
+                tools.add(inspect).height(23);
+                add(tools).growX().padTop(4);
             }
 
             void refresh(boolean selected) {
@@ -349,8 +360,7 @@ public final class OracleRenderer implements RoundRenderer {
                 pad(5);
                 var text = Character.toUpperCase(fact.charAt(0)) + fact.substring(1);
                 description = UiText.wrap(UiText.body(name + "  /  " + text, skin));
-                add(new Image(artwork.evidence(text).drawable(), Scaling.fit)).size(43).padRight(5);
-                add(description).colspan(3).growX().minWidth(0).left().row();
+                add(description).colspan(4).growX().minWidth(0).left().padBottom(4).row();
                 references = new CasinoButton("Pistas", CasinoButton.Variant.SECONDARY, skin, this::showReferences);
                 references.setName(name + ":Pistas");
                 references.setStyle(factStyle(pendingFact.up));
@@ -358,7 +368,7 @@ public final class OracleRenderer implements RoundRenderer {
                 yes = stateButton("Verdadero", "verdadero", true);
                 no = stateButton("Falso", "falso", false);
                 add(references).height(30).padRight(2);
-                for (var button : List.of(unknown, yes, no)) add(button).growX().minWidth(0).height(30).padLeft(2);
+                for (var button : List.of(yes, no, unknown)) add(button).growX().minWidth(0).height(30).padLeft(2);
             }
 
             private CasinoButton stateButton(String label, String icon, Boolean value) {
