@@ -10,6 +10,8 @@ import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.character.CatReaction;
 import com.graphsyndicate.core.character.CharacterEmotion;
+import com.graphsyndicate.core.character.TableMood;
+import com.graphsyndicate.core.ui.TableDialogue;
 import com.graphsyndicate.core.ui.ResultReactionOverlay;
 import com.graphsyndicate.core.ui.ReplayControl;
 import com.graphsyndicate.core.ui.TableCharacterPose;
@@ -52,6 +54,7 @@ public final class TableScreen extends BaseScreen {
     private final Hud hud;
     private final MessageBanner banner;
     private final Label roundMessage;
+    private final TableDialogue dialogue;
     private final TableCharacterPose tablePose;
     private ResultReactionOverlay overlay;
     private final Cell<?> medallionCell;
@@ -89,6 +92,7 @@ public final class TableScreen extends BaseScreen {
         trackCharacterActivity(presentation);
         tablePose = presentation != null && !rouletteTable ? new TableCharacterPose(game, presentation) : null;
         banner = new MessageBanner(skin);
+        dialogue = new TableDialogue(game, skin);
 
         boolean characterStage = presentation != null && game.characterArt().available();
         Panel panel = new FeltPanel(skin, !characterStage);
@@ -128,7 +132,8 @@ public final class TableScreen extends BaseScreen {
         root.add(nav).growX().row();
         root.add(hud).growX().padTop(Theme.PAD_S).row();
         if (!rouletteTable) root.add(banner).growX().minHeight(40).padTop(Theme.PAD_S).row();
-        root.add(panel).grow().padTop(Theme.PAD_S);
+        root.add(panel).grow().padTop(Theme.PAD_S).row();
+        if (presentation != null) root.add(dialogue).growX().height(34).padTop(4);
     }
 
     @Override
@@ -372,18 +377,6 @@ public final class TableScreen extends BaseScreen {
         if (tablePose != null) {
             tablePose.watch(view.table());
         }
-        if (view.finished()) {
-            hud.medallion().rest(CharacterEmotion.NEUTRAL);
-        } else {
-            boolean humo = session.character() != null && session.character().hasCat();
-            hud.medallion().rest(switch (view.table()) {
-                case ROULETTE -> humo ? CharacterEmotion.THOUGHTFUL : CharacterEmotion.FOCUSED;
-                case POKER -> humo ? CharacterEmotion.THOUGHTFUL : CharacterEmotion.CONFIDENT;
-                case BLACKJACK -> CharacterEmotion.FOCUSED;
-                case ORACLE -> CharacterEmotion.THOUGHTFUL;
-                case SLOT -> CharacterEmotion.SURPRISED;
-            });
-        }
         nav.setIcon(new TableIcon(view.table(), skin));
         RoundRenderer renderer = game.roundRenderers().forTable(view.table());
         if (roulette == null || !view.finished() || RouletteRoundRenderer.winningNumber(view).isEmpty()) {
@@ -397,6 +390,12 @@ public final class TableScreen extends BaseScreen {
             roulette = board instanceof RouletteRoundRenderer.Presentation specialized ? specialized : null;
             roundBody.add(board).grow();
             if ((poker == null && blackjack == null) || !view.finished()) roundBody.row();
+        }
+        if (blackjack == null || blackjack.revealTime == 0) {
+            presentMood(view);
+        } else if (!view.finished()) {
+            blackjack.addAction(Actions.sequence(Actions.delay(blackjack.revealTime),
+                    Actions.run(() -> presentMood(view))));
         }
         if (roulette != null) {
             roundMessage.setText(view.finished() ? "Resultado confirmado" : "Elige una apuesta y confirma el giro");
@@ -421,9 +420,20 @@ public final class TableScreen extends BaseScreen {
                     roundMessage.setText(view.message());
                     if (view.outcome() == RoundOutcome.DRAW) game.audio().play(Cue.REFUND);
                     else reactToResult(view.outcome() == RoundOutcome.WON);
+                    presentMood(view);
                 })));
             } else if (view.finished()) roundBody.add(resultPanel(view, paidOut)).padTop(Theme.PAD_M);
         }
+    }
+
+    private void presentMood(RoundView view) {
+        var character = session.character();
+        if (character == null) return;
+        boolean analytical = character.hasCat();
+        var mood = TableMood.atTable(view, session.state().tokens(), session.acceptedEntryCost(),
+                session.state().winStreak());
+        hud.medallion().rest(mood.emotion(analytical));
+        dialogue.show(view.table(), mood, character.name(), analytical);
     }
 
     private Table resultPanel(RoundView view, int paidOut) {
