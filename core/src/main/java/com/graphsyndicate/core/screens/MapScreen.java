@@ -206,8 +206,9 @@ public final class MapScreen extends BaseScreen {
         updateHud(arrival.confirmed(), null);
         board.update(arrival.before(), List.of(), target, target);
         destination.travelling(arrival, false);
-        if (game.ambientMotion()) {
-            animateRoute(board.curve(arrival.before().currentVertex(), target));
+        MapCurve curve = board.curve(arrival.before().currentVertex(), target);
+        if (game.ambientMotion() && curve != null) {
+            animateRoute(curve);
         } else {
             completeRoute();
         }
