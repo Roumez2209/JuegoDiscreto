@@ -1,5 +1,6 @@
 package com.graphsyndicate.domain;
 
+import com.graphsyndicate.domain.games.slot.SlotRules;
 import com.graphsyndicate.domain.table.ActionOption;
 import com.graphsyndicate.domain.table.InspectableTable;
 import com.graphsyndicate.domain.table.PlayerAction;
@@ -16,7 +17,6 @@ import java.util.stream.IntStream;
 
 /** Free bonus spin. Three matching symbols pay 60 tokens and a pair pays 15. */
 final class SlotTable implements InspectableTable {
-    private static final List<String> SYMBOLS = List.of("7", "BAR", "CHERRY", "STAR", "BELL");
     private static final List<ActionOption> ACTIONS = List.of(new ActionOption(Action.SPIN, "Girar"));
 
     private enum Action implements PlayerAction { SPIN }
@@ -43,10 +43,10 @@ final class SlotTable implements InspectableTable {
         if (random == null || finished || action != Action.SPIN) {
             return new TurnResult(false, finished, "Tirada no disponible");
         }
-        reels = IntStream.range(0, 3).mapToObj(i -> SYMBOLS.get(random.nextInt(SYMBOLS.size()))).toList();
+        reels = IntStream.range(0, 3).mapToObj(i -> SlotRules.SYMBOLS.get(random.nextInt(SlotRules.SYMBOLS.size()))).toList();
         reward = switch ((int) reels.stream().distinct().count()) {
-            case 1 -> 60;
-            case 2 -> 15;
+            case 1 -> SlotRules.JACKPOT_PAYOUT;
+            case 2 -> SlotRules.PAIR_PAYOUT;
             default -> 0;
         };
         finished = true;
