@@ -72,18 +72,20 @@ public final class SlotRenderer implements RoundRenderer {
                 return;
             }
             phase.setText("Rodillos en movimiento");
-            game.audio().play(Cue.WHEEL_DRIVE);
+            game.audio().play(Cue.WHEEL_DRIVE, .78f, 0f);
             for (int i = 0; i < windows.length; i++) {
                 Label window = windows[i];
                 String official = values.get(i);
-                boolean last = i == windows.length - 1;
+                int reel = i;
+                boolean last = reel == windows.length - 1;
                 window.setText("···");
                 window.addAction(Actions.sequence(
                         Actions.repeat(4 + i * 2, Actions.sequence(
                                 Actions.moveBy(0, 9, .07f), Actions.moveBy(0, -9, .07f))),
                         Actions.run(() -> {
                             window.setText(official);
-                            game.audio().play(last ? Cue.WHEEL_RESULT : Cue.BALL_TICK);
+                            game.audio().play(Cue.COLLISION, .83f + reel * .13f, (reel - 1) * .28f);
+                            if (last) game.audio().play(Cue.WHEEL_RESULT, .85f, 0f);
                             if (last) addAction(Actions.run(complete));
                         })));
             }

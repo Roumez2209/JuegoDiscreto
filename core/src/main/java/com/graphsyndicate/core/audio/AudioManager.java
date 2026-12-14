@@ -296,7 +296,11 @@ public final class AudioManager implements Disposable {
                 case CAT_PURR -> 650;
                 case PROFILE_WIN -> 680;
                 case PROFILE_LOSS -> 350;
-                case CAT_MIAU, CAT_SLEEP, PROFILE_CONFIRM -> 500;
+                case CAT_MIAU, CAT_SLEEP -> 540;
+                case PROFILE_CONFIRM -> 450;
+                case CAT_MEOW, CAT_WAKE, CAT_DUMBBELL -> 390;
+                case TATO_PAW -> 230;
+                case TATO_TAIL, TATO_ALERT -> 325;
                 case LOSS, REFUND -> 340;
                 case BALL_TICK, BALANCE_TICK, HOVER -> 85;
                 case COUNT, CHIP, COLLISION, PRESS, SELECT, DIALOGUE, CHIP_SELECT, CHIP_REMOVE -> 165;
