@@ -21,11 +21,29 @@ final class SlotMotion {
         return stopTime(REELS - 1) + BOUNCE_TIME;
     }
 
+    /**
+     * Selects the next forward strip coordinate congruent to the published symbol
+     * after the decorative revolutions.
+     *
+     * @param start initial strip coordinate
+     * @param published index of the symbol reported by the domain
+     * @param reel zero-based reel index
+     * @return final strip coordinate
+     */
     static int stopAt(int start, int published, int reel) {
         int count = SlotRules.SYMBOLS.size();
         return start + count * (2 + reel) + Math.floorMod(published - start, count);
     }
 
+    /**
+     * Samples the strip position from elapsed time, including the settling bounce.
+     *
+     * @param start initial strip coordinate
+     * @param target final strip coordinate
+     * @param reel zero-based reel index
+     * @param seconds elapsed seconds since the spin began
+     * @return strip coordinate to draw for this frame
+     */
     static float position(int start, int target, int reel, float seconds) {
         float startTime = START_DELAY + reel * .065f;
         float stopTime = stopTime(reel);
