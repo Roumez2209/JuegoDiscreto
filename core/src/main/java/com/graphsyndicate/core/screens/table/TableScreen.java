@@ -77,7 +77,8 @@ public final class TableScreen extends BaseScreen {
         super(game);
         session = game.session();
         boolean rouletteTable = session != null && session.state().currentVertex() == Vertex.ROULETTE;
-        compactTable = session != null && session.state().currentVertex() == Vertex.POKER;
+        boolean oracleTable = session != null && session.state().currentVertex() == Vertex.ORACLE;
+        compactTable = oracleTable || session != null && session.state().currentVertex() == Vertex.POKER;
         if (compactTable) root.pad(14, 22, 14, 22);
         if (rouletteTable) {
             root.padTop(13).padBottom(12);
@@ -122,7 +123,7 @@ public final class TableScreen extends BaseScreen {
         } else if (presentation != null) {
             Table side = new Panel(skin, Panel.Look.DARK);
             side.pad(6);
-            reactionCell = characterStage ? side.add(tablePose).size(174, 205) : null;
+            reactionCell = characterStage ? side.add(tablePose).size(174, oracleTable ? 105 : 205) : null;
             if (reactionCell != null) {
                 side.row();
             }
@@ -158,7 +159,7 @@ public final class TableScreen extends BaseScreen {
         if (medallionCell != null && tablePose != null) {
             medallionCell.height(tall ? Theme.MEDALLION_TALL_HEIGHT : Theme.MEDALLION_HEIGHT);
             if (reactionCell != null) {
-                reactionCell.height(tall ? 242 : 205);
+                reactionCell.height(session.state().currentVertex() == Vertex.ORACLE ? 105 : tall ? 242 : 205);
             }
             medallionCell.getTable().invalidateHierarchy();
         }
@@ -271,6 +272,10 @@ public final class TableScreen extends BaseScreen {
         }
         if (session.gameStatus() != GameStatus.IN_PROGRESS) {
             revealing = true;
+            if (step.round().table() == TableType.ORACLE) {
+                reactToResult(step.round().outcome() == RoundOutcome.WON);
+                return;
+            }
             float revealTime = blackjack != null ? blackjack.revealTime : holdem != null ? holdem.revealTime : 0;
             scheduleDeparture(revealTime + (game.ambientMotion() ? 2.2f : 1f), ScreenId.RESULT);
             return;
@@ -283,6 +288,10 @@ public final class TableScreen extends BaseScreen {
                                 showResultOverlay(step.round(), step.paidOut(), step.round().outcome() == RoundOutcome.WON);
                         })));
             }
+            return;
+        }
+        if (step.round().table() == TableType.ORACLE) {
+            reactToResult(step.round().outcome() == RoundOutcome.WON);
             return;
         }
         RoundOutcome outcome = step.round().outcome();
@@ -550,7 +559,9 @@ public final class TableScreen extends BaseScreen {
             })).minWidth(142).height(48).padRight(4);
         }
         CasinoButton map = poker == null
-                ? new CasinoButton("Volver al mapa", CasinoButton.Variant.PRIMARY, skin, () -> goTo(ScreenId.MAP))
+                ? new CasinoButton(session.gameStatus() == GameStatus.IN_PROGRESS ? "Volver al mapa" : "Ver desenlace",
+                        CasinoButton.Variant.PRIMARY, skin, () -> goTo(
+                                session.gameStatus() == GameStatus.IN_PROGRESS ? ScreenId.MAP : ScreenId.RESULT))
                 : new PokerControl("Volver al mapa", CasinoButton.Variant.SECONDARY, skin, () -> goTo(ScreenId.MAP));
         choices.add(map).minWidth(poker == null ? Theme.BUTTON_MIN_WIDTH : 142).height(poker == null ? Theme.BUTTON_HEIGHT : 48);
         if (poker != null) result.add(choices);
