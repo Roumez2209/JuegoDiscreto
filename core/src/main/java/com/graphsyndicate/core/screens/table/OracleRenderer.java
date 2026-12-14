@@ -39,7 +39,9 @@ public final class OracleRenderer implements RoundRenderer {
         String narrative = item(view, "narrative", formula.orElseThrow().value());
         var expression = UiText.wrap(UiText.body(narrative, skin));
         expression.setAlignment(Align.center);
-        panel.add(UiText.accent(item(view, "story", "El desafío"), skin)).padBottom(5).row();
+        String difficulty = item(view, "difficulty", "");
+        panel.add(UiText.accent(item(view, "story", "El desafío")
+                + (difficulty.isEmpty() ? "" : " · " + difficulty), skin)).padBottom(5).row();
         panel.add(expression).width(610).padBottom(10).row();
         if (view.finished()) return panel;
 

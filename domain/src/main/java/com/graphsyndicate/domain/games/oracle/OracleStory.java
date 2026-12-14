@@ -1,5 +1,6 @@
 package com.graphsyndicate.domain.games.oracle;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -24,6 +25,34 @@ record OracleStory(String title, List<String> propositions) {
     }
 
     String proposition(String name) { return propositions.get(name.charAt(0) - 'A'); }
+
+    String difficulty(OracleChallenge challenge) {
+        var operators = EnumSet.noneOf(LogicalOperator.class);
+        Shape shape = shape(challenge.formula(), operators);
+        var rows = challenge.truthTable();
+        long solutions = rows.stream().filter(OracleChallenge.Row::value).count();
+        int complexity = shape.depth() + shape.operators() + operators.size() + (solutions * 4 <= rows.size() ? 2 : 0);
+        return complexity >= 14 ? "Complejo" : complexity >= 9 ? "Intermedio" : "Introductorio";
+    }
+
+    private record Shape(int depth, int operators) {}
+
+    private Shape shape(BooleanExpression expression, EnumSet<LogicalOperator> operators) {
+        return switch (expression) {
+            case BooleanExpression.Variable ignored -> new Shape(0, 0);
+            case BooleanExpression.Not not -> {
+                operators.add(LogicalOperator.NOT);
+                Shape inner = shape(not.operand(), operators);
+                yield new Shape(inner.depth() + 1, inner.operators() + 1);
+            }
+            case BooleanExpression.Binary binary -> {
+                operators.add(binary.operator());
+                Shape left = shape(binary.left(), operators);
+                Shape right = shape(binary.right(), operators);
+                yield new Shape(1 + Math.max(left.depth(), right.depth()), 1 + left.operators() + right.operators());
+            }
+        };
+    }
 
     String describe(BooleanExpression expression) {
         return switch (expression) {

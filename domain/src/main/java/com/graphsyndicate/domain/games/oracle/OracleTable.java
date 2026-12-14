@@ -40,6 +40,7 @@ public final class OracleTable implements InspectableTable {
             visible.add(new ViewItem("variable-" + name, "Variable", name, ViewKind.TEXT));
         }
         visible.add(new ViewItem("story", "Caso", story.title(), ViewKind.TEXT));
+        visible.add(new ViewItem("difficulty", "Complejidad", story.difficulty(challenge), ViewKind.TEXT));
         visible.add(new ViewItem("narrative", "Condición", story.describe(challenge.formula()), ViewKind.TEXT));
         for (String name : challenge.variables()) {
             visible.add(new ViewItem("proposition-" + name, name, story.proposition(name), ViewKind.TEXT));
