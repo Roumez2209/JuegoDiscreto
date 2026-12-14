@@ -88,10 +88,10 @@ public final class TableScreen extends BaseScreen {
 
         nav = new NavigationBar("Mesa", skin);
         nav.addButton("Mapa", CasinoButton.Variant.SECONDARY, () -> {
-            if (!revealing && !replay.locked()) goTo(ScreenId.MAP);
+            if (!revealing && !oracleEvaluating() && !replay.locked()) goTo(ScreenId.MAP);
         });
         nav.addButton(compactTable ? "Abandonar" : "Abandonar partida", CasinoButton.Variant.DANGER, () -> {
-            if (!revealing && !replay.locked()) confirmAbandon();
+            if (!revealing && !oracleEvaluating() && !replay.locked()) confirmAbandon();
         });
         hud = new Hud(game, rouletteTable, compactTable);
         history = rouletteTable ? new RouletteHistoryWidget(skin, game.rouletteHistory().numbers()) : null;
@@ -106,7 +106,7 @@ public final class TableScreen extends BaseScreen {
         if (rouletteTable) panel.pad(9, 16, 9, 16);
         panel.top();
         roundMessage = UiText.wrap(UiText.body("", skin));
-        if (!rouletteTable && !slotTable) panel.add(roundMessage).growX().left().pad(2, 12, 0, 12).row();
+        if (!rouletteTable && !slotTable && !oracleTable) panel.add(roundMessage).growX().left().pad(2, 12, 0, 12).row();
         Table content = new Table();
         content.add(roundBody).grow();
         if (rouletteTable) {
@@ -199,13 +199,6 @@ public final class TableScreen extends BaseScreen {
             return;
         }
 
-        if (step.round().table() == TableType.ORACLE && game.ambientMotion()) {
-            revealing = true;
-            banner.show("Oráculo · Cada decisión tiene una consecuencia.", MessageBanner.Tone.INFO);
-            game.audio().play(Cue.DIALOGUE);
-            roundBody.addAction(Actions.sequence(Actions.delay(.85f), Actions.run(() -> showResolvedAction(step))));
-            return;
-        }
         if (slot != null) {
             reactAtSlot(CharacterEmotion.FOCUSED, CatReaction.WATCH, TatoReaction.ALERT);
             slot.reveal(step.round(), () -> reactAtSlot(CharacterEmotion.NERVOUS, CatReaction.WATCH, TatoReaction.WATCH),
@@ -434,7 +427,24 @@ public final class TableScreen extends BaseScreen {
         hud.updateStatus(session.gameStatus());
     }
 
+    private boolean oracleEvaluating() {
+        var investigation = oracleInvestigation();
+        return investigation != null && investigation.isEvaluating();
+    }
+
+    private OracleRenderer.Investigation oracleInvestigation() {
+        return !roundBody.getChildren().isEmpty()
+                && roundBody.getChildren().first() instanceof OracleRenderer.Investigation investigation
+                ? investigation : null;
+    }
+
     private void showRound(RoundView view, int paidOut) {
+        var investigation = oracleInvestigation();
+        if (view.table() == TableType.ORACLE && investigation != null) {
+            investigation.update(view);
+            if (view.finished()) roundBody.add(resultPanel(view, paidOut)).growX().padTop(6);
+            return;
+        }
         nav.setTitle(view.table() == TableType.ROULETTE ? "Ruleta" : view.title());
         if (tablePose != null) {
             tablePose.watch(view.table());

@@ -1,6 +1,7 @@
 package com.graphsyndicate.domain;
 
 import com.graphsyndicate.core.session.SessionController;
+import com.graphsyndicate.core.session.UiStep;
 import com.graphsyndicate.domain.games.blackjack.BlackjackAction;
 import com.graphsyndicate.domain.games.oracle.OracleAction;
 import com.graphsyndicate.domain.games.oracle.OraclePuzzle;
@@ -41,9 +42,18 @@ class FinaleFlowTest {
         screen.act(new ActionOption(BlackjackAction.STAND, "Plantarse"));
         assertFalse(screen.consumeFinale());
         enter(game, screen, Vertex.ORACLE);
-        var assignment = OraclePuzzle.generate(42).challenge().truthTable().stream()
-                .filter(row -> row.value()).findFirst().orElseThrow().assignment();
-        screen.act(new ActionOption(new OracleAction(assignment), "Presentar"));
+        var rows = OraclePuzzle.generate(42).challenge().truthTable();
+        var wrong = rows.stream().filter(row -> !row.value()).findFirst().orElseThrow().assignment();
+        var right = rows.stream().filter(row -> row.value()).findFirst().orElseThrow().assignment();
+        int paidBalance = screen.state().tokens();
+        var retry = screen.act(new ActionOption(new OracleAction(wrong), "Presentar teoría"));
+        assertEquals(UiStep.Kind.SHOW_ROUND, retry.kind());
+        assertFalse(retry.round().finished());
+        assertEquals(paidBalance, screen.state().tokens());
+        assertFalse(screen.consumeFinale());
+        var victory = screen.act(new ActionOption(new OracleAction(right), "Presentar teoría"));
+        assertEquals(UiStep.Kind.ROUND_FINISHED, victory.kind());
+        assertEquals(paidBalance, screen.state().tokens());
         assertEquals(GameStatus.WON, screen.gameStatus());
         assertTrue(screen.consumeFinale());
         assertFalse(screen.consumeFinale());

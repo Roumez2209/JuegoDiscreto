@@ -33,11 +33,9 @@ class OraclePuzzleTest {
                 assertEquals(OracleChallenge.Verdict.UNSATISFIED, challenge.verify(changed));
             }
             for (var row : rows) {
-                if (seed != 0) {
-                    for (var clue : puzzle.clues()) {
-                        assertEquals(clue.expression().evaluate(row.assignment()),
-                                readNarrative(puzzle, clue.text(), row.assignment()), clue.text());
-                    }
+                for (var clue : puzzle.clues()) {
+                    assertEquals(clue.expression().evaluate(row.assignment()),
+                            readNarrative(puzzle, clue.text(), row.assignment()), clue.text());
                 }
                 assertEquals(row.value(), puzzle.clues().stream().allMatch(clue -> clue.expression().evaluate(row.assignment())));
             }
