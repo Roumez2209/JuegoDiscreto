@@ -14,6 +14,43 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SessionEndgameTest {
     @Test
+    void productionBonusChecksTwentyPercentAndLeavesARoundBetweenBonuses() {
+        for (int draw : List.of(19, 20)) {
+            var calls = new AtomicInteger();
+            var random = new java.util.Random(42) {
+                @Override public int nextInt(int bound) {
+                    assertEquals(100, bound);
+                    calls.incrementAndGet();
+                    return draw;
+                }
+            };
+            var game = GameSession.withSlotBonus(new Graph(),
+                    type -> new ScriptedTable(type, 1, 0, RoundOutcome.LOST), random);
+            assertTrue(game.moveTo(Vertex.ROULETTE).success());
+            assertTrue(game.startRound().success());
+            assertEquals(0, calls.get());
+            assertTrue(game.playAction(ADVANCE).finished());
+            assertEquals(1, calls.get());
+            assertEquals(35, game.getTokens());
+            assertEquals(draw == 19 ? Vertex.SLOT : Vertex.ROULETTE, game.getCurrentVertex());
+            if (draw == 19) {
+                assertEquals(Vertex.ROULETTE, game.getBonusOrigin());
+                assertTrue(game.startRound().success());
+                assertTrue(game.playAction(ADVANCE).finished());
+                assertEquals(Vertex.ROULETTE, game.getCurrentVertex());
+                assertEquals(35, game.getTokens());
+                assertEquals(1, calls.get());
+                finish(game, Vertex.ROULETTE);
+                assertEquals(Vertex.ROULETTE, game.getCurrentVertex());
+                assertEquals(1, calls.get(), "The first round after a bonus is excluded");
+                finish(game, Vertex.ROULETTE);
+                assertEquals(Vertex.SLOT, game.getCurrentVertex());
+                assertEquals(2, calls.get());
+            }
+        }
+    }
+
+    @Test
     void slotReturnsToEveryMainTableAndCreditsOnlyTheGrossPayout() {
         for (Vertex origin : List.of(Vertex.ROULETTE, Vertex.POKER, Vertex.BLACKJACK)) {
             var slot = new ScriptedTable(TableType.SLOT, 2, 32, RoundOutcome.WON);

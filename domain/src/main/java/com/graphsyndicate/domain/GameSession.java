@@ -2,6 +2,7 @@ package com.graphsyndicate.domain;
 
 import com.graphsyndicate.domain.games.poker.PokerCard;
 import com.graphsyndicate.domain.table.InspectableTable;
+import com.graphsyndicate.domain.games.slot.SlotRules;
 import com.graphsyndicate.domain.table.PlayerAction;
 import com.graphsyndicate.domain.table.RoundOutcome;
 import com.graphsyndicate.domain.table.RoundView;
@@ -62,6 +63,26 @@ public class GameSession implements GameApi {
     public GameSession(Graph graph, TableFactory tableFactory) {
         // Keep one Random for the whole session and call nextLong each time we need a seed.
         this(graph, tableFactory, new Random()::nextLong);
+    }
+
+    /** Creates a production session with a chance to unlock a free spin after a main table. */
+    public static GameSession withSlotBonus(Graph graph, TableFactory tables) {
+        return withSlotBonus(graph, tables, new Random());
+    }
+
+    static GameSession withSlotBonus(Graph graph, TableFactory tables, Random random) {
+        return new GameSession(graph, tables, random::nextLong, new Predicate<>() {
+            private boolean cooldown;
+
+            @Override public boolean test(Vertex origin) {
+                if (cooldown) {
+                    cooldown = false;
+                    return false;
+                }
+                cooldown = random.nextInt(100) < SlotRules.BONUS_CHANCE_PERCENT;
+                return cooldown;
+            }
+        });
     }
 
     // Tests use this constructor to control the seeds. Both constructors use the same starting state.
