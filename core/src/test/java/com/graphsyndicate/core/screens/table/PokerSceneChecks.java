@@ -21,6 +21,7 @@ import java.util.List;
 public final class PokerSceneChecks {
     public static void run(Skin skin) {
         checkSharedCardEmphasis(skin);
+        checkShowdownMoment(skin);
         for (boolean motion : List.of(true, false)) {
             ActionOption fold = new ActionOption(PokerAction.FOLD, "Retirarse");
             ViewItem hidden = new ViewItem("house.card.0", "Casa", "HIDDEN", ViewKind.CARD);
@@ -66,6 +67,29 @@ public final class PokerSceneChecks {
             for (int i = 0; i < 90; i++) next.act(1f / 60f);
             if (countFaces(board) != 0 || countFaces(next) != 3) throw new AssertionError("Published faces");
 
+        }
+    }
+
+    // El "casi" y el trío deben quedarse en la mesa antes de que la pantalla de resultado la tape.
+    private static void checkShowdownMoment(Skin skin) {
+        var open = new RoundView(TableType.POKER, "Póker", "", false, RoundOutcome.PENDING, List.of(),
+                List.of(new ActionOption(PokerAction.CONTINUE, "Continuar")));
+        for (ViewItem cue : List.of(new ViewItem("showdown.close", "Casi", "¡Casi!", ViewKind.TEXT),
+                new ViewItem("bonus.trips", "Bono Trío", "25", ViewKind.NUMBER))) {
+            for (boolean motion : List.of(true, false)) {
+                var result = new RoundView(TableType.POKER, "Póker", "", true, RoundOutcome.LOST,
+                        List.of(cue), List.of());
+                var board = new PokerRoundRenderer(() -> motion).render(open, skin, ignored -> {});
+                board.setSize(480, 400);
+                AtomicInteger finishes = new AtomicInteger();
+                board.finish(result, false, finishes::incrementAndGet);
+                for (int i = 0; i < 240; i++) board.act(1f / 60f);
+                if ((board.findActor("Momento del enfrentamiento") != null) != motion)
+                    throw new AssertionError("Showdown moment for " + cue.id() + " motion=" + motion);
+                if (motion && finishes.get() != 0) throw new AssertionError("Moment cut short for " + cue.id());
+                for (int i = 0; i < 120; i++) board.act(1f / 60f);
+                if (finishes.get() != 1) throw new AssertionError("Moment never completed for " + cue.id());
+            }
         }
     }
 

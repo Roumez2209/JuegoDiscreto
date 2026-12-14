@@ -4,8 +4,10 @@ package com.graphsyndicate.core.screens.table;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -34,6 +36,10 @@ public final class PokerRoundRenderer implements RoundRenderer {
 
     static final int PRIVATE_SLOTS = 4;
     static final int COMMUNITY_SLOTS = 3;
+
+    // Cuánto se queda la mesa antes de ceder a la pantalla de resultado.
+    private static final float SHOWDOWN_HOLD = 1f;
+    private static final float MOMENT_HOLD = 2.4f;
 
     // Empieza cuando la última carta de la casa ya se volteó.
     private static final float SURPRISE_DELAY = 1.8f;
@@ -87,6 +93,7 @@ public final class PokerRoundRenderer implements RoundRenderer {
 
         private static final Color PLAYER_MARK = Color.valueOf("F4C653");
         private static final Color HOUSE_MARK = Color.valueOf("61CDE1");
+        private static final Color DANGER = Color.valueOf("FF4D5E");
 
         private final Skin skin;
         private final Consumer<Cue> sound;
@@ -315,9 +322,11 @@ public final class PokerRoundRenderer implements RoundRenderer {
                         controls.add(UiText.accent("Comparando las manos", skin)).padLeft(12);
                     }
                     Table badge = showCues(result);
-                    if (completion.isOpen()) celebrate(result, badge);
+                    if (completion.isOpen()) celebrate(result, badge, live);
                 }),
-                        Actions.delay(.5f), Actions.run(done)));
+                        Actions.delay(PokerHandCaption.closeCall(result) != null
+                                || PokerHandCaption.tripsBonus(result) > 0 ? MOMENT_HOLD : SHOWDOWN_HOLD),
+                        Actions.run(done)));
             }
         }
 
@@ -334,19 +343,113 @@ public final class PokerRoundRenderer implements RoundRenderer {
             return badge;
         }
 
-        private void celebrate(RoundView view, Table badge) {
+        private void celebrate(RoundView view, Table badge, Consumer<Cue> live) {
+            validate();
+            liftMarkedCards();
+            float x = felt.getX() + felt.getWidth() / 2;
+            float y = felt.getY() + felt.getHeight() / 2;
             if (badge != null) {
-                validate();
                 badge.setOrigin(Align.center);
                 badge.addAction(Actions.sequence(Actions.scaleTo(1.3f, 1.3f, .12f), Actions.scaleTo(1, 1, .18f)));
-                sound.accept(Cue.STACK);
+                burst(x, y);
+                stamp("¡TRÍO! +" + PokerHandCaption.tripsBonus(view), PLAYER_MARK, x, y);
+                live.accept(Cue.STACK);
+                later(.25f, Cue.CHIP, live);
+                later(.5f, Cue.STACK, live);
             }
             if (PokerHandCaption.closeCall(view) != null) {
-                felt.setTransform(true);
-                felt.setOrigin(Align.center);
-                felt.addAction(Actions.sequence(Actions.rotateBy(.8f, .05f),
-                        Actions.rotateBy(-1.6f, .1f), Actions.rotateBy(.8f, .05f)));
+                flash();
+                shake();
+                stamp(PokerHandCaption.closeCall(view).toUpperCase(java.util.Locale.ROOT), DANGER, x, y);
+                live.accept(Cue.COLLISION);
+                later(.45f, Cue.COLLISION, live);
             }
+        }
+
+        private void later(float delay, Cue cue, Consumer<Cue> live) {
+            addAction(Actions.sequence(Actions.delay(delay), Actions.run(() -> live.accept(cue))));
+        }
+
+        // Las cartas que la mesa marcó saltan una tras otra.
+        private void liftMarkedCards() {
+            int order = 0;
+            for (Slot slot : slots) {
+                Table frame = slot.frame();
+                if (frame.getBackground() == null) continue;
+                if (!frame.isTransform()) {
+                    frame.setTransform(true);
+                    frame.setOrigin(Align.center);
+                }
+                frame.addAction(Actions.sequence(Actions.delay(.08f * order++),
+                        Actions.scaleTo(1.22f, 1.22f, .14f), Actions.scaleTo(1, 1, .22f)));
+            }
+        }
+
+        // Sello grande que cae sobre el tapete y late dos veces.
+        private void stamp(String text, Color color, float x, float y) {
+            var label = UiText.heading(text, skin);
+            label.setColor(color);
+            label.setFontScale(3.5f);
+            Table stamp = new Table();
+            stamp.setName("Momento del enfrentamiento");
+            stamp.setTouchable(Touchable.disabled);
+            stamp.setBackground(skin.newDrawable(Styles.WHITE, new Color(.03f, .05f, .07f, .9f)));
+            stamp.add(label).pad(8, 22, 8, 22);
+            stamp.pack();
+            stamp.setTransform(true);
+            stamp.setOrigin(Align.center);
+            stamp.setPosition(x, y, Align.center);
+            stamp.setScale(3);
+            stamp.setRotation(-16);
+            stamp.getColor().a = 0;
+            addActor(stamp);
+            stamp.addAction(Actions.sequence(
+                    Actions.parallel(Actions.fadeIn(.1f), Actions.rotateTo(-6, .3f),
+                            Actions.scaleTo(1, 1, .3f, Interpolation.swingOut)),
+                    Actions.repeat(2, Actions.sequence(Actions.delay(.25f),
+                            Actions.scaleTo(1.14f, 1.14f, .12f), Actions.scaleTo(1, 1, .18f)))));
+        }
+
+        private void burst(float x, float y) {
+            Color[] colors = {PLAYER_MARK, HOUSE_MARK, Color.WHITE};
+            for (int i = 0; i < 48; i++) {
+                Image spark = new Image(skin.newDrawable(Styles.WHITE, colors[i % colors.length]));
+                spark.setTouchable(Touchable.disabled);
+                spark.setSize(9, 9);
+                spark.setPosition(x, y, Align.center);
+                addActor(spark);
+                float angle = i * 137.5f;
+                float reach = 90 + (i % 5) * 35;
+                float dx = com.badlogic.gdx.math.MathUtils.cosDeg(angle) * reach;
+                float dy = com.badlogic.gdx.math.MathUtils.sinDeg(angle) * reach;
+                spark.addAction(Actions.sequence(Actions.parallel(
+                        Actions.sequence(Actions.moveBy(dx, dy + 40, .45f, Interpolation.pow2Out),
+                                Actions.moveBy(dx * .25f, -150, .8f, Interpolation.pow2In)),
+                        Actions.rotateBy(540, 1.25f),
+                        Actions.sequence(Actions.delay(.8f), Actions.fadeOut(.45f))),
+                        Actions.removeActor()));
+            }
+        }
+
+        private void flash() {
+            Image red = new Image(skin.newDrawable(Styles.WHITE, DANGER));
+            red.setTouchable(Touchable.disabled);
+            red.setBounds(0, 0, getWidth(), getHeight());
+            red.getColor().a = 0;
+            addActor(red);
+            red.addAction(Actions.sequence(Actions.alpha(.45f, .08f), Actions.alpha(0, .22f),
+                    Actions.alpha(.3f, .08f), Actions.alpha(0, .35f), Actions.removeActor()));
+        }
+
+        // Los giros suman cero para que el tapete termine derecho.
+        private void shake() {
+            felt.setTransform(true);
+            felt.setOrigin(Align.center);
+            var swings = Actions.sequence();
+            for (float degrees : new float[] {2.5f, -5, 4, -3, 2, -1.5f, 1}) {
+                swings.addAction(Actions.rotateBy(degrees, .06f));
+            }
+            felt.addAction(swings);
         }
 
         //Check if an item identifies a card in a best hand

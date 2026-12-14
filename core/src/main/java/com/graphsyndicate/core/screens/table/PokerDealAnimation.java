@@ -51,17 +51,19 @@ final class PokerDealAnimation {
     }
 
     /** Duración de la carta sorpresa sin contar la espera inicial. */
-    static final float SURPRISE_SECONDS = 1.07f;
+    static final float SURPRISE_SECONDS = 1.3f;
 
     // Solo escala y rotación: cambiar la cara invalida el layout y desharía un moveBy.
     static void flipSurpriseCard(Table frame, float delay, String face, Skin skin, Consumer<Cue> sound) {
         float rest = frame.getRotation();
         frame.addAction(Actions.sequence(Actions.delay(delay),
-                Actions.scaleTo(1.12f, 1.12f, .18f, Interpolation.sineOut),
-                Actions.sequence(Actions.rotateBy(3, .07f), Actions.rotateBy(-3, .07f), Actions.rotateBy(3, .07f)),
+                Actions.scaleTo(1.35f, 1.35f, .18f, Interpolation.sineOut),
+                // Temblor creciente antes de revelar.
+                Actions.sequence(Actions.rotateBy(3, .07f), Actions.rotateBy(-6, .1f), Actions.rotateBy(8, .1f),
+                        Actions.rotateBy(-10, .1f), Actions.rotateTo(rest, .07f)),
                 Actions.scaleTo(.04f, 1.14f, .24f, Interpolation.sineIn),
                 turn(frame, face, skin, sound),
-                Actions.scaleTo(1.12f, 1.12f, .26f, Interpolation.sineOut),
+                Actions.scaleTo(1.35f, 1.35f, .26f, Interpolation.sineOut),
                 Actions.parallel(Actions.scaleTo(1, 1, .18f, Interpolation.swingOut),
                         Actions.rotateTo(rest, .18f))));
     }

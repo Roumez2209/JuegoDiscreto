@@ -8,6 +8,8 @@ Cada lado recibe cuatro cartas propias: dos al empezar y dos al continuar. Con l
 
 Un trío propio en el enfrentamiento suma el **Bono Trío** de 25 fichas, se gane, se pierda o se empate, y la mesa muestra «¡TRÍO! +25». Retirarse nunca da bono. Si se pierde con la misma categoría y el mismo rango principal (Q-Q-9 contra Q-Q-A), la mesa muestra «¡Casi!».
 
+Con animaciones activas, al compararse las manos las cartas marcadas saltan una tras otra. El trío suelta un estallido de chispas y un sello «¡TRÍO! +25»; el «casi» destella en rojo, sacude el tapete y estampa «¡CASI!». La mesa se queda un par de segundos antes del resultado, y **Saltar reparto** lo adelanta. Para verlos: semilla 13 (trío) y 34 (casi).
+
 La mesa conserva las cartas repartidas. La franja dorada inferior marca la selección del jugador y la celeste superior la de la casa. Una comunitaria puede llevar ambas. El panel junto al tapete reúne las tres cartas de cada participante, la categoría y el resultado. Las manos empatadas reciben el mismo énfasis. Al retirarse, la casa permanece cubierta.
 
 Al ganar o perder, la revelación de cartas da paso automáticamente a una presentación a pantalla completa. El personaje y su mascota reaccionan junto a las dos combinaciones, la explicación del resultado, el premio y el saldo. **Ver resumen** permite verla de nuevo desde la mesa. En empate o retirada abre el recibo. **Volver a las cartas** cierra el recibo y **Volver al mapa** sale de la mesa. Estas acciones pertenecen a la presentación.

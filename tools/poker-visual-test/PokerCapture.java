@@ -199,6 +199,8 @@ public final class PokerCapture extends GraphSyndicateGame {
                 throw new AssertionError("A rejected action mutated the session");
             click(Boolean.getBoolean("poker.fold") ? "Retirarse" : "Continuar");
             if (!controller.roundView().finished()) throw new AssertionError("Poker action was not accepted");
+            // Foto del instante en que la mesa celebra el trío o el "casi".
+            if (!Boolean.getBoolean("poker.fold")) capture(1280, 720, "momento.png", 108);
             finished = true;
         }
     }
