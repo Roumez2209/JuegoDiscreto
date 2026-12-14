@@ -33,3 +33,7 @@ git diff --check
 ```
 
 `SlotPresentationFlowTest` inyecta una política controlada dentro de la prueba con una sesión real. `FinaleFlowTest` alcanza ambos estados terminales con mesas reales. `TableMoodTest` verifica las prioridades de contexto y la independencia respecto a la carta oculta. Para revisar la presentación, seleccionar un perfil, completar las mesas principales y visitar el Oráculo. Otra partida puede terminar al agotar las rutas pagables. El flujo de SLOT requiere el fixture de prueba mientras siga desactivada su condición de producción.
+
+### Validación de esta integración
+
+El build limpio ejecutó 133 pruebas de dominio y 58 de frontend. Una ejecución de escritorio con semillas controladas comprobó victoria ante el Oráculo, derrota tras las rondas de Ruleta, repetición, bonus gratuito con retorno a Ruleta, Póker, Blackjack y ambos modos de mapa. Se recorrió de nuevo la victoria con movimiento reducido y música y efectos silenciados. Se comprobó la adaptación del Oráculo y del diálogo de configuración en las cinco resoluciones solicitadas. El audio se verificó mediante el flujo y la configuración ejecutados. La evaluación auditiva de la mezcla queda pendiente.
