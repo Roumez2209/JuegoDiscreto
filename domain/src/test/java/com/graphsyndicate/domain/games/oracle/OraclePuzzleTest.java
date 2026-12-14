@@ -1,7 +1,9 @@
 package com.graphsyndicate.domain.games.oracle;
 
 import org.junit.jupiter.api.Test;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,13 +25,45 @@ class OraclePuzzleTest {
             var rows = challenge.truthTable();
             var solutions = rows.stream().filter(OracleChallenge.Row::value).toList();
             assertEquals(1, solutions.size(), "Seed " + seed);
+            for (String variable : challenge.variables()) {
+                var changed = new HashMap<>(solutions.getFirst().assignment());
+                changed.compute(variable, (key, value) -> !value);
+                assertEquals(OracleChallenge.Verdict.UNSATISFIED, challenge.verify(changed));
+            }
             for (var row : rows) {
+                if (seed != 0) {
+                    for (var clue : puzzle.clues()) {
+                        assertEquals(clue.expression().evaluate(row.assignment()),
+                                readNarrative(puzzle, clue.text(), row.assignment()), clue.text());
+                    }
+                }
                 assertEquals(row.value(), puzzle.clues().stream().allMatch(clue -> clue.expression().evaluate(row.assignment())));
             }
             assertTrue(puzzle.clues().stream().filter(clue -> clue.expression().variables().size() == 1).count()
                     < puzzle.questions().size());
         }
         assertEquals(10, scenarios.size());
+    }
+
+    private boolean readNarrative(OraclePuzzle puzzle, String text, Map<String, Boolean> assignment) {
+        String sentence = text.substring(0, text.length() - 1).toLowerCase(Locale.ROOT);
+        if (sentence.startsWith("si ")) {
+            var clauses = sentence.substring(3).split(", ", 2);
+            return !readFact(puzzle, clauses[0], assignment) || readFact(puzzle, clauses[1], assignment);
+        }
+        if (sentence.endsWith(", pero no ambas cosas")) {
+            var clauses = sentence.substring(0, sentence.indexOf(", pero no ambas cosas")).split(" o ", 2);
+            return readFact(puzzle, clauses[0], assignment) != readFact(puzzle, clauses[1], assignment);
+        }
+        return readFact(puzzle, sentence, assignment);
+    }
+
+    private boolean readFact(OraclePuzzle puzzle, String text, Map<String, Boolean> assignment) {
+        boolean negated = text.contains(" no ");
+        String affirmative = text.replace(" no ", " ");
+        int index = puzzle.questions().indexOf("¿" + affirmative + "?");
+        assertTrue(index >= 0, "Unknown fact: " + text);
+        return assignment.get(String.valueOf((char) ('A' + index))) != negated;
     }
 
     @Test
