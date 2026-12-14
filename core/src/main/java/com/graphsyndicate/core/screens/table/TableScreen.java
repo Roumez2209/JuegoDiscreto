@@ -409,12 +409,12 @@ public final class TableScreen extends BaseScreen {
         switch (step.kind()) {
             case SHOW_ROUND -> {
                 showRound(step.round(), step.paidOut());
-                if (blackjack != null) banner.clearMessage();
+                if (blackjack != null || compactTable) banner.clearMessage();
                 else banner.show(step.message(), MessageBanner.Tone.INFO);
             }
             case ROUND_FINISHED -> {
                 showRound(step.round(), step.paidOut());
-                if (blackjack != null) banner.clearMessage();
+                if (blackjack != null || compactTable) banner.clearMessage();
                 else banner.show(poker == null ? step.message() : null, MessageBanner.Tone.INFO);
             }
             case STAY -> {
@@ -519,16 +519,22 @@ public final class TableScreen extends BaseScreen {
     private Table resultPanel(RoundView view, int paidOut) {
         if (holdem != null || view.table() == TableType.ORACLE) {
             Table footer = new Table();
-            var outcome = new ResultBanner(view.outcome(), skin);
-            outcome.pad(4, 10, 0, 10);
-            footer.add(outcome).padRight(8);
+            var outcome = UiText.accent(com.graphsyndicate.core.ui.DisplayText.outcome(view.outcome()), skin);
+            outcome.setColor(switch (view.outcome()) {
+                case WON -> Theme.SUCCESS;
+                case LOST -> Theme.RED_HOVER;
+                default -> Theme.CREAM;
+            });
+            Table settlement = new Table();
+            settlement.add(outcome).padRight(10);
             if (holdem != null) {
                 if (paidOut != UiStep.UNKNOWN_PAYOUT)
-                    footer.add(UiText.accent(payoutText(view.outcome(), paidOut), skin)).padRight(8);
+                    settlement.add(UiText.body(payoutText(view.outcome(), paidOut), skin));
                 tableReplay = new ReplayControl(skin, this::playAgain);
                 refreshReplay(null);
-                footer.add(tableReplay).padRight(8);
             }
+            footer.add(settlement).colspan(holdem != null ? 2 : 1).padBottom(4).row();
+            if (holdem != null) footer.add(tableReplay).padRight(8);
             footer.add(new CasinoButton(session.gameStatus() == GameStatus.IN_PROGRESS ? "Volver al mapa" : "Ver desenlace",
                     CasinoButton.Variant.SECONDARY, skin, () -> goTo(
                             session.gameStatus() == GameStatus.IN_PROGRESS ? ScreenId.MAP : ScreenId.RESULT)))

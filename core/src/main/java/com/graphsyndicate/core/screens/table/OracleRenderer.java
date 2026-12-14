@@ -59,7 +59,7 @@ public final class OracleRenderer implements RoundRenderer {
             texts.add(label);
             clueRows.add(label).minWidth(0).growX().left().pad(5, 8, 5, 8).row();
         }
-        columns.add(clueRows).minWidth(0).growX().top();
+        columns.add(clueRows).minWidth(330).growX().top();
         if (!view.finished()) {
             var questions = new Table().top();
             questions.add(progress).colspan(4).left().padBottom(4).row();
