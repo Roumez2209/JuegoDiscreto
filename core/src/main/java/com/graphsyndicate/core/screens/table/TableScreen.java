@@ -177,6 +177,13 @@ public final class TableScreen extends BaseScreen {
             return;
         }
 
+        if (step.round().table() == TableType.ORACLE && game.ambientMotion()) {
+            revealing = true;
+            banner.show("Oráculo · Cada decisión tiene una consecuencia.", MessageBanner.Tone.INFO);
+            game.audio().play(Cue.DIALOGUE);
+            roundBody.addAction(Actions.sequence(Actions.delay(.85f), Actions.run(() -> showResolvedAction(step))));
+            return;
+        }
         if (slot != null) {
             hud.medallion().react(CharacterEmotion.NERVOUS, CatReaction.WATCH);
             slot.reveal(step.round(), () -> showResolvedAction(step));

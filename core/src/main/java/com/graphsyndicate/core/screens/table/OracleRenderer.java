@@ -1,8 +1,6 @@
 package com.graphsyndicate.core.screens.table;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -33,44 +31,63 @@ public final class OracleRenderer implements RoundRenderer {
         panel.pad(13);
         var portrait = new Image(skin.getRegion("dealer-oracle"));
         portrait.setScaling(Scaling.fit);
-        panel.add(portrait).size(250, 147).row();
+        panel.add(portrait).size(220, 101).row();
         var line = UiText.body(view.finished() ? view.message()
                 : "Oráculo · Las probabilidades te trajeron hasta aquí. Ahora demuestra tu lógica.", skin);
         line.setWrap(true);
         line.setAlignment(Align.center);
         panel.add(line).width(600).padBottom(12).row();
 
-        var expression = UiText.heading(formula.orElseThrow().value(), skin);
-        expression.setWrap(true);
+        String narrative = item(view, "narrative", formula.orElseThrow().value());
+        var expression = UiText.wrap(UiText.body(narrative, skin));
         expression.setAlignment(Align.center);
-        panel.add(expression).width(620).padBottom(14).row();
+        panel.add(UiText.accent(item(view, "story", "El desafío"), skin)).padBottom(5).row();
+        panel.add(expression).width(610).padBottom(10).row();
         if (view.finished()) return panel;
 
         var assignment = new LinkedHashMap<String, Boolean>();
         var choices = new Table();
-        var confirm = new CasinoButton("Presentar asignación", CasinoButton.Variant.PRIMARY, skin,
-                () -> onAction.accept(new ActionOption(new OracleAction(assignment), "Presentar asignación")));
+        var confirm = new CasinoButton("Presentar asignación", CasinoButton.Variant.PRIMARY, skin, () -> {
+            onAction.accept(new ActionOption(new OracleAction(assignment), "Presentar asignación"));
+        });
         confirm.enabled(false);
         var variables = view.items().stream().filter(item -> item.id().startsWith("variable-")).toList();
         for (var variable : variables) {
             String name = variable.value();
-            var choice = new CasinoButton(name + " · —", CasinoButton.Variant.SECONDARY, skin, null);
-            choice.addListener(new ClickListener() {
-                @Override public void clicked(InputEvent event, float x, float y) {
-                    boolean value = !assignment.getOrDefault(name, false);
+            var statement = UiText.wrap(UiText.body(name + " · " + item(view, "proposition-" + name, name), skin));
+            var state = UiText.accent("—", skin);
+            choices.add(statement).width(365).left().padRight(8);
+            choices.add(state).width(28);
+            for (boolean value : new boolean[]{ true, false }) {
+                choices.add(new CasinoButton(value ? "Sí" : "No", CasinoButton.Variant.SECONDARY, skin, () -> {
                     assignment.put(name, value);
-                    choice.setText(name + " · " + (value ? "V" : "F"));
+                    state.setText(value ? "V" : "F");
                     confirm.enabled(assignment.size() == variables.size());
-                }
-            });
-            choices.add(choice).width(94).height(44).pad(3);
+                })).width(63).height(32).pad(2);
+            }
+            choices.row();
         }
-        panel.add(choices).padBottom(8).row();
-        panel.add(confirm).height(44).row();
+        panel.add(choices).padBottom(6).row();
+        Table tools = new Table();
+        tools.add(new CasinoButton("Acertijo", CasinoButton.Variant.SECONDARY, skin,
+                () -> expression.setText(narrative))).pad(3);
+        tools.add(new CasinoButton("Fórmula", CasinoButton.Variant.SECONDARY, skin,
+                () -> expression.setText(formula.orElseThrow().value()))).pad(3);
+        tools.add(new CasinoButton("Operadores", CasinoButton.Variant.SECONDARY, skin, () ->
+                expression.setText("¬ invierte · ∧ ambas · ∨ al menos una · ⊕ exactamente una · → si… entonces · ↔ mismos valores")))
+                .pad(3);
+        panel.add(tools).row();
+        panel.add(confirm).height(40).row();
         if (game.ambientMotion()) {
             portrait.getColor().a = 0;
             portrait.addAction(Actions.fadeIn(.9f));
         }
         return panel;
     }
+
+    private static String item(RoundView view, String id, String fallback) {
+        return view.items().stream().filter(item -> item.id().equals(id))
+                .map(item -> item.value()).findFirst().orElse(fallback);
+    }
+
 }
