@@ -10,6 +10,11 @@ import java.util.List;
 
 final class SlotCelebration {
     private static final Color GLINT = Color.valueOf("ffe5a0");
+    private static final Color[] FESTIVAL = {
+            Color.valueOf("ffe48a"), Color.valueOf("ff6d93"), Color.valueOf("62e4da"),
+            Color.valueOf("b999ff")
+    };
+    private final Color marquee = new Color();
     final int payout;
     final boolean won;
     final boolean jackpot;
@@ -45,17 +50,28 @@ final class SlotCelebration {
     }
 
     boolean lamp(int index) {
-        return won && (!motion || !jackpot || Math.floorMod((int) (seconds * 35) - index, 52) < 29);
+        return won && (!motion || !jackpot || Math.floorMod((int) (seconds * 28) - index, 52) < 38);
+    }
+
+    Color lampColor(int index, Color gold) {
+        return motion ? FESTIVAL[Math.floorMod(index / 4 + (int) (seconds * 4), FESTIVAL.length)] : gold;
+    }
+
+    float titleScale() {
+        if (!jackpot || !motion) return 1f;
+        return 1f + .18f * Math.max(0f, 1f - seconds / .6f)
+                + .04f * MathUtils.sin(seconds * 7f);
     }
 
     Color marqueeColor(Color gold) {
         if (!jackpot || !motion) return gold;
-        return new Color(gold).lerp(Color.WHITE, .24f + .24f * MathUtils.sin(seconds * 8));
+        return marquee.set(gold).lerp(Color.WHITE, .30f + .26f * MathUtils.sin(seconds * 7));
     }
 
-    void draw(Batch batch, SlotArtwork art) {
-        if (!motion || !won || seconds > (jackpot ? 4.6f : 2.1f)) return;
-        int chips = jackpot ? 35 : 8;
+    void draw(Batch batch, SlotArtwork art, float intensity) {
+        if (!motion || !won || seconds > (jackpot ? 6.6f : 2.1f)) return;
+        if (jackpot) drawFestival(batch, art, intensity);
+        int chips = Math.round((jackpot ? 35 : 8) * intensity);
         for (int i = 0; i < chips; i++) {
             float life = seconds - i * (jackpot ? .069f : .072f);
             if (life < 0 || life > 1.5f) continue;
@@ -79,4 +95,35 @@ final class SlotCelebration {
             }
         }
     }
+    private void drawFestival(Batch batch, SlotArtwork art, float intensity) {
+        // Cada ola nace en el gabinete y se disipa sin cubrir los controles.
+        int count = Math.round(68 * intensity);
+        for (int i = 0; i < count; i++) {
+            float age = seconds - (i % 4) * 1.08f - (i / 4) * .021f;
+            if (age < 0f || age > 2.1f) continue;
+            int side = i % 2 == 0 ? -1 : 1;
+            float x = 475 + side * (35 + (i * 23 % 155) + age * (72 + i % 31));
+            float y = 410 + age * (132 + i % 54) - 132 * age * age;
+            if (y < 125 || y > 625) continue;
+            var color = FESTIVAL[i % FESTIVAL.length];
+            batch.setColor(color.r, color.g, color.b, Math.min(1f, (2.1f - age) * 1.8f));
+            float width = 6f + (i % 4) * 2f;
+            batch.draw(art.white, x, y, width / 2f, 7f, width, 14f, 1f, 1f, i * 43f + age * 188f,
+                    0, 0, 1, 1, false, false);
+        }
+        for (int burst = 0; burst < 3; burst++) {
+            float age = seconds - burst * 1.28f;
+            if (age < 0 || age > .88f) continue;
+            float spread = 28f + age * 145f;
+            for (int point = 0; point < Math.round(13 * intensity); point++) {
+                float angle = point * MathUtils.PI2 / 13 + burst;
+                float x = 475 + MathUtils.cos(angle) * spread * 2.2f;
+                float y = 489 + MathUtils.sin(angle) * spread * .65f;
+                var color = FESTIVAL[(point + burst) % FESTIVAL.length];
+                batch.setColor(color.r, color.g, color.b, (.88f - age) * .82f);
+                batch.draw(art.spark, x, y, 13f + 12f * age, 13f + 12f * age);
+            }
+        }
+    }
+
 }

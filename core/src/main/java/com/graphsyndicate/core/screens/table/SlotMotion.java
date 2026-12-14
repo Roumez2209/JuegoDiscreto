@@ -5,8 +5,7 @@ import com.graphsyndicate.domain.games.slot.SlotRules;
 /** A continuous strip coordinate. Full revolutions are visual and the target is supplied by the round. */
 final class SlotMotion {
     static final int REELS = 3;
-    private static final float FIRST_STOP = 1.8f;
-    private static final float STOP_INTERVAL = .6f;
+    private static final float[] STOPS = {2.4f, 3.55f, 5.25f};
     private static final float START_DELAY = .18f;
     private static final float BOUNCE_TIME = .18f;
 
@@ -14,7 +13,7 @@ final class SlotMotion {
     }
 
     static float stopTime(int reel) {
-        return FIRST_STOP + reel * STOP_INTERVAL;
+        return STOPS[reel];
     }
 
     static float endTime() {
@@ -32,7 +31,7 @@ final class SlotMotion {
      */
     static int stopAt(int start, int published, int reel) {
         int count = SlotRules.SYMBOLS.size();
-        return start + count * (2 + reel) + Math.floorMod(published - start, count);
+        return start + count * (4 + 2 * reel) + Math.floorMod(published - start, count);
     }
 
     /**

@@ -76,7 +76,8 @@ public final class SlotCapture extends GraphSyndicateGame {
         spin(0, RoundOutcome.LOST, true);
         if (details) capture(folder + "palanca", .28f);
         capture(folder + "girando", details ? .97f : 1.25f);
-        capture(folder + "sin-premio", 2.35f);
+        capture(folder + "ultimo-rodillo", 2.60f);
+        capture(folder + "sin-premio", 2.10f);
         if (details) {
             symbol("siete", 0);
             symbol("estrella", 1);
@@ -92,14 +93,15 @@ public final class SlotCapture extends GraphSyndicateGame {
         getScreen().resize(width, height);
         advance(.55f);
         spin(15, RoundOutcome.WON, false);
-        capture(folder + "premio", 4.33f);
+        capture(folder + "premio", 6.43f);
         if (details) symbol("cerezas", 0);
 
         openBonus(6, 0);
         getScreen().resize(width, height);
         advance(.55f);
         spin(60, RoundOutcome.WON, false);
-        capture(folder + "jackpot", 4.75f);
+        capture(folder + "jackpot", 6.95f);
+        capture(folder + "fiesta-jackpot", 1.25f);
         if (details) symbol("bar", 0);
         Gdx.app.exit();
     }

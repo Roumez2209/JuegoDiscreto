@@ -242,6 +242,7 @@ public final class TableScreen extends BaseScreen {
             var celebration = slot.showResult(step.round(), step.paidOut());
             presentMood(step.round());
             if (celebration.jackpot) {
+                shakeCamera();
                 reactAtSlot(CharacterEmotion.CELEBRATING, CatReaction.DANCE, TatoReaction.JACKPOT);
             } else if (celebration.won) {
                 reactAtSlot(CharacterEmotion.SURPRISED, CatReaction.TOUCH_CHIP, TatoReaction.CHIPS);
@@ -250,12 +251,12 @@ public final class TableScreen extends BaseScreen {
             }
             hud.update(session.state(), session.roundPhase());
             hud.updateStatus(session.gameStatus());
-            scheduleDeparture(game.ambientMotion() ? celebration.jackpot ? 5f : 4f : 2f,
+            scheduleDeparture(game.ambientMotion() ? celebration.jackpot ? 8f : 4f : celebration.jackpot ? 4.2f : 2f,
                     session.gameStatus() == GameStatus.IN_PROGRESS ? ScreenId.MAP : ScreenId.RESULT);
             return;
         }
         apply(step);
-        if (poker == null && session.slotBonusReady()) {
+        if (session.slotBonusReady()) {
             revealing = true;
             banner.show("Bonus SLOT · entrada gratuita", MessageBanner.Tone.SUCCESS);
             float revealTime = blackjack != null ? blackjack.revealTime : 0;
@@ -304,6 +305,11 @@ public final class TableScreen extends BaseScreen {
             game.audio().play(Cue.REFUND);
             showPayout(step.paidOut(), false);
         }
+    }
+
+    @Override public void hide() {
+        if (slot != null) slot.stopAudio();
+        super.hide();
     }
 
     private void scheduleDeparture(float delay, ScreenId destination) {
