@@ -8,7 +8,9 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Checks seeded narratives and their logical constraints against the full truth table. */
 class OraclePuzzleTest {
+    /** Verifies reproducibility, unique solutions and agreement between clues and formulas. */
     @Test
     void validatesOneThousandSeededPuzzlesExhaustively() {
         var scenarios = new HashSet<String>();
@@ -45,6 +47,7 @@ class OraclePuzzleTest {
         assertEquals(10, scenarios.size());
     }
 
+    /** Interprets clue wording independently of the expression stored by the generator. */
     private boolean readNarrative(OraclePuzzle puzzle, String text, Map<String, Boolean> assignment) {
         String sentence = text.substring(0, text.length() - 1).toLowerCase(Locale.ROOT);
         if (sentence.startsWith("si ")) {
@@ -58,6 +61,7 @@ class OraclePuzzleTest {
         return readFact(puzzle, sentence, assignment);
     }
 
+    /** Resolves a positive or negated phrase against the matching question's variable. */
     private boolean readFact(OraclePuzzle puzzle, String text, Map<String, Boolean> assignment) {
         boolean negated = text.contains(" no ");
         String affirmative = text.replace(" no ", " ");
@@ -66,6 +70,7 @@ class OraclePuzzleTest {
         return assignment.get(String.valueOf((char) ('A' + index))) != negated;
     }
 
+    /** Pins the authored safe scenario and its intended solution. */
     @Test
     void safeUsesTheSpecifiedEvidenceAndSolution() {
         var puzzle = OraclePuzzle.generate(0);
