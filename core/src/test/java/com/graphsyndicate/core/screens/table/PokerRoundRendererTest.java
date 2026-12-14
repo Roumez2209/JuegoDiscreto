@@ -21,6 +21,34 @@ class PokerRoundRendererTest {
         assertEquals("Desempate: A supera a 7.", PokerHandCaption.reason(view));
     }
 
+    @Test void reservesFourPrivateAndThreeCommunityPositions() {
+        assertEquals(4, PokerRoundRenderer.slotsFor("house"));
+        assertEquals(4, PokerRoundRenderer.slotsFor("player"));
+        assertEquals(3, PokerRoundRenderer.slotsFor("community"));
+    }
+
+    @Test void flipsTheDecisiveHouseCardsLast() {
+        var view = new RoundView(TableType.POKER, "", "", true, RoundOutcome.LOST, List.of(
+                new ViewItem("house.best.0", "", "house.card.1", ViewKind.TEXT),
+                new ViewItem("house.best.1", "", "community.card.0", ViewKind.TEXT),
+                new ViewItem("house.best.2", "", "house.card.3", ViewKind.TEXT)), List.of());
+        assertEquals(List.of(0, 2, 1, 3), PokerHandCaption.houseFlipOrder(view));
+    }
+
+    @Test void onlyRepeatsTheBonusAndCloseCallThatTheTablePublishes() {
+        var reason = new ViewItem("showdown.reason", "", "Desempate: A supera a 9.", ViewKind.TEXT);
+        var plain = new RoundView(TableType.POKER, "", "", true, RoundOutcome.LOST, List.of(reason), List.of());
+        assertEquals(0, PokerHandCaption.tripsBonus(plain));
+        assertNull(PokerHandCaption.closeCall(plain));
+        assertEquals("Desempate: A supera a 9.", PokerHandCaption.reason(plain));
+        var both = new RoundView(TableType.POKER, "", "", true, RoundOutcome.LOST, List.of(reason,
+                new ViewItem("bonus.trips", "Bono Trío", "25", ViewKind.NUMBER),
+                new ViewItem("showdown.close", "Casi", "¡Casi!", ViewKind.TEXT)), List.of());
+        assertEquals(25, PokerHandCaption.tripsBonus(both));
+        assertEquals("¡Casi!", PokerHandCaption.closeCall(both));
+        assertEquals("¡Casi! Desempate: A supera a 9. Bono Trío: +25.", PokerHandCaption.reason(both));
+    }
+
     @Test void recognizesEveryFaceAndKeepsUnknownValuesCovered() {
         for (String rank : List.of("2","3","4","5","6","7","8","9","10","J","Q","K","A")) {
             for (char suit : "SHDC".toCharArray()) assertTrue(PokerCardActor.hasFace(rank + suit));

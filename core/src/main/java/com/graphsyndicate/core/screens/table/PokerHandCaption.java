@@ -4,8 +4,9 @@ import com.graphsyndicate.domain.table.RoundView;
 import com.graphsyndicate.domain.table.ViewItem;
 import com.graphsyndicate.domain.table.ViewKind;
 import java.util.ArrayList;
-
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /** Formats only the three positions selected by the table. Never selects a hand or a winner. */
 final class PokerHandCaption {
@@ -28,7 +29,27 @@ final class PokerHandCaption {
     }
 
     static String reason(RoundView view) {
-        return text(view, "showdown.reason", view.message());
+        String call = closeCall(view);
+        int bonus = tripsBonus(view);
+        return (call == null ? "" : call + " ") + text(view, "showdown.reason", view.message())
+                + (bonus > 0 ? " Bono Trío: +" + bonus + "." : "");
+    }
+
+    static int tripsBonus(RoundView view) {
+        return Integer.parseInt(text(view, "bonus.trips", "0"));
+    }
+
+    static String closeCall(RoundView view) {
+        return text(view, "showdown.close", null);
+    }
+
+    // Solo ordena la animación: las cartas que la mesa marcó como mejor mano se voltean al final.
+    static List<Integer> houseFlipOrder(RoundView view) {
+        var decisive = view.items().stream().filter(item -> item.id().startsWith("house.best."))
+                .map(ViewItem::value).toList();
+        return IntStream.range(0, PokerRoundRenderer.PRIVATE_SLOTS).boxed()
+                .sorted(Comparator.comparing((Integer index) -> decisive.contains("house.card." + index)))
+                .toList();
     }
 
     private static String text(RoundView view, String id, String fallback) {
