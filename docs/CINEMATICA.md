@@ -16,7 +16,7 @@ Con movimiento reducido se mantienen los tres planos con composiciones fijas.
 
 La derrota global activa una escena de **6,9 segundos**. El resumen de saldo, mesas y racha se muestra al final o al pulsar **Omitir escena**. Una nueva visita al resumen de la misma partida no vuelve a reproducir la animación. Movimiento reducido y **Omitir introducciones** abren el resumen directamente.
 
-Los guardias agarran y levantan a Sexpeda o Dr. Humo en el salón. Al cruzar al exterior se separan las hojas de la puerta. Un cambio de pose acompaña la suelta y el protagonista cruza el encuadre con una trayectoria en arco. Al aterrizar cambia de apoyo, queda sentado y se recompone mientras cierran las puertas. Los dos protagonistas tienen siete poses ilustradas cada uno distribuidas en dos hojas. La victoria conserva su secuencia propia.
+Los guardias agarran y levantan a Sexpeda o Dr. Humo en el salón. Al cruzar al exterior se separan las hojas de la puerta. Un cambio de pose acompaña la suelta y el protagonista cruza el encuadre con una trayectoria en arco. Al aterrizar cambia de apoyo, queda sentado y se recompone mientras cierran las puertas. Los dos protagonistas tienen siete poses ilustradas cada uno distribuidas en dos hojas. La victoria activa una presentación de **7,25 segundos**. El personaje y su mascota celebran con poses de preparación, salto y festejo. El salón se ilumina, aparece la medalla del Oráculo y el título **VICTORIA** acompaña la fanfarria y las oleadas de confeti. El resumen se puede abrir al instante con **Omitir escena**.
 
 ## Recursos y reproducción
 

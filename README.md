@@ -50,7 +50,7 @@ flowchart TD
     L -- No --> I
 ```
 
-> El dominio aplica el cierre de partida y el retorno de SLOT. La política predeterminada mantiene desactivado el bonus mientras se acuerda su condición de activación. [Transiciones y contabilidad de la sesión](docs/SESSION_ENDGAME.md).
+> El dominio aplica el cierre de partida y el retorno de SLOT. En el juego de escritorio, el bonus tiene un 20 % de probabilidad tras cada ronda principal elegible. La primera ronda principal después de SLOT queda excluida. [Transiciones y contabilidad de la sesión](docs/SESSION_ENDGAME.md).
 
 ## Mapa y modelo matemático
 
@@ -233,7 +233,7 @@ El juego utiliza **tres rodillos** independientes y equiprobables con cinco sím
 
 La suma es `n³`, como debe ocurrir por el principio multiplicativo.
 
-Con cinco símbolos hay 125 ternas. Cinco pagan 60 fichas, 60 pagan 15 fichas y 60 pagan cero. La activación automática en producción está pendiente de una regla acordada. [Reglas y captura de SLOT](docs/SLOT.md).
+Con cinco símbolos hay 125 ternas. Cinco pagan 60 fichas, 60 pagan 15 fichas y 60 pagan cero. La activación en una partida normal tiene un 20 % de probabilidad tras cada ronda principal. [Reglas y captura de SLOT](docs/SLOT.md).
 
 ## Estado de partida y economía
 
@@ -420,7 +420,7 @@ Las convenciones detalladas se encuentran en [`CONTRIBUTING.md`](CONTRIBUTING.md
 
 El lanzador normal utiliza Ruleta europea, Póker de tres cartas, Blackjack y Oráculo. Para llegar al Oráculo hay que completar las tres primeras mesas y pagar su arista desde Póker, Blackjack o el lazo de Oráculo si se repite el desafío. La victoria requiere resolver el acertijo. La partida termina en derrota cuando se agotan las rutas voluntarias legales y pagables y la sesión carece de rondas pendientes.
 
-SLOT comparte la misma mesa de dominio entre el juego y el acceso de desarrollo. Su política predeterminada sigue desactivada hasta acordar el criterio de activación. El mapa consulta aristas directas y no implementa búsqueda de rutas mínimas con Dijkstra.
+SLOT comparte la misma mesa de dominio entre el juego y el acceso de desarrollo. El juego normal evalúa una probabilidad del 20 % tras liquidar Ruleta, Póker o Blackjack. El mapa consulta aristas directas y no implementa búsqueda de rutas mínimas con Dijkstra.
 
 Consulta la [auditoría](docs/CODE_REVIEW.md) y la [documentación de presentación](docs/CASINO_PRESENTATION.md).
 
