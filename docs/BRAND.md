@@ -2,7 +2,7 @@
 
 ![Emblema de Graph Syndicate](../assets/casino/brand/emblema.png)
 
-El emblema principal del menú y del arranque se redibujó con ImageGen a partir de la referencia del equipo. Conserva la ficha roja, los tres palos conectados y el título dorado en dos líneas. El icono de escritorio usa la ficha compacta del grafo.
+El emblema principal del menú y del arranque se redibujó con ImageGen a partir de la referencia del equipo. Conserva la ficha roja, los tres palos conectados y el título dorado en dos líneas. El icono de escritorio usa la ficha roja con estrella del emblema. `tools/prepare_app_icons.py` extrae la ficha y crea los iconos.
 
 ## Propuestas
 

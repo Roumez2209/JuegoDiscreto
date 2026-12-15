@@ -1,4 +1,4 @@
-"""Prepara las variantes PNG y los iconos nativos a partir de una ficha con alfa."""
+"""Prepara las variantes PNG de la ficha del grafo a partir de una ficha con alfa."""
 import re
 import sys
 from pathlib import Path
@@ -132,10 +132,3 @@ mono = ImageOps.colorize(ImageOps.grayscale(mark), "black", "white").convert("RG
 mono.putalpha(mark.getchannel("A"))
 write("Isotipo monocromático", mono, "monocromatico.png")
 write("Icono simplificado", compact(64), "simplificado.png")
-icons = [16, 32, 48, 64, 128, 256, 512]
-for size in icons:
-    icon = compact(size) if size <= 64 else mark.resize((size, size), Image.Resampling.LANCZOS)
-    write("Icono", icon, f"icon-{size}.png")
-mark.save(OUT / "graph-syndicate.icns")
-mark.save(OUT / "graph-syndicate.ico", sizes=[(n,n) for n in icons if n <= 256],
-          append_images=[Image.open(OUT / f"icon-{n}.png") for n in icons if n <= 256])

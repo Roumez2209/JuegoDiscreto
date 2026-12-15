@@ -29,7 +29,7 @@ applications.mkdir(parents=True, exist_ok=True)
 installed_jar = install / "GraphSyndicate.jar"
 if jar != installed_jar.resolve():
     shutil.copyfile(jar, installed_jar)
-icon_path = install / "graph-syndicate.png"
+icon_path = install / "graph-syndicate-emblema.png"
 icon_path.write_bytes(icon)
 
 launcher = applications / "graph-syndicate.desktop"
