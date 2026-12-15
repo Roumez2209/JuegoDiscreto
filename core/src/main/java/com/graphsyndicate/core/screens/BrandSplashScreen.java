@@ -94,7 +94,7 @@ public final class BrandSplashScreen extends BaseScreen {
     }
 
     private final class Emblem extends Actor {
-        private final TextureRegion face = BrandArt.image(skin, "ficha-base");
+        private final TextureRegion face = BrandArt.image(skin, "icon-512");
         private final TextureRegion mark = BrandArt.image(skin, "emblema");
         private final TextureRegion pixel = skin.getRegion(Styles.WHITE);
         private final Label authors = new Label("by Roumez and Kamikazee", skin, Styles.LABEL_HEADING);
@@ -117,11 +117,11 @@ public final class BrandSplashScreen extends BaseScreen {
             if (t < REVEAL_TIME) {
                 float reveal = ease(t, 1.47f, .52f);
                 float turn = 1f - ease(t, 2.12f, .44f) * .94f;
+                network(batch, cx, bottom, size, t, turn, 1f - reveal);
                 if (reveal > 0f) {
                     batch.setColor(1f, 1f, 1f, reveal);
                     batch.draw(face, cx - size * turn / 2f, bottom, size * turn, size);
                 }
-                network(batch, cx, bottom, size, t, turn);
             } else {
                 float reveal = ease(t, REVEAL_TIME, .42f);
                 float aspect = (float) mark.getRegionWidth() / mark.getRegionHeight();
@@ -138,7 +138,7 @@ public final class BrandSplashScreen extends BaseScreen {
             batch.setPackedColor(packed);
         }
 
-        private void network(Batch batch, float cx, float bottom, float size, float t, float turn) {
+        private void network(Batch batch, float cx, float bottom, float size, float t, float turn, float alpha) {
             for (int i = 0; i < edges.size(); i++) {
                 Edge edge = edges.get(i);
                 float completion = ease(t, 1.04f + i * .075f, .32f);
@@ -147,7 +147,7 @@ public final class BrandSplashScreen extends BaseScreen {
                 float y = bottom + Y[edge.from] * size;
                 float dx = (X[edge.to] - X[edge.from]) * size * turn * completion;
                 float dy = (Y[edge.to] - Y[edge.from]) * size * completion;
-                batch.setColor(.94f, .67f, .32f, .88f);
+                batch.setColor(.94f, .67f, .32f, .88f * alpha);
                 batch.draw(pixel, x, y - 2.5f, 0, 2.5f, (float) Math.hypot(dx, dy), 5f,
                         1, 1, MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees);
             }
@@ -157,7 +157,7 @@ public final class BrandSplashScreen extends BaseScreen {
                 float x = cx + (X[i] - .5f) * size * turn;
                 float y = bottom + Y[i] * size;
                 float r = size * .014f * bloom;
-                batch.setColor(1f, .85f, .52f, .92f);
+                batch.setColor(1f, .85f, .52f, .92f * alpha);
                 batch.draw(pixel, x - r, y - r, r, r, r * 2f, r * 2f, 1, 1, 45f);
             }
         }
