@@ -92,7 +92,7 @@ public final class IntroScreen extends BaseScreen {
         private final TextureRegion smoke;
         private final TextureRegion plaque;
         private final TextureRegion pixel = skin.getRegion(Styles.WHITE);
-        private final Label title = UiText.title("GRAPH SYNDICATE", skin);
+        private final TextureRegion title = BrandArt.image(skin, "nombre");
 
         Picture(CinematicArt art) {
             locations = new TextureRegion[]{art.image("fachada"), art.image("salon"), art.image("tapete")};
@@ -102,9 +102,6 @@ public final class IntroScreen extends BaseScreen {
             curtain = art.image("cortina");
             smoke = art.image("niebla");
             plaque = art.image("placa");
-            title.setFontScale(1.36f);
-            title.setColor(com.graphsyndicate.core.ui.theme.Theme.GOLD);
-            title.pack();
             setTouchable(Touchable.disabled);
         }
 
@@ -164,8 +161,7 @@ public final class IntroScreen extends BaseScreen {
             if (opening > 0) {
                 batch.setColor(1, 1, 1, opening);
                 CinematicArt.fit(batch, plaque, w * .5f, h * .34f, w * .69f, h * .37f);
-                title.setPosition((w - title.getWidth()) / 2f, h * .49f);
-                title.draw(batch, opening);
+                CinematicArt.fit(batch, title, w * .5f, h * .48f, w * .44f, h * .09f);
             }
             for (int i = 0; i < 4; i++) {
                 float p = MathUtils.clamp((t - i * .11f) / (1.55f + i * .12f), 0, 1);

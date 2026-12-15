@@ -31,7 +31,7 @@ public final class AudioManager implements Disposable {
 
     public enum Cue {
         CARD_SLIDE, CARD_FLIP, CHIP, COLLISION, STACK, COUNT, WELCOME, DOOR, HOVER, PRESS, SELECT,
-        INTRO_RAIN, TRANSITION, PAYMENT, VICTORY, LOSS, REFUND, CHARACTER, DIALOGUE,
+        BRAND_REVEAL, INTRO_RAIN, TRANSITION, PAYMENT, VICTORY, LOSS, REFUND, CHARACTER, DIALOGUE,
         CHIP_SELECT, CHIP_REMOVE, BET_COMMIT, WHEEL_DRIVE, BALL_TICK, WHEEL_RESULT,
         SLOT_MOTOR, SLOT_LOCK, SLOT_SUSPENSE, SLOT_JACKPOT, CASINO_TRIUMPH,
         BALANCE_TICK, WINDOW_OPEN, WINDOW_CLOSE, ERROR,
@@ -261,7 +261,7 @@ public final class AudioManager implements Disposable {
             voices.remove(repeated);
         }
         int priority = switch (cue) {
-            case ERROR, VICTORY, LOSS, WHEEL_RESULT, PROFILE_WIN, SLOT_JACKPOT, CASINO_TRIUMPH -> 3;
+            case ERROR, VICTORY, LOSS, WHEEL_RESULT, PROFILE_WIN, SLOT_JACKPOT, CASINO_TRIUMPH, BRAND_REVEAL -> 3;
             case BET_COMMIT, PAYMENT, WHEEL_DRIVE, REFUND, WELCOME, DOOR, COLLISION, CHIP_REMOVE,
                     SLOT_LOCK, SLOT_MOTOR -> 2;
             case HOVER, BALANCE_TICK -> 0;
@@ -295,7 +295,7 @@ public final class AudioManager implements Disposable {
             case SLOT_MOTOR -> 1.15f;
             case SLOT_SUSPENSE -> .95f;
             case SLOT_LOCK, SLOT_JACKPOT, CASINO_TRIUMPH -> 1.10f;
-            case ERROR, VICTORY, WHEEL_RESULT -> .86f;
+            case ERROR, VICTORY, WHEEL_RESULT, BRAND_REVEAL -> .86f;
             default -> .43f;
         };
         float effectivePitch = MathUtils.clamp(pitch, 0.5f, 2f);
@@ -305,6 +305,7 @@ public final class AudioManager implements Disposable {
                 case VICTORY, WELCOME -> 650;
                 case DOOR -> 500;
                 case INTRO_RAIN -> 5000;
+                case BRAND_REVEAL -> 1050;
                 case SLOT_MOTOR -> 5480;
                 case SLOT_LOCK -> 260;
                 case SLOT_SUSPENSE -> 1740;

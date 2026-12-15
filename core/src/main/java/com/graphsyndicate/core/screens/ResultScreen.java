@@ -33,6 +33,9 @@ public final class ResultScreen extends BaseScreen {
         if (game.ambientMotion()) {
             panel.reveal();
         }
+        var signature = new com.badlogic.gdx.scenes.scene2d.ui.Image(BrandArt.image(skin, "emblema"));
+        signature.setScaling(com.badlogic.gdx.utils.Scaling.fit);
+        panel.add(signature).size(310, 125).padBottom(8).row();
         panel.add(UiText.accent(status == GameStatus.WON ? "Desafío del Oráculo superado"
                 : status == GameStatus.LOST ? "Se agotaron las rutas disponibles" : "Partida en curso", skin)).row();
         panel.add(UiText.body("Saldo final: " + state.tokens() + " fichas", skin)).padTop(Theme.PAD_M).row();

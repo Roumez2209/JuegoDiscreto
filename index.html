@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graph Syndicate</title>
+  <link rel="icon" href="assets/casino/brand/icon-64.png">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 50% 36%, #114838, #070e14 75%);
+      color: #ffe6af;
+      text-align: center;
+      font: 17px/1.6 system-ui, sans-serif;
+    }
+    main { width: min(90vw, 620px); padding: 2rem 0; }
+    img { width: 100%; display: block; margin: 0 auto 2rem; }
+    button {
+      display: inline-block;
+      padding: .85rem 2rem;
+      border: 2px solid #e7b45d;
+      border-radius: 9px;
+      background: #8c0826;
+      box-shadow: 0 5px #460819;
+      color: #fff0bf;
+      font: bold 1.25rem Georgia, serif;
+      cursor: pointer;
+    }
+    button:hover, button:focus-visible { background: #ad1236; }
+    a { display: block; color: #ffe6af; margin-top: 1.5rem; }
+    canvas:not([hidden]) { display: block; }
+    body.playing { display: block; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="assets/casino/brand/emblema.png" alt="Graph Syndicate">
+    <button type="button">Jugar en el navegador</button>
+    <a href="GraphSyndicate.jar" download>Descargar para escritorio (.jar, Java 21)</a>
+    <p role="status"></p>
+  </main>
+  <canvas id="canvas" hidden oncontextmenu="return false"></canvas>
+  <script src="app.js"></script>
+  <script>
+    const cover = document.querySelector('main');
+    const game = document.querySelector('canvas');
+    cover.querySelector('button').onclick = () => {
+      try {
+        cover.hidden = true;
+        game.hidden = false;
+        document.body.classList.add('playing');
+        main();
+      } catch (error) {
+        document.body.classList.remove('playing');
+        game.hidden = true;
+        cover.hidden = false;
+        cover.querySelector('p').textContent = 'No se pudo iniciar el juego. Recarga la página o descarga la versión de escritorio.';
+        console.error(error);
+      }
+    };
+  </script>
+</body>
+</html>
