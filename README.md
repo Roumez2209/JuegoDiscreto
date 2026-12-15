@@ -1,6 +1,6 @@
 # Graph Syndicate
 
-![Logotipo de Graph Syndicate, ficha granate y dorada con seis vértices](assets/casino/brand/horizontal.png)
+![Logotipo de Graph Syndicate, ficha roja con palos conectados](assets/casino/brand/emblema.png)
 
 [Identidad visual y presentación](docs/BRAND.md)
 

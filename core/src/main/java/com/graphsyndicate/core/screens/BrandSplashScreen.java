@@ -95,8 +95,7 @@ public final class BrandSplashScreen extends BaseScreen {
 
     private final class Emblem extends Actor {
         private final TextureRegion face = BrandArt.image(skin, "ficha-base");
-        private final TextureRegion mark = BrandArt.image(skin, "isotipo");
-        private final TextureRegion name = BrandArt.image(skin, "nombre");
+        private final TextureRegion mark = BrandArt.image(skin, "emblema");
         private final TextureRegion pixel = skin.getRegion(Styles.WHITE);
         private final Label authors = new Label("by Roumez and Kamikazee", skin, Styles.LABEL_HEADING);
 
@@ -124,20 +123,16 @@ public final class BrandSplashScreen extends BaseScreen {
                 }
                 network(batch, cx, bottom, size, t, turn);
             } else {
-                float turn = .06f + .94f * ease(t, REVEAL_TIME, .42f);
+                float reveal = ease(t, REVEAL_TIME, .42f);
+                float aspect = (float) mark.getRegionWidth() / mark.getRegionHeight();
+                float logoHeight = Math.min(h * .66f, w * .84f / aspect);
+                float logoWidth = logoHeight * aspect * (.06f + .94f * reveal);
+                float logoY = h * .205f;
                 batch.setColor(1, 1, 1, 1);
-                batch.draw(mark, cx - size * turn / 2f, bottom, size * turn, size);
-            }
-            float lettering = ease(t, 2.74f, .47f);
-            if (lettering > 0f) {
-                float nameWidth = Math.min(w * .78f, size * 2.06f);
-                float nameHeight = nameWidth * name.getRegionHeight() / name.getRegionWidth();
-                float nameY = h * .205f - (1f - lettering) * 17f;
-                batch.setColor(1, 1, 1, lettering);
-                batch.draw(name, cx - nameWidth / 2, nameY, nameWidth, nameHeight);
+                batch.draw(mark, cx - logoWidth / 2f, logoY, logoWidth, logoHeight);
                 if (game.ambientMotion()) shine(batch, cx, bottom, size, t);
                 float bylineHeight = authors.getPrefHeight();
-                authors.setBounds(0, nameY - bylineHeight - 16f, w, bylineHeight);
+                authors.setBounds(0, logoY - bylineHeight - 16f, w, bylineHeight);
                 authors.draw(batch, ease(t, 2.94f, .35f) * parentAlpha);
             }
             batch.setPackedColor(packed);

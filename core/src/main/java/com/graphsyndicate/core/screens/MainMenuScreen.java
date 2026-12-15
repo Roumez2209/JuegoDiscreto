@@ -23,7 +23,7 @@ public final class MainMenuScreen extends BaseScreen {
         root.center().left().padLeft(54);
 
         Table menu = new Table();
-        Image logo = new Image(BrandArt.image(skin, "principal")) {
+        Image logo = new Image(BrandArt.image(skin, "emblema")) {
             private float time;
 
             @Override

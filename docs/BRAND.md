@@ -1,6 +1,8 @@
 # Identidad visual de Graph Syndicate
 
-![Marca horizontal](../assets/casino/brand/horizontal.png)
+![Emblema de Graph Syndicate](../assets/casino/brand/emblema.png)
+
+El emblema principal del menú y del arranque se redibujó con ImageGen a partir de la referencia del equipo. Conserva la ficha roja, los tres palos conectados y el título dorado en dos líneas. El icono de escritorio usa la ficha compacta del grafo.
 
 ## Propuestas
 
