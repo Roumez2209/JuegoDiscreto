@@ -18,24 +18,16 @@ import com.graphsyndicate.core.audio.AvSettings.Level;
 import com.graphsyndicate.core.navigation.ScreenId;
 import com.graphsyndicate.core.ui.CasinoButton;
 import com.graphsyndicate.core.ui.theme.Styles;
-import com.graphsyndicate.domain.map.Vertex;
-
-import java.util.ArrayList;
-import java.util.List;
-
 /** Presentación del emblema, separada de la introducción narrativa. */
 public final class BrandSplashScreen extends BaseScreen {
     private static final float DURATION = 4.45f;
     private static final float REVEAL_TIME = 2.56f;
-    private static final float[] X = {.50f, .50f, .285f, .715f, .50f, .50f};
-    private static final float[] Y = {.745f, .59f, .465f, .465f, .25f, .425f};
-    private final List<Edge> edges;
+    private static final float LANDING = .9f;
     private float time;
     private boolean sounded;
 
     public BrandSplashScreen(GraphSyndicateGame game) {
         super(game);
-        edges = presentationEdges(game);
         var scene = new Emblem();
         stage.addActor(scene);
         scene.setZIndex(1);
@@ -58,7 +50,7 @@ public final class BrandSplashScreen extends BaseScreen {
     @Override public void render(float delta) {
         if (!game.navigator().hasPending()) {
             time += Math.max(0, delta);
-            if (!sounded && time >= (game.ambientMotion() ? REVEAL_TIME : .08f)) {
+            if (!sounded && time >= (game.ambientMotion() ? LANDING : .08f)) {
                 sounded = true;
                 game.audio().play(Cue.BRAND_REVEAL, 1f, 0f);
             }
@@ -74,23 +66,6 @@ public final class BrandSplashScreen extends BaseScreen {
 
     private void finish() {
         if (!game.navigator().hasPending()) goTo(ScreenId.INTRO);
-    }
-
-    private record Edge(int from, int to) {}
-
-    // Se conserva la conectividad entre vértices distintos. Las direcciones y los lazos quedan en el mapa.
-    private static List<Edge> presentationEdges(GraphSyndicateGame game) {
-        var vertices = Vertex.values();
-        var result = new ArrayList<Edge>();
-        for (int from = 0; from < vertices.length; from++) {
-            for (int to = from + 1; to < vertices.length; to++) {
-                if (game.graph().existsEdge(vertices[from], vertices[to])
-                        || game.graph().existsEdge(vertices[to], vertices[from])) {
-                    result.add(new Edge(from, to));
-                }
-            }
-        }
-        return List.copyOf(result);
     }
 
     private final class Emblem extends Actor {
@@ -115,13 +90,14 @@ public final class BrandSplashScreen extends BaseScreen {
             batch.draw(pixel, 0, 0, w, h);
             if (game.ambientMotion()) dust(batch, w, h, t);
             if (t < REVEAL_TIME) {
-                float reveal = ease(t, 1.47f, .52f);
-                float turn = 1f - ease(t, 2.12f, .44f) * .94f;
-                network(batch, cx, bottom, size, t, turn, 1f - reveal);
-                if (reveal > 0f) {
-                    batch.setColor(1f, 1f, 1f, reveal);
-                    batch.draw(face, cx - size * turn / 2f, bottom, size * turn, size);
-                }
+                float fall = Math.min(1f, t / LANDING);
+                float bounce = MathUtils.clamp((t - LANDING) / .36f, 0f, 1f);
+                // La caída acelera hasta el centro. El rebote termina en esa misma posición.
+                float y = MathUtils.lerp(h, (h - size) / 2f, fall * fall);
+                y += h * .065f * 4f * bounce * (1f - bounce);
+                float turn = 1f - ease(t, REVEAL_TIME - .44f, .44f) * .94f;
+                batch.setColor(1, 1, 1, 1);
+                batch.draw(face, cx - size * turn / 2f, y, size * turn, size);
             } else {
                 float reveal = ease(t, REVEAL_TIME, .42f);
                 float aspect = (float) mark.getRegionWidth() / mark.getRegionHeight();
@@ -136,30 +112,6 @@ public final class BrandSplashScreen extends BaseScreen {
                 authors.draw(batch, ease(t, 2.94f, .35f) * parentAlpha);
             }
             batch.setPackedColor(packed);
-        }
-
-        private void network(Batch batch, float cx, float bottom, float size, float t, float turn, float alpha) {
-            for (int i = 0; i < edges.size(); i++) {
-                Edge edge = edges.get(i);
-                float completion = ease(t, 1.04f + i * .075f, .32f);
-                if (completion <= 0f) continue;
-                float x = cx + (X[edge.from] - .5f) * size * turn;
-                float y = bottom + Y[edge.from] * size;
-                float dx = (X[edge.to] - X[edge.from]) * size * turn * completion;
-                float dy = (Y[edge.to] - Y[edge.from]) * size * completion;
-                batch.setColor(.94f, .67f, .32f, .88f * alpha);
-                batch.draw(pixel, x, y - 2.5f, 0, 2.5f, (float) Math.hypot(dx, dy), 5f,
-                        1, 1, MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees);
-            }
-            for (int i = 0; i < X.length; i++) {
-                float bloom = ease(t, .36f + i * .115f, .29f);
-                if (bloom <= 0f) continue;
-                float x = cx + (X[i] - .5f) * size * turn;
-                float y = bottom + Y[i] * size;
-                float r = size * .014f * bloom;
-                batch.setColor(1f, .85f, .52f, .92f * alpha);
-                batch.draw(pixel, x - r, y - r, r, r, r * 2f, r * 2f, 1, 1, 45f);
-            }
         }
 
         private void dust(Batch batch, float w, float h, float t) {
