@@ -1,5 +1,9 @@
 # Graph Syndicate
 
+![Logotipo de Graph Syndicate, ficha granate y dorada con seis vértices](assets/casino/brand/horizontal.png)
+
+[Identidad visual y presentación](docs/BRAND.md)
+
 **Un juego de estrategia ambientado en un casino en el que las matemáticas discretas determinan cómo se juega.**
 
 Proyecto final de **Matemáticas Discretas I** de la **Universidad Nacional de Colombia, sede Bogotá (2026-II)**, desarrollado en **Java 21, LibGDX y Gradle**.

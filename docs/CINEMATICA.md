@@ -2,7 +2,7 @@
 
 ## Apertura
 
-La introducción dura **11,6 segundos** y se puede abrir desde **Ver historia**. El arranque respeta **Omitir introducciones**. En la escena, **Omitir**, Escape, Enter y Espacio vuelven al menú. La flecha derecha adelanta al siguiente plano.
+Después de la [presentación del logotipo](BRAND.md), la introducción dura **11,6 segundos** y se puede abrir desde **Ver historia**. El arranque respeta **Omitir introducciones**. En la escena, **Omitir**, Escape, Enter y Espacio vuelven al menú. La flecha derecha adelanta al siguiente plano.
 
 | Plano | Tiempo | Qué se ve |
 | --- | --- | --- |
