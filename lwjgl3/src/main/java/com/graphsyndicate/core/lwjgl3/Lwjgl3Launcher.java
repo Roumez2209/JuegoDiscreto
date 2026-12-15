@@ -4,6 +4,7 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.ui.theme.Theme;
+import org.lwjgl.glfw.GLFW;
 
 /** Launches the desktop (LWJGL3) application. */
 public class Lwjgl3Launcher {
@@ -14,6 +15,11 @@ public class Lwjgl3Launcher {
      */
     public static void main(String[] args) {
         if (StartupHelper.startNewJvmIfRequired()) return; // This handles macOS support and helps on Windows.
+        var display = System.getenv("DISPLAY");
+        if (System.getProperty("os.name").equals("Linux") && display != null && !display.isBlank()) {
+            // X11 y XWayland permiten asociar la ventana con el lanzador mediante WM_CLASS.
+            GLFW.glfwInitHint(GLFW.GLFW_PLATFORM, GLFW.GLFW_PLATFORM_X11);
+        }
         createApplication();
     }
 
