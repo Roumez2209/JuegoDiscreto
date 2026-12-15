@@ -1,45 +1,45 @@
 <!doctype html>
 <html lang="es">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Graph Syndicate</title>
-<style>
-  body { margin:0; min-height:100svh; display:grid; place-items:center; text-align:center;
-    background:radial-gradient(ellipse at 50% 36%,#114838,#070e14 75%); color:#ffe6af; font:17px system-ui }
-  main { width:min(90vw,620px); padding:2rem 0 }
-  img { width:100%; display:block; margin:0 auto 2rem }
-  button { background:#8c0826; color:#fff0bf; border:2px solid #e7b45d; border-radius:9px;
-    box-shadow:0 5px #460819; padding:.85rem 3rem; font:bold 1.25rem Georgia; cursor:pointer }
-  button:hover { background:#ad1236 }
-  button:disabled { opacity:.65; cursor:default }
-  p { margin:1.5rem auto 0; line-height:1.6 }
-  code { display:block; color:white; user-select:all }
-</style>
-<main>
-  <img src="assets/casino/brand/emblema.png" alt="Graph Syndicate">
-  <button hidden>Jugar</button>
-  <p role="status">Para abrir el juego desde esta página, ejecuta en la carpeta del proyecto con Java 21
-    <code>java Lanzador.java</code>
-  </p>
-</main>
-<script>
-  const button = document.querySelector('button');
-  const message = document.querySelector('p');
-  const token = location.hash.slice(1);
-  if (location.hostname === '127.0.0.1' && token) {
-    button.hidden = false;
-    message.textContent = 'El juego se abrirá en una ventana de escritorio.';
-    button.onclick = async () => {
-      button.disabled = true;
-      message.textContent = 'Abriendo el juego…';
-      try {
-        const response = await fetch('/jugar', { method: 'POST', headers: {'X-Launcher': token} });
-        message.textContent = await response.text();
-        button.disabled = response.ok;
-      } catch {
-        message.textContent = 'Vuelve a ejecutar java Lanzador.java para abrir el lanzador.';
-      }
-    };
-  }
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graph Syndicate</title>
+  <link rel="icon" href="assets/casino/brand/icon-64.png">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 50% 36%, #114838, #070e14 75%);
+      color: #ffe6af;
+      text-align: center;
+      font: 17px/1.6 system-ui, sans-serif;
+    }
+    main { width: min(90vw, 620px); padding: 2rem 0; }
+    img { width: 100%; display: block; margin: 0 auto 2rem; }
+    a {
+      display: inline-block;
+      padding: .85rem 2rem;
+      border: 2px solid #e7b45d;
+      border-radius: 9px;
+      background: #8c0826;
+      box-shadow: 0 5px #460819;
+      color: #fff0bf;
+      font: bold 1.25rem Georgia, serif;
+      text-decoration: none;
+    }
+    a:hover, a:focus-visible { background: #ad1236; }
+    p { margin: 1.5rem auto .5rem; }
+    code { color: white; user-select: all; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="assets/casino/brand/emblema.png" alt="Graph Syndicate">
+    <a href="GraphSyndicate.jar" download>Descargar juego (.jar)</a>
+    <p>Requiere Java 21. En la carpeta de descargas, ejecuta</p>
+    <code>java -jar GraphSyndicate.jar</code>
+  </main>
+</body>
 </html>
