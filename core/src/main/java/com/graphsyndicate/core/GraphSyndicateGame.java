@@ -20,6 +20,7 @@ import com.graphsyndicate.core.navigation.ScreenNavigator;
 import com.graphsyndicate.core.screens.BaseScreen;
 import com.graphsyndicate.core.screens.MainMenuScreen;
 import com.graphsyndicate.core.screens.IntroScreen;
+import com.graphsyndicate.core.screens.BrandSplashScreen;
 import com.graphsyndicate.core.screens.MapScreen;
 import com.graphsyndicate.core.screens.ResultScreen;
 import com.graphsyndicate.core.screens.TicketScreen;
@@ -110,6 +111,7 @@ public class GraphSyndicateGame extends Game {
         characterArt = new CharacterArt();
         skin.add("button-audio", (CasinoButton.Feedback) audio::play, CasinoButton.Feedback.class);
         navigator = new ScreenNavigator(this)
+                .register(ScreenId.BRAND_SPLASH, () -> new BrandSplashScreen(this))
                 .register(ScreenId.INTRO, () -> new IntroScreen(this))
                 .register(ScreenId.MAIN_MENU, () -> new MainMenuScreen(this))
                 .register(ScreenId.CHARACTER_SELECTION, () -> new CharacterSelectionScreen(this))
@@ -132,7 +134,7 @@ public class GraphSyndicateGame extends Game {
     }
 
     protected void openInitialScreen() {
-        navigator.goTo(settings.get(Option.SKIP) ? ScreenId.MAIN_MENU : ScreenId.INTRO);
+        navigator.goTo(settings.get(Option.SKIP) ? ScreenId.MAIN_MENU : ScreenId.BRAND_SPLASH);
     }
 
     /** Opens a prepared session before the next screen renders. */
@@ -176,7 +178,7 @@ public class GraphSyndicateGame extends Game {
         }
         AudioManager.Theme theme = switch (navigator.current()) {
             case INTRO -> getScreen() instanceof IntroScreen story ? story.musicTheme() : AudioManager.Theme.MAIN;
-            case MAIN_MENU, CHARACTER_SELECTION, TICKET -> AudioManager.Theme.MAIN;
+            case BRAND_SPLASH, MAIN_MENU, CHARACTER_SELECTION, TICKET -> AudioManager.Theme.MAIN;
             case MAP -> AudioManager.Theme.SHOP;
             case RESULT -> session != null && session.gameStatus() == com.graphsyndicate.domain.GameStatus.WON
                     ? AudioManager.Theme.CELESTIAL : AudioManager.Theme.SHOP;
