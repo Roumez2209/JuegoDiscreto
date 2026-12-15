@@ -36,7 +36,9 @@ public class Lwjgl3Launcher {
         int height = Math.min(Theme.REFERENCE_HEIGHT, desktop.height);
         configuration.setWindowedMode(Math.min(width, height * 16 / 9), Math.min(height, width * 9 / 16));
         configuration.setWindowSizeLimits(960, 540, -1, -1);
-        configuration.setWindowIcon("casino/window-icon.png");
+        configuration.setWindowIcon("casino/brand/icon-16.png", "casino/brand/icon-32.png",
+                "casino/brand/icon-48.png", "casino/brand/icon-64.png", "casino/brand/icon-128.png",
+                "casino/brand/icon-256.png", "casino/brand/icon-512.png");
 
         return configuration;
     }
