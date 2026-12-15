@@ -45,6 +45,18 @@ public final class CinematicCapture extends GraphSyndicateGame {
         super.render();
         check(Gdx.graphics.getBackBufferWidth() == width && Gdx.graphics.getBackBufferHeight() == height,
                 "El framebuffer debe tener las dimensiones solicitadas");
+        check(navigator().current() == ScreenId.BRAND_SPLASH, "La marca debe abrir con el juego");
+        tick(.37f);
+        if (width == 1280) {
+            for (int i = 0; i < 26; i++) {
+                getScreen().render(.16f);
+                snap("marca-%02d".formatted(i));
+            }
+        } else getScreen().render(3.4f);
+        snap("marca-terminada");
+        getScreen().render(1.2f);
+        check(navigator().hasPending(), "La presentación debe terminar automáticamente");
+        navigator().applyPending();
         check(navigator().current() == ScreenId.INTRO, "La introducción debe abrir con el juego");
         tick(.4f);
         getScreen().render(1.1f);
@@ -64,6 +76,32 @@ public final class CinematicCapture extends GraphSyndicateGame {
         click("Omitir");
         navigator().applyPending();
         check(navigator().current() == ScreenId.MAIN_MENU, "La introducción reabierta debe poder omitirse");
+
+        super.openInitialScreen();
+        navigator().applyPending();
+        tick(.4f);
+        check(((Stage) Gdx.input.getInputProcessor()).keyDown(com.badlogic.gdx.Input.Keys.ESCAPE),
+                "Escape debe omitir la presentación");
+        navigator().applyPending();
+        check(navigator().current() == ScreenId.INTRO, "Escape debe conservar la introducción");
+        super.openInitialScreen();
+        navigator().applyPending();
+        tick(.4f);
+        var stage = (Stage) Gdx.input.getInputProcessor();
+        var point = stage.stageToScreenCoordinates(new com.badlogic.gdx.math.Vector2(stage.getWidth() / 2, stage.getHeight() / 2));
+        stage.touchDown(Math.round(point.x), Math.round(point.y), 0, com.badlogic.gdx.Input.Buttons.LEFT);
+        stage.touchUp(Math.round(point.x), Math.round(point.y), 0, com.badlogic.gdx.Input.Buttons.LEFT);
+        navigator().applyPending();
+        check(navigator().current() == ScreenId.INTRO, "Un clic en el emblema debe pasar a la introducción");
+        navigator().goTo(ScreenId.MAIN_MENU);
+        navigator().applyPending();
+        tick(.4f);
+        snap("menu-oficial");
+        click("Créditos");
+        tick(.4f);
+        snap("creditos-oficiales");
+        click("Cerrar");
+        tick(.4f);
 
         var terminal = loseSession();
         openTableSession(terminal);
