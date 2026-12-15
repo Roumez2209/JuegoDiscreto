@@ -25,8 +25,8 @@ import java.util.List;
 public final class BrandSplashScreen extends BaseScreen {
     private static final float DURATION = 4.45f;
     private static final float REVEAL_TIME = 2.56f;
-    private static final float[] X = {.50f, .50f, .265f, .735f, .50f, .50f};
-    private static final float[] Y = {.78f, .61f, .51f, .51f, .24f, .41f};
+    private static final float[] X = {.50f, .50f, .285f, .715f, .50f, .50f};
+    private static final float[] Y = {.745f, .59f, .465f, .465f, .25f, .425f};
     private final List<Edge> edges;
     private float time;
     private boolean sounded;
@@ -95,7 +95,6 @@ public final class BrandSplashScreen extends BaseScreen {
         private final TextureRegion face = BrandArt.image(skin, "ficha-base");
         private final TextureRegion mark = BrandArt.image(skin, "isotipo");
         private final TextureRegion name = BrandArt.image(skin, "nombre");
-        private final TextureRegion room = BrandArt.image(skin, "sala");
         private final TextureRegion pixel = skin.getRegion(Styles.WHITE);
 
         Emblem() { setTouchable(Touchable.disabled); }
@@ -109,11 +108,6 @@ public final class BrandSplashScreen extends BaseScreen {
             float packed = batch.getPackedColor();
             batch.setColor(.025f, .040f, .040f, 1f);
             batch.draw(pixel, 0, 0, w, h);
-            float roomScale = Math.max(w / room.getRegionWidth(), h / room.getRegionHeight());
-            float roomWidth = room.getRegionWidth() * roomScale;
-            float roomHeight = room.getRegionHeight() * roomScale;
-            batch.setColor(1f, 1f, 1f, ease(t, .49f, 2.2f));
-            batch.draw(room, (w - roomWidth) / 2f, (h - roomHeight) / 2f, roomWidth, roomHeight);
             if (game.ambientMotion()) dust(batch, w, h, t);
             if (t < REVEAL_TIME) {
                 float reveal = ease(t, 1.47f, .52f);

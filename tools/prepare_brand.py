@@ -13,7 +13,7 @@ GOLD = (245, 185, 85)
 BASE = (19, 50, 43)
 
 # Las mismas posiciones normalizadas que se recorren en BrandSplashScreen.
-NODES = ((.50, .22), (.50, .39), (.265, .49), (.735, .49), (.50, .76), (.50, .59))
+NODES = ((.50, .255), (.50, .410), (.285, .535), (.715, .535), (.50, .750), (.50, .575))
 graph = (ROOT / "domain/src/main/java/com/graphsyndicate/domain/map/Graph.java").read_text()
 matrix = re.search(r"int\[\]\[\] graphMap = \{(.*?)\};", graph, re.S).group(1)
 weights = [tuple(map(int, re.findall(r"-?\d+", row))) for row in re.findall(r"\{([^}]+)\}", matrix)]
@@ -43,19 +43,14 @@ def token_network(canvas):
     draw = ImageDraw.Draw(canvas)
     w = canvas.width
     nodes = [(round(x * w), round(y * w)) for x, y in NODES]
-    # Las aristas comparten el bisel y la luz superior del aro de la ficha.
-    for offset, width, color in ((4, 31, (8, 22, 19)), (0, 23, (115, 63, 29)),
-                                 (0, 16, (220, 154, 67)), (-4, 6, (255, 220, 143))):
-        for a, b in edges:
-            draw.line(tuple((nodes[i][0], nodes[i][1] + offset) for i in (a, b)),
-                      fill=color, width=width)
+    for a, b in edges:
+        draw.line((nodes[a], nodes[b]), fill=(20, 23, 18), width=25)
+    for a, b in edges:
+        draw.line((nodes[a], nodes[b]), fill=GOLD, width=11)
     for x, y in nodes:
-        draw.polygon(((x, y - 33), (x + 33, y), (x, y + 37), (x - 33, y)), fill=(10, 24, 19))
-        draw.polygon(((x, y - 27), (x + 27, y), (x, y + 27), (x - 27, y)), fill=(143, 77, 31))
-        draw.polygon(((x, y - 27), (x + 27, y), (x - 27, y)), fill=MASK)
-        draw.polygon(((x, y - 15), (x + 15, y), (x, y + 15), (x - 15, y)), fill=(128, 31, 52))
-        draw.polygon(((x, y - 15), (x + 15, y), (x, y + 3), (x - 15, y)), fill=(230, 81, 87))
-        draw.rectangle((x - 3, y - 10, x + 2, y - 6), fill=MASK)
+        draw.polygon(((x, y - 22), (x + 22, y), (x, y + 22), (x - 22, y)), fill=(43, 26, 25))
+        draw.polygon(((x, y - 16), (x + 16, y), (x, y + 16), (x - 16, y)), fill=MASK)
+        draw.point((x - 2, y - 5), fill="white")
     return canvas
 
 
@@ -89,12 +84,6 @@ def compact(size):
     d.ellipse(box(max(1, round(size * .055))), fill=GOLD)
     d.ellipse(box(max(2, round(size * .15))), fill=(107, 32, 50))
     d.ellipse(box(max(3, round(size * .23))), fill=BASE)
-    inset = max(2, size // 8)
-    for x, y, dx, dy in ((size//2, inset, 1, 0), (size//2, size-1-inset, 1, 0),
-                         (inset, size//2, 0, 1), (size-1-inset, size//2, 0, 1)):
-        length = max(1, size // 10)
-        d.line((x-dx*length, y-dy*length, x+dx*length, y+dy*length),
-               fill=MASK, width=max(1, size // 18))
     coords = [(round(x * (size-1)), round(y * (size-1))) for x, y in NODES]
     for a, b in edges:
         d.line((coords[a], coords[b]), fill=(165, 115, 49), width=max(1, size // 35))
@@ -103,7 +92,7 @@ def compact(size):
             d.point((x, y), fill=MASK)
         else:
             radius = max(1, size // 26)
-            d.polygon(((x, y-radius), (x+radius, y), (x, y+radius), (x-radius, y)), fill=MASK)
+            d.ellipse((x-radius, y-radius, x+radius, y+radius), fill=MASK)
     return image
 
 
@@ -113,6 +102,9 @@ if source.getchannel("A").getextrema()[0] > 20:
 source = trim(source)
 source.thumbnail((596, 596), Image.Resampling.LANCZOS)
 raw = centered(source, 640, 640)
+# El centro se prepara como placa lisa para que solo los seis vértices sean puntos visibles.
+field = raw.getpixel((320, 320))
+ImageDraw.Draw(raw).ellipse((112, 112, 528, 528), fill=field)
 write("Ficha sin grafo", raw, "ficha-base.png")
 mark = token_network(raw.copy())
 write("Isotipo sin texto", mark, "isotipo.png")

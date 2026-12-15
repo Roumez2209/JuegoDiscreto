@@ -12,8 +12,6 @@ La ficha usa los seis vértices, en orden **Inicio, Ruleta, Póker, Blackjack, O
 
 ## Arte y variantes
 
-La revisión de la marca utiliza dos imágenes originales generadas con ImageGen. La ficha frontal tiene biseles Art Déco y esmalte granate y esmeralda. La sala usa cortinas de terciopelo, luz ámbar y un centro oscuro que deja espacio para el emblema. El generador de variantes conserva la textura del esmalte y dibuja el grafo como canales de latón con seis vértices facetados de granate.
-
 ImageGen generó cuatro alternativas originales con píxel definido, fondo transparente, crema, verde oscuro, granate y latón. Las indicaciones se diferenciaron por motivo:
 
 | Propuesta | Motivo de generación |
@@ -27,7 +25,7 @@ ImageGen generó cuatro alternativas originales con píxel definido, fondo trans
 
 ## Arranque y escritorio
 
-La presentación dura **4,45 s**. Primero aparecen partículas y vértices mientras se ilumina la sala. Después se dibujan las conexiones, gira la ficha y aparece el nombre con la firma sonora. Un clic, Escape, Enter, Espacio u **Omitir** llevan a la introducción. El movimiento reducido muestra la marca fija durante 1,35 s. **Omitir introducciones** abre directamente el menú. El menú también ofrece **Créditos** y el resumen final usa la marca horizontal.
+La presentación dura **4,45 s**. Primero aparecen partículas y vértices. Después se dibujan las conexiones, gira la ficha y aparece el nombre con la firma sonora. Un clic, Escape, Enter, Espacio u **Omitir** llevan a la introducción. El movimiento reducido muestra la marca fija durante 1,35 s. **Omitir introducciones** abre directamente el menú. El menú también ofrece **Créditos** y el resumen final usa la marca horizontal.
 
 El lanzador entrega los siete tamaños a LWJGL3. En la ventana X11 se observaron los iconos de 16, 32, 48, 64 y 128 px en `_NET_WM_ICON`. El JAR contiene todos los PNG. Se incluye un ICO para empaquetadores de Windows y un ICNS para las aplicaciones empaquetadas en macOS. En Linux, un lanzador `.desktop` puede usar `Icon=/ruta/instalada/icon-256.png` y `Exec=java -jar /ruta/instalada/GraphSyndicate-1.0.0.jar`. El icono que muestra el explorador para un archivo JAR depende de su asociación de archivos.
 
