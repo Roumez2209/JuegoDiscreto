@@ -70,9 +70,9 @@ public final class MainMenuScreen extends BaseScreen {
 
     private void showCredits() {
         var credits = new Dialog("Créditos", skin);
-        var signature = new Image(BrandArt.image(skin, "horizontal"));
+        var signature = new Image(BrandArt.image(skin, "emblema"));
         signature.setScaling(Scaling.fit);
-        credits.getContentTable().add(signature).size(480, 140).pad(12).row();
+        credits.getContentTable().add(signature).size(420, 218).pad(12).row();
         credits.getContentTable().add(UiText.body(
                 "Juan Esteban Infante Quintero · Ricardo Esteban Cepeda Gómez", skin)).pad(14).row();
         credits.getContentTable().add(UiText.small(
