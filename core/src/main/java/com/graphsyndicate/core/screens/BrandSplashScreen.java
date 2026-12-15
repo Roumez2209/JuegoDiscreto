@@ -9,7 +9,9 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Align;
 import com.graphsyndicate.core.GraphSyndicateGame;
 import com.graphsyndicate.core.audio.AudioManager.Cue;
 import com.graphsyndicate.core.audio.AvSettings.Level;
@@ -96,8 +98,12 @@ public final class BrandSplashScreen extends BaseScreen {
         private final TextureRegion mark = BrandArt.image(skin, "isotipo");
         private final TextureRegion name = BrandArt.image(skin, "nombre");
         private final TextureRegion pixel = skin.getRegion(Styles.WHITE);
+        private final Label authors = new Label("by Roumez and Kamikazee", skin, Styles.LABEL_HEADING);
 
-        Emblem() { setTouchable(Touchable.disabled); }
+        Emblem() {
+            setTouchable(Touchable.disabled);
+            authors.setAlignment(Align.center);
+        }
 
         @Override public void draw(Batch batch, float parentAlpha) {
             float w = stage.getWidth(), h = stage.getHeight();
@@ -130,6 +136,9 @@ public final class BrandSplashScreen extends BaseScreen {
                 batch.setColor(1, 1, 1, lettering);
                 batch.draw(name, cx - nameWidth / 2, nameY, nameWidth, nameHeight);
                 if (game.ambientMotion()) shine(batch, cx, bottom, size, t);
+                float bylineHeight = authors.getPrefHeight();
+                authors.setBounds(0, nameY - bylineHeight - 16f, w, bylineHeight);
+                authors.draw(batch, ease(t, 2.94f, .35f) * parentAlpha);
             }
             batch.setPackedColor(packed);
         }
