@@ -22,16 +22,10 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew test :lwjgl3:jar --console=plain
-      - name: Preparar la página y el JAR
-        run: |
-          mkdir -p site/assets/casino/brand
-          cp index.html site/
-          cp assets/casino/brand/{emblema,icon-64}.png site/assets/casino/brand/
-          cp lwjgl3/build/libs/GraphSyndicate-*.jar site/GraphSyndicate.jar
+      - run: ./gradlew test :web:pages --console=plain
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: web/build/pages
 
   deploy:
     needs: build

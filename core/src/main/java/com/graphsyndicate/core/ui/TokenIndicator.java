@@ -22,7 +22,7 @@ public class TokenIndicator extends Table {
     private static final float DURATION = 0.34f;
 
     private final DecimalFormat format = new DecimalFormat("#,##0",
-            DecimalFormatSymbols.getInstance(Locale.forLanguageTag("es-CO")));
+            DecimalFormatSymbols.getInstance(new Locale("es", "CO")));
     private final Label value;
     private Color accent = Theme.GOLD;
     private final Image chip;

@@ -1,0 +1,40 @@
+plugins {
+    id 'com.github.xpenatan.gdx-teavm' version '1.7.1'
+}
+
+dependencies {
+    implementation project(':core')
+    implementation project(':domain')
+}
+
+gdxTeaVM {
+    assets(layout.buildDirectory.dir('gameAssets').get().asFile.absolutePath)
+    js {
+        mainClass = 'com.graphsyndicate.web.WebLauncher'
+        htmlTitle = 'Graph Syndicate'
+        htmlWidth = 1280
+        htmlHeight = 720
+    }
+}
+
+def prepareWebAssets = tasks.register('prepareWebAssets', Sync) {
+    from rootProject.file('assets')
+    exclude '**/*.mp3', '**/*.ico', '**/*.icns', 'assets.txt'
+    into layout.buildDirectory.dir('gameAssets')
+}
+
+tasks.named('compileJava') {
+    dependsOn prepareWebAssets
+}
+
+tasks.register('pages', Sync) {
+    dependsOn 'gdx_teavm_web_js_build', ':lwjgl3:jar'
+    from(layout.buildDirectory.dir('dist/js/webapp')) {
+        exclude 'WEB-INF/**', 'index.html'
+    }
+    from rootProject.file('index.html')
+    from(project(':lwjgl3').tasks.named('jar')) {
+        rename { 'GraphSyndicate.jar' }
+    }
+    into layout.buildDirectory.dir('pages')
+}

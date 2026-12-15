@@ -18,7 +18,7 @@
     }
     main { width: min(90vw, 620px); padding: 2rem 0; }
     img { width: 100%; display: block; margin: 0 auto 2rem; }
-    a {
+    button {
       display: inline-block;
       padding: .85rem 2rem;
       border: 2px solid #e7b45d;
@@ -27,19 +27,40 @@
       box-shadow: 0 5px #460819;
       color: #fff0bf;
       font: bold 1.25rem Georgia, serif;
-      text-decoration: none;
+      cursor: pointer;
     }
-    a:hover, a:focus-visible { background: #ad1236; }
-    p { margin: 1.5rem auto .5rem; }
-    code { color: white; user-select: all; overflow-wrap: anywhere; }
+    button:hover, button:focus-visible { background: #ad1236; }
+    a { display: block; color: #ffe6af; margin-top: 1.5rem; }
+    canvas:not([hidden]) { display: block; }
+    body.playing { display: block; overflow: hidden; }
   </style>
 </head>
 <body>
   <main>
     <img src="assets/casino/brand/emblema.png" alt="Graph Syndicate">
-    <a href="GraphSyndicate.jar" download>Descargar juego (.jar)</a>
-    <p>Requiere Java 21. En la carpeta de descargas, ejecuta</p>
-    <code>java -jar GraphSyndicate.jar</code>
+    <button type="button">Jugar en el navegador</button>
+    <a href="GraphSyndicate.jar" download>Descargar para escritorio (.jar, Java 21)</a>
+    <p role="status"></p>
   </main>
+  <canvas id="canvas" hidden oncontextmenu="return false"></canvas>
+  <script src="app.js"></script>
+  <script>
+    const cover = document.querySelector('main');
+    const game = document.querySelector('canvas');
+    cover.querySelector('button').onclick = () => {
+      try {
+        cover.hidden = true;
+        game.hidden = false;
+        document.body.classList.add('playing');
+        main();
+      } catch (error) {
+        document.body.classList.remove('playing');
+        game.hidden = true;
+        cover.hidden = false;
+        cover.querySelector('p').textContent = 'No se pudo iniciar el juego. Recarga la página o descarga la versión de escritorio.';
+        console.error(error);
+      }
+    };
+  </script>
 </body>
 </html>
