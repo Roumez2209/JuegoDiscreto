@@ -15,6 +15,7 @@ public class Lwjgl3Launcher {
      */
     public static void main(String[] args) {
         if (StartupHelper.startNewJvmIfRequired()) return; // This handles macOS support and helps on Windows.
+        DesktopIdentity.prepare();
         var display = System.getenv("DISPLAY");
         if (System.getProperty("os.name").equals("Linux") && display != null && !display.isBlank()) {
             // X11 y XWayland permiten asociar la ventana con el lanzador mediante WM_CLASS.
